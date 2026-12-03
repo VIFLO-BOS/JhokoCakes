@@ -29,7 +29,7 @@ export function InquiryPhotos({ images }: { images: readonly InquiryImageView[] 
               aria-label={`View inspiration photo ${index + 1} of ${images.length} larger`}
               className="group/photo relative block aspect-square w-full overflow-hidden rounded-control border border-line bg-blush"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- private photos are served by signed URL, not the public loader */}
+              {/* A plain img: private photos are served by signed URL, not the public image loader. */}
               <img src={image.thumbUrl} alt="" loading="lazy" className="absolute inset-0 size-full object-cover transition-transform duration-300 ease-brand group-hover/photo:scale-[1.03]" />
             </button>
           </li>
@@ -46,7 +46,7 @@ export function InquiryPhotos({ images }: { images: readonly InquiryImageView[] 
               <DialogDescription>Shared by the customer with their request.</DialogDescription>
             </DialogHeader>
             <div className="mt-4 overflow-hidden rounded-media bg-ivory-deep">
-              {/* eslint-disable-next-line @next/next/no-img-element -- private photos are served by signed URL, not the public loader */}
+              {/* A plain img: private photos are served by signed URL, not the public image loader. */}
               <img src={current.fullUrl} alt={`Inspiration photo ${open + 1}`} width={current.width} height={current.height} className="mx-auto h-auto max-h-[65dvh] w-auto max-w-full object-contain" />
             </div>
             <div className="mt-4 flex flex-col gap-2 xs:flex-row xs:items-center xs:justify-between">

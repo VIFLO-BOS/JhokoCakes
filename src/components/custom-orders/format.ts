@@ -42,10 +42,12 @@ export function formatEventDate(dateKey: string, time: string, style: "long" | "
   return minutes === null ? date : `${date} at ${formatMinutes(minutes)}`;
 }
 
-/** "3 tiers", "serves 120" and so on, joined; null when the customer left all of it open. */
+/** "3 tiers, serves about 120", "Serves about 40" and so on; null when the customer left all of it open. */
 export function describeSize(servings: number | null, tiers: number | null): string | null {
   const parts: string[] = [];
   if (tiers) parts.push(`${tiers} tier${tiers === 1 ? "" : "s"}`);
   if (servings) parts.push(`serves about ${servings.toLocaleString("en-NG")}`);
-  return parts.length ? parts.join(", ") : null;
+  if (parts.length === 0) return null;
+  const text = parts.join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
