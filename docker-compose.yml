@@ -1,0 +1,41 @@
+# Local databases for development and tests.
+#
+#   pnpm db:up                         PostgreSQL only (default)
+#   docker compose --profile mongo up  PostgreSQL and MongoDB
+#
+# MongoDB is behind a profile because many machines already run it as a service.
+# Stock holds and carts use single-document conditional updates, so a standalone
+# MongoDB works; a replica set is not required.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: jhoko-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jhoko
+      POSTGRES_PASSWORD: jhoko
+      POSTGRES_DB: jhoko
+    ports:
+      - "5433:5432"
+    volumes:
+      - jhoko_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jhoko -d jhoko"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  mongo:
+    image: mongo:7
+    container_name: jhoko-mongo
+    profiles: ["mongo"]
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - jhoko_mongo:/data/db
+
+volumes:
+  jhoko_postgres:
+  jhoko_mongo:

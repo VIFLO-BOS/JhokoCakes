@@ -1,0 +1,300 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Jhoko Cakes design tokens (ARCHITECTURE §16).
+ *
+ * Use the token utilities below — bg-ivory, text-espresso, rounded-card, shadow-card,
+ * text-h2, container-page, section-y — instead of raw hex values or one-off sizes.
+ * Base styles are written for a 250px-wide screen; larger layouts are added on top.
+ */
+
+@theme {
+  /* ── Colour: brief palette ── */
+  --color-ivory: #faf7f2;
+  --color-white: #ffffff;
+  --color-blush: #ead8d0;
+  --color-champagne: #d6bd92;
+  --color-cocoa: #755344;
+  --color-espresso: #38251f;
+  --color-deep: #211714;
+
+  /* ── Colour: derived for accessibility ──
+     Champagne on Ivory is about 1.7:1, so it is never used for text on light surfaces.
+     champagne-ink (about 4.7:1 on Ivory) carries accent text; muted (about 5:1 on White) carries tertiary text. */
+  --color-champagne-ink: #8a6a35;
+  --color-muted: #84695c;
+  --color-line: rgb(56 37 31 / 0.12);
+  --color-line-strong: rgb(56 37 31 / 0.24);
+  --color-ivory-deep: #f3ede4;
+  --color-blush-soft: #f5ebe6;
+
+  /* ── Colour: status ── */
+  --color-success: #2f6b4f;
+  --color-success-soft: #e4efe9;
+  --color-warning: #9a6412;
+  --color-warning-soft: #f6ecd9;
+  --color-danger: #a6302a;
+  --color-danger-soft: #f7e3e1;
+  --color-info: #3b5b7a;
+  --color-info-soft: #e3eaf1;
+
+  /* ── Type ── */
+  --font-serif: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: var(--font-instrument), var(--font-instrument-ext), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* ── Shape ── */
+  --radius-card: 1.75rem; /* 28px: product card, large panels */
+  --radius-media: 1.25rem; /* 20px: images inside cards (card radius minus card padding) */
+  --radius-panel: 1rem; /* 16px: dashboard cards, dialogs */
+  --radius-control: 0.75rem; /* 12px: inputs, selects, rail items */
+
+  /* ── Depth: two levels only ── */
+  --shadow-card: 0 1px 2px rgb(33 23 20 / 0.04), 0 14px 34px -14px rgb(33 23 20 / 0.14);
+  --shadow-overlay: 0 2px 6px rgb(33 23 20 / 0.06), 0 28px 60px -20px rgb(33 23 20 / 0.28);
+
+  /* ── Breakpoints: 250px is the base; these add to Tailwind's sm/md/lg/xl/2xl ── */
+  --breakpoint-2xs: 20rem; /* 320px */
+  --breakpoint-xs: 30rem; /* 480px: product grid goes to two columns */
+  --breakpoint-3xl: 120rem; /* 1920px */
+
+  /* ── Motion ── */
+  --ease-brand: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --animate-fade-rise: fade-rise 0.4s var(--ease-brand) both;
+
+  @keyframes fade-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ── Fluid type scale. Smallest value fits the longest heading word inside 226px. ── */
+@utility text-display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(2rem, 1.15rem + 4.6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+@utility text-h1 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 1.2rem + 3vw, 3.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+@utility text-h2 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.1rem + 2.1vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+@utility text-h3 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.25rem, 1.08rem + 0.9vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+@utility text-title {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+@utility text-body-lg {
+  font-size: clamp(1.0625rem, 1.03rem + 0.16vw, 1.125rem);
+  line-height: 1.6;
+}
+@utility text-eyebrow {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+@utility price-figures {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ── Layout ── */
+@utility container-page {
+  width: 100%;
+  max-width: 82.5rem; /* 1320px */
+  margin-inline: auto;
+  padding-inline: clamp(0.75rem, 4vw, 2.5rem);
+}
+@utility container-narrow {
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding-inline: clamp(0.75rem, 4vw, 2.5rem);
+}
+@utility section-y {
+  padding-block: clamp(3.5rem, 8vw, 8rem);
+}
+@utility section-y-sm {
+  padding-block: clamp(2.25rem, 5vw, 4.5rem);
+}
+
+/* Horizontal scroller with hidden scrollbar: category pills, account tabs. */
+@utility scroll-x {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Inset hairline frame over photography (from the Cafenza reference). Parent must be relative. */
+@utility media-frame {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: clamp(0.4rem, 1.2vw, 0.85rem);
+    border: 1px solid rgb(250 247 242 / 0.55);
+    border-radius: calc(var(--radius-media) - 0.35rem);
+    pointer-events: none;
+  }
+}
+
+/* Long values (emails, references, product names) wrap instead of overflowing narrow screens. */
+@utility break-anywhere {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-espresso);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.6;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    /* Sticky headers must not cover anchored headings. */
+    scroll-padding-top: 6.5rem;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-feature-settings: "kern", "liga";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    overflow-wrap: break-word;
+  }
+
+  /* Keep long unbroken strings inside narrow layouts. */
+  p,
+  li,
+  dd,
+  dt,
+  td,
+  th,
+  label,
+  figcaption {
+    overflow-wrap: break-word;
+  }
+
+  ::selection {
+    background-color: var(--color-champagne);
+    color: var(--color-deep);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-champagne-ink);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  /* On dark surfaces the focus ring switches to champagne for contrast. */
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-champagne);
+  }
+
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+
+  /* Number inputs: no spinners; prices and quantities use our own controls. */
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+
+  /* iOS zooms inputs with text smaller than 16px; keep form controls at 16px. */
+  input,
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@media print {
+  html {
+    background: #fff;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

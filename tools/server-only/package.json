@@ -1,0 +1,15 @@
+{
+  "name": "server-only",
+  "version": "0.0.1",
+  "description": "Local copy of the server-only marker package. Next.js substitutes its own build-time check; this copy exists so TypeScript, Vitest and Node scripts can resolve the import.",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "react-server": "./empty.js",
+      "default": "./index.js"
+    }
+  },
+  "license": "MIT"
+}

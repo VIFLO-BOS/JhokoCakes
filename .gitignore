@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+.next-*/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# local data, build scratch, local engines
+.data/
+.tmp/
+.prisma-engines/
+
+# environment
+.env
+.env.local
+.env.*.local
+
+# tests
+playwright-report/
+test-results/
+coverage/
+
+# misc
+.DS_Store
+*.log
+.vercel

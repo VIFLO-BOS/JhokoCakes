@@ -1,0 +1,769 @@
+// PostgreSQL holds everything financial and transactional (ARCHITECTURE §7.4).
+// Amounts are integers in kobo. Timestamps are UTC.
+// Fields ending in "Ref" hold MongoDB ids as plain strings: there is no foreign key
+// across databases, and code must tolerate the referenced document being gone.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
+}
+
+// ───────────────────────────── Accounts (managed by Better Auth) ─────────────────────────────
+
+model User {
+  id               String    @id
+  name             String
+  email            String    @unique
+  emailVerified    Boolean   @default(false)
+  image            String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  role             String?   @default("customer")
+  banned           Boolean?  @default(false)
+  banReason        String?
+  banExpires       DateTime?
+  twoFactorEnabled Boolean?  @default(false)
+
+  sessions   Session[]
+  accounts   Account[]
+  twoFactors TwoFactor[]
+  orders     Order[]
+  quotations Quotation[]
+
+  @@map("user")
+}
+
+model Session {
+  id             String   @id
+  expiresAt      DateTime
+  token          String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  ipAddress      String?
+  userAgent      String?
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  impersonatedBy String?
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model TwoFactor {
+  id                      String    @id
+  secret                  String
+  backupCodes             String
+  userId                  String
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0)
+  lockedUntil             DateTime?
+
+  @@index([userId])
+  @@map("twoFactor")
+}
+
+// Better Auth's own rate-limit store for its endpoints.
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+// ───────────────────────────── Orders ─────────────────────────────
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  IN_PRODUCTION
+  READY_FOR_PICKUP
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+  EXPIRED
+}
+
+enum OrderPaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum OrderSource {
+  STOREFRONT
+  QUOTATION
+  ADMIN
+}
+
+enum FulfilmentMethod {
+  DELIVERY
+  PICKUP
+}
+
+enum ActorType {
+  SYSTEM
+  CUSTOMER
+  STAFF
+  PROVIDER
+}
+
+enum OrderEventKind {
+  STATUS_CHANGE
+  NOTE
+  FULFILMENT_UPDATE
+  PAYMENT
+  REFUND
+}
+
+model Order {
+  id               String             @id @default(uuid(7)) @db.Uuid
+  orderNumber      String             @unique
+  userId           String?
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  source           OrderSource        @default(STOREFRONT)
+  status           OrderStatus        @default(PENDING_PAYMENT)
+  paymentStatus    OrderPaymentStatus @default(UNPAID)
+  fulfilmentMethod FulfilmentMethod
+
+  // Customer details as given at checkout. Kept even if the account is deleted.
+  customerName  String
+  customerEmail String
+  customerPhone String
+
+  currency       String @default("NGN") @db.Char(3)
+  subtotal       Int
+  discountTotal  Int    @default(0)
+  deliveryFee    Int    @default(0)
+  /// Tax added on top of prices. Zero when tax is off or already included in prices.
+  taxTotal       Int    @default(0)
+  /// Informational: the tax portion contained in prices when tax mode is "inclusive".
+  taxIncluded    Int    @default(0)
+  total          Int
+  amountPaid     Int    @default(0)
+  amountRefunded Int    @default(0)
+  /// When set, the order is confirmed once this much is paid; the rest is a balance.
+  depositRequired Int?
+
+  couponCode String?
+
+  /// Calendar date in the business time zone (Africa/Lagos).
+  scheduledDate DateTime @db.Date
+  /// Minutes from midnight, business time zone. Null for quotation orders without a slot.
+  slotStart     Int?
+  slotEnd       Int?
+  slotLabel     String?
+  /// UTC instant of the start of the slot (or of the day when there is no slot). Used for sorting.
+  scheduledFor  DateTime
+
+  notes           String?
+  /// Tax settings, rule versions and anything else needed to explain the totals later.
+  pricingSnapshot Json
+
+  idempotencyKey    String  @unique
+  trackingTokenHash String  @unique
+  cartRef           String?
+
+  expiresAt    DateTime?
+  placedAt     DateTime  @default(now())
+  confirmedAt  DateTime?
+  completedAt  DateTime?
+  cancelledAt  DateTime?
+  cancelReason String?
+  /// Optimistic concurrency: incremented on every staff update.
+  version      Int       @default(1)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  items      OrderItem[]
+  events     OrderEvent[]
+  delivery   Delivery?
+  payments   Payment[]
+  refunds    Refund[]
+  redemption CouponRedemption?
+  quotation  Quotation?
+
+  @@index([status, scheduledDate])
+  @@index([userId, placedAt])
+  @@index([customerEmail])
+  @@index([customerPhone])
+  @@index([placedAt])
+  @@index([status, expiresAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id       String @id @default(uuid(7)) @db.Uuid
+  orderId  String @db.Uuid
+  order    Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  position Int
+
+  /// MongoDB product id at the time of sale. Null for quotation line items.
+  productRef    String?
+  productSlug   String?
+  name          String
+  productType   String
+  categoryName  String?
+  /// Image reference as sold: { provider, publicId, width, height, alt }.
+  image         Json?
+  variantRef    String?
+  variantLabel  String?
+  sku           String?
+
+  unitBasePrice    Int
+  unitOptionsTotal Int @default(0)
+  unitPrice        Int
+  quantity         Int
+  lineTotal        Int
+  discountAllocated Int @default(0)
+  leadTimeHours    Int @default(0)
+  note             String?
+  /// Description, allergens and attributes exactly as sold.
+  snapshot         Json
+
+  customisations OrderItemCustomisation[]
+
+  @@index([orderId])
+  @@index([productRef])
+  @@map("order_items")
+}
+
+model OrderItemCustomisation {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  orderItemId String    @db.Uuid
+  orderItem   OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  position    Int
+  groupKey    String
+  groupLabel  String
+  kind        String
+  /// Label of the selected choice, or null for free-text and upload groups.
+  choiceLabel String?
+  textValue   String?
+  /// Price adjustment per unit, already included in the item's unitOptionsTotal.
+  priceDelta  Int       @default(0)
+  /// Uploaded reference images: [{ provider, publicId, width, height }].
+  assets      Json?
+
+  @@index([orderItemId])
+  @@map("order_item_customisations")
+}
+
+/// Timeline of everything that happened to an order.
+model OrderEvent {
+  id                String         @id @default(uuid(7)) @db.Uuid
+  orderId           String         @db.Uuid
+  order             Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind              OrderEventKind @default(STATUS_CHANGE)
+  fromStatus        OrderStatus?
+  toStatus          OrderStatus?
+  actorType         ActorType
+  actorId           String?
+  actorName         String?
+  note              String?
+  visibleToCustomer Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+
+  @@index([orderId, createdAt])
+  @@map("order_events")
+}
+
+enum DeliveryStatus {
+  PENDING
+  SCHEDULED
+  DISPATCHED
+  COMPLETED
+  FAILED
+}
+
+model Delivery {
+  id      String           @id @default(uuid(7)) @db.Uuid
+  orderId String           @unique @db.Uuid
+  order   Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  method  FulfilmentMethod
+  status  DeliveryStatus   @default(PENDING)
+
+  zoneRef  String?
+  zoneName String?
+  fee      Int     @default(0)
+
+  recipientName  String?
+  recipientPhone String?
+  line1          String?
+  line2          String?
+  city           String?
+  state          String?
+  landmark       String?
+  instructions   String?
+
+  pickupLocationRef  String?
+  pickupLocationName String?
+  pickupAddress      String?
+
+  scheduledDate DateTime  @db.Date
+  slotStart     Int?
+  slotEnd       Int?
+  riderName     String?
+  riderPhone    String?
+  dispatchedAt  DateTime?
+  completedAt   DateTime?
+  note          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([scheduledDate, status])
+  @@map("deliveries")
+}
+
+// ───────────────────────────── Payments ─────────────────────────────
+
+enum PaymentProviderKind {
+  PAYSTACK
+  MANUAL
+  NONE
+}
+
+enum PaymentPurpose {
+  FULL
+  DEPOSIT
+  BALANCE
+}
+
+enum PaymentStatus {
+  INITIATED
+  PENDING
+  SUCCEEDED
+  FAILED
+  ABANDONED
+  EXPIRED
+  NEEDS_REVIEW
+  NOT_REQUIRED
+}
+
+enum PaymentEventSource {
+  WEBHOOK
+  VERIFY
+  RECONCILE
+  MANUAL
+}
+
+model Payment {
+  id       String              @id @default(uuid(7)) @db.Uuid
+  orderId  String              @db.Uuid
+  order    Order               @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  provider PaymentProviderKind
+  purpose  PaymentPurpose      @default(FULL)
+  /// Our own unique reference, sent to the provider.
+  reference             String        @unique
+  providerTransactionId String?
+  status                PaymentStatus @default(INITIATED)
+  /// What we asked for.
+  amount                Int
+  currency              String        @default("NGN") @db.Char(3)
+  /// What the provider confirmed was received.
+  amountReceived        Int           @default(0)
+  amountRefunded        Int           @default(0)
+  fees                  Int?
+  channel               String?
+  cardBrand             String?
+  cardLast4             String?
+  bank                  String?
+  accessCode            String?
+  authorizationUrl      String?
+  paidAt                DateTime?
+  failureReason         String?
+  reviewReason          String?
+  /// Set when money was received that should go back (duplicate, overpayment, unfulfillable).
+  refundDue             Int           @default(0)
+  attempt               Int           @default(1)
+  /// Staff member who recorded a manual payment.
+  recordedById          String?
+  note                  String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  events  PaymentEvent[]
+  refunds Refund[]
+
+  @@unique([provider, providerTransactionId])
+  @@index([orderId])
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+/// Every message received about a payment. The unique key makes repeats harmless.
+model PaymentEvent {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  provider       PaymentProviderKind
+  source         PaymentEventSource
+  eventType      String
+  dedupeKey      String
+  reference      String?
+  paymentId      String?             @db.Uuid
+  payment        Payment?            @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  signatureValid Boolean             @default(true)
+  /// Redacted provider payload.
+  payload        Json
+  receivedAt     DateTime            @default(now())
+  processedAt    DateTime?
+  error          String?
+
+  @@unique([provider, dedupeKey])
+  @@index([reference])
+  @@map("payment_events")
+}
+
+enum RefundStatus {
+  REQUESTED
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+model Refund {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  paymentId        String       @db.Uuid
+  payment          Payment      @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  orderId          String       @db.Uuid
+  order            Order        @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  amount           Int
+  reason           String
+  status           RefundStatus @default(REQUESTED)
+  providerRefundId String?
+  idempotencyKey   String       @unique
+  initiatedById    String?
+  initiatedByName  String?
+  failureReason    String?
+  restocked        Boolean      @default(false)
+  createdAt        DateTime     @default(now())
+  processedAt      DateTime?
+
+  @@index([paymentId])
+  @@index([orderId])
+  @@index([status])
+  @@map("refunds")
+}
+
+enum ReconciliationIssue {
+  MISSING_LOCALLY
+  MISSING_AT_PROVIDER
+  AMOUNT_MISMATCH
+  STATUS_MISMATCH
+}
+
+model ReconciliationRun {
+  id          String              @id @default(uuid(7)) @db.Uuid
+  provider    PaymentProviderKind
+  periodStart DateTime
+  periodEnd   DateTime
+  startedAt   DateTime            @default(now())
+  finishedAt  DateTime?
+  ok          Boolean             @default(false)
+  error       String?
+  /// { providerCount, localCount, matched, grossReceived, fees, refunded }
+  summary     Json?
+
+  items ReconciliationItem[]
+
+  @@index([startedAt])
+  @@map("reconciliation_runs")
+}
+
+model ReconciliationItem {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  runId          String              @db.Uuid
+  run            ReconciliationRun   @relation(fields: [runId], references: [id], onDelete: Cascade)
+  reference      String
+  issue          ReconciliationIssue
+  details        Json
+  resolvedAt     DateTime?
+  resolvedById   String?
+  resolutionNote String?
+  createdAt      DateTime            @default(now())
+
+  @@index([runId])
+  @@index([resolvedAt])
+  @@map("reconciliation_items")
+}
+
+// ───────────────────────────── Quotations ─────────────────────────────
+
+enum QuotationStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  WITHDRAWN
+  CONVERTED
+}
+
+model Quotation {
+  id          String  @id @default(uuid(7)) @db.Uuid
+  quoteNumber String  @unique
+  /// MongoDB inquiry id.
+  inquiryRef  String
+  userId      String?
+  user        User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  customerName  String
+  customerEmail String
+  customerPhone String
+
+  status   QuotationStatus @default(DRAFT)
+  version  Int             @default(1)
+  currency String          @default("NGN") @db.Char(3)
+
+  subtotal      Int @default(0)
+  discount      Int @default(0)
+  deliveryFee   Int @default(0)
+  tax           Int @default(0)
+  total         Int @default(0)
+  depositAmount Int @default(0)
+
+  fulfilmentMethod FulfilmentMethod @default(PICKUP)
+  /// Delivery address or pickup arrangement as free text agreed with the customer.
+  fulfilmentNote   String?
+  eventDate        DateTime         @db.Date
+  eventTime        String?
+  validUntil       DateTime
+
+  customerNote String?
+  internalNote String?
+
+  /// Hash of the private link token for the current version.
+  acceptTokenHash String?   @unique
+  orderId         String?   @unique @db.Uuid
+  order           Order?    @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  createdById     String?
+  createdByName   String?
+  sentAt          DateTime?
+  respondedAt     DateTime?
+  declineReason   String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  items     QuotationItem[]
+  revisions QuotationRevision[]
+
+  @@index([inquiryRef])
+  @@index([status, validUntil])
+  @@index([userId])
+  @@map("quotations")
+}
+
+model QuotationItem {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  quotationId String    @db.Uuid
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  position    Int
+  description String
+  quantity    Int
+  unitPrice   Int
+  lineTotal   Int
+
+  @@index([quotationId])
+  @@map("quotation_items")
+}
+
+/// What was sent to the customer, exactly, for each version. Never updated.
+model QuotationRevision {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  quotationId   String    @db.Uuid
+  quotation     Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  version       Int
+  snapshot      Json
+  note          String?
+  createdById   String?
+  createdByName String?
+  createdAt     DateTime  @default(now())
+
+  @@unique([quotationId, version])
+  @@map("quotation_revisions")
+}
+
+// ───────────────────────────── Promotions ─────────────────────────────
+
+enum CouponType {
+  PERCENT
+  FIXED
+  FREE_DELIVERY
+}
+
+enum RedemptionStatus {
+  RESERVED
+  CONFIRMED
+  RELEASED
+}
+
+model Coupon {
+  id               String     @id @default(uuid(7)) @db.Uuid
+  /// Stored upper-case.
+  code             String     @unique
+  description      String?
+  campaign         String?
+  type             CouponType
+  /// Percent: whole percentage points (10 = 10%). Fixed: kobo. Free delivery: unused.
+  value            Int        @default(0)
+  maxDiscount      Int?
+  minSubtotal      Int        @default(0)
+  startsAt         DateTime?
+  endsAt           DateTime?
+  usageLimit       Int?
+  perCustomerLimit Int?
+  /// Reserved plus confirmed redemptions.
+  usedCount        Int        @default(0)
+  /// { categoryIds: string[], productIds: string[] } — empty means the whole cart.
+  scope            Json?
+  isActive         Boolean    @default(true)
+  createdById      String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+
+  redemptions CouponRedemption[]
+
+  @@map("coupons")
+}
+
+model CouponRedemption {
+  id        String           @id @default(uuid(7)) @db.Uuid
+  couponId  String           @db.Uuid
+  coupon    Coupon           @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  orderId   String           @unique @db.Uuid
+  order     Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId    String?
+  email     String
+  amount    Int
+  status    RedemptionStatus @default(RESERVED)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  @@index([couponId, status])
+  @@index([couponId, email])
+  @@map("coupon_redemptions")
+}
+
+// ───────────────────────────── Infrastructure ─────────────────────────────
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+}
+
+/// Durable queue of side effects, written in the same transaction as the change that caused them.
+model OutboxEvent {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  type          String
+  aggregateType String
+  aggregateId   String
+  payload       Json
+  dedupeKey     String       @unique
+  status        OutboxStatus @default(PENDING)
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now())
+  lockedAt      DateTime?
+  lastError     String?
+  createdAt     DateTime     @default(now())
+  processedAt   DateTime?
+
+  @@index([status, nextAttemptAt])
+  @@index([aggregateType, aggregateId])
+  @@map("outbox_events")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  actorId    String?
+  actorEmail String?
+  actorRole  String?
+  action     String
+  entityType String
+  entityId   String?
+  summary    String?
+  changes    Json?
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_log")
+}
+
+/// Fixed-window counters for our own rate limits (separate from Better Auth's).
+model RateLimitBucket {
+  key         String
+  windowStart DateTime
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+  @@map("rate_limit_buckets")
+}
+
+enum EmailStatus {
+  SENT
+  LOGGED
+  FAILED
+}
+
+/// Record of every email the system produced.
+model EmailLog {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  toAddress   String
+  subject     String
+  template    String
+  status      EmailStatus
+  transport   String
+  providerId  String?
+  error       String?
+  relatedType String?
+  relatedId   String?
+  createdAt   DateTime    @default(now())
+
+  @@index([createdAt])
+  @@index([relatedType, relatedId])
+  @@map("email_log")
+}
