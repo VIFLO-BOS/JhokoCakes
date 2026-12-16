@@ -1,6 +1,6 @@
 import "server-only";
 import { unstable_rethrow } from "next/navigation";
-import { z } from "zod";
+import type { z } from "zod";
 import { AppError, fail, ok, type ActionResult, type FieldErrors } from "@/lib/result";
 import { getCurrentUser, getCurrentUserFresh, mustEnrolTwoFactor, type SessionUser } from "@/server/auth/session";
 import { can, isStaffRole, type Permission } from "@/server/auth/permissions";

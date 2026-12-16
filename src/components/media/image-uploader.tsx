@@ -125,7 +125,6 @@ export function ImageUploader<T extends UploaderImage>({ purpose, value, onChang
             <div className="relative aspect-square overflow-hidden rounded-control border border-line bg-blush">
               {isPrivate ? (
                 previews[image.publicId] ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- private images are served by signed URL, not the public loader
                   <img src={previews[image.publicId]} alt="" className="absolute inset-0 size-full object-cover" />
                 ) : (
                   <div className="absolute inset-0 grid place-items-center p-2 text-center text-xs text-cocoa">Image attached</div>

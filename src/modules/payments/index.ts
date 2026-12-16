@@ -2,7 +2,7 @@ import "server-only";
 import type { Payment, Prisma as PrismaTypes } from "@prisma/client";
 import { formatMoney } from "@/lib/money";
 import { AppError, errors } from "@/lib/result";
-import { isUniqueViolation, prisma, type Tx } from "@/server/db/prisma";
+import { prisma, type Tx } from "@/server/db/prisma";
 import { env } from "@/server/env";
 import { logger } from "@/server/logger";
 import { enqueue, outboxEvent, staffEmailEvent, type OutboxEventInput } from "@/server/outbox/enqueue";

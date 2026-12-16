@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { WIDTHS, horizontalOverflow, signIn } from "./helpers";
 
 /**
@@ -52,7 +52,7 @@ const STAFF = [
   "/admin/team",
 ];
 
-async function checkPage(page: import("@playwright/test").Page, path: string, width: number) {
+async function checkPage(page: Page, path: string, width: number) {
   await page.setViewportSize({ width, height: 900 });
   const response = await page.goto(path, { waitUntil: "domcontentloaded" });
   expect(response?.status(), `${path} responds`).toBeLessThan(400);
