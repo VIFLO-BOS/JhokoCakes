@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import type { QuotationInput } from "@/modules/custom-orders/types";
 import { saveQuotation } from "@/modules/custom-orders/actions";
 import { useUnsavedChangesGuard } from "@/components/admin/catalog/shared";
-import { previewQuotation, quotationFormSchema, type QuotationFormValues, type QuotationTax } from "@/components/admin/custom-orders/quotation-form";
+import { previewQuotation, quotationFormSchemaFor, type QuotationFormValues, type QuotationTax } from "@/components/admin/custom-orders/quotation-form";
 import { SelectField, TextField, TextareaField } from "@/components/forms/field";
 import { FormRootError, applyActionErrors, useZodForm } from "@/components/forms/form";
 import { MoneyField } from "@/components/forms/money-input";
@@ -24,9 +24,9 @@ const METHOD_OPTIONS = [
   { value: "DELIVERY", label: "Delivery" },
 ];
 
-/** The builder's rules plus the ones that depend on today's date in Lagos. */
-function schemaFor(today: string) {
-  return quotationFormSchema.superRefine((value, ctx) => {
+/** The builder's rules plus the ones that depend on the tax setting and today's date in Lagos. */
+function schemaFor(today: string, tax: QuotationTax) {
+  return quotationFormSchemaFor(tax).superRefine((value, ctx) => {
     if (compareDateKeys(value.validUntil, today) < 0) ctx.addIssue({ code: "custom", path: ["validUntil"], message: "Choose today or a later date." });
     if (compareDateKeys(value.eventDate, today) < 0) ctx.addIssue({ code: "custom", path: ["eventDate"], message: "That date has passed. Check the event date." });
     else if (compareDateKeys(value.validUntil, value.eventDate) > 0) ctx.addIssue({ code: "custom", path: ["validUntil"], message: "Keep the offer open no later than the event date." });
@@ -65,14 +65,14 @@ export interface QuotationBuilderProps {
 export function QuotationBuilder({ inquiryId, defaults, tax, depositPercent, today, mode, onCancel }: QuotationBuilderProps) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const schema = useMemo(() => schemaFor(today), [today]);
+  const schema = useMemo(() => schemaFor(today, tax), [today, tax]);
   const form = useZodForm(schema, { defaultValues: defaults });
   const lines = useFieldArray({ control: form.control, name: "items" });
   const allow = useUnsavedChangesGuard(form.formState.isDirty);
 
   const [items, discount, deliveryFee, depositAmount, method] = useWatch({ control: form.control, name: ["items", "discount", "deliveryFee", "depositAmount", "fulfilmentMethod"] });
   const preview = previewQuotation({ items, discount, deliveryFee, depositAmount }, tax);
-  const suggestedDeposit = Math.min(percentOf(preview.total, depositPercent), preview.beforeTax);
+  const suggestedDeposit = Math.min(percentOf(preview.total, depositPercent), preview.total);
   const itemsError = form.formState.errors.items?.root?.message ?? form.formState.errors.items?.message;
 
   const setDeposit = (amount: number) => form.setValue("depositAmount", amount, { shouldDirty: true, shouldValidate: true });
@@ -181,11 +181,9 @@ export function QuotationBuilder({ inquiryId, defaults, tax, depositPercent, tod
               <Button variant="soft" size="sm" className="min-h-11" disabled={preview.total <= 0 || pending} onClick={() => setDeposit(suggestedDeposit)}>
                 Use {depositPercent}% ({formatMoney(suggestedDeposit)})
               </Button>
-              {preview.tax === 0 ? (
-                <Button variant="soft" size="sm" className="min-h-11" disabled={preview.total <= 0 || pending} onClick={() => setDeposit(preview.total)}>
-                  Full amount
-                </Button>
-              ) : null}
+              <Button variant="soft" size="sm" className="min-h-11" disabled={preview.total <= 0 || pending} onClick={() => setDeposit(preview.total)}>
+                Full amount
+              </Button>
             </div>
           </div>
         </div>

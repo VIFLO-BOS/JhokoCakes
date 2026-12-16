@@ -18,7 +18,7 @@ import { getOrderByAccess, trackingToken } from "@/modules/orders";
 import { getProfile } from "@/modules/customers";
 import { getSettings } from "@/modules/settings";
 import type { TaxSettings } from "@/modules/settings/types";
-import { getQuotationByLink, getQuotationForInquiry, listQuotationRevisions, quotePath } from "@/modules/custom-orders/quotations";
+import { getQuotationByLink, getQuotationForInquiry, getSentQuotationForInquiry, listQuotationRevisions, quotePath } from "@/modules/custom-orders/quotations";
 import {
   CAKE_TYPE_LABELS,
   EVENT_TYPES,
@@ -533,20 +533,20 @@ export type CustomerInquiryDetail = {
 export async function getCustomerInquiryDetail(id: string, access: { userId: string | null; token: string | null | undefined }): Promise<CustomerInquiryDetail | null> {
   const inquiry = await getInquiryForCustomer(id, access);
   if (!inquiry) return null;
-  const [quotation, contact] = await Promise.all([getQuotationForInquiry(inquiry.id), getBakeryContact()]);
-  const quote: CustomerQuoteSummary | null =
-    quotation && quotation.sentAt
-      ? {
-          quoteNumber: quotation.quoteNumber,
-          version: quotation.version,
-          status: quotation.status,
-          isOpen: quotation.isOpen,
-          total: quotation.total,
-          depositAmount: quotation.depositAmount,
-          validUntil: dateKeyAt(quotation.validUntil),
-          path: quotePath(quotation),
-        }
-      : null;
+  // What the customer was sent: while a revision is in draft, its unsent figures stay with staff.
+  const [quotation, contact] = await Promise.all([getSentQuotationForInquiry(inquiry.id), getBakeryContact()]);
+  const quote: CustomerQuoteSummary | null = quotation
+    ? {
+        quoteNumber: quotation.quoteNumber,
+        version: quotation.version,
+        status: quotation.status,
+        isOpen: quotation.isOpen,
+        total: quotation.total,
+        depositAmount: quotation.depositAmount,
+        validUntil: dateKeyAt(quotation.validUntil),
+        path: quotePath(quotation),
+      }
+    : null;
   const orderId = quotation?.orderId ?? inquiry.orderId;
   const order = orderId ? await getConvertedOrderSummary(orderId) : null;
   return { inquiry, images: inquiryImageViews(inquiry.images), quote, order, contact };

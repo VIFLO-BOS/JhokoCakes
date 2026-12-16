@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import type { Prisma as PrismaTypes } from "@prisma/client";
 import { dateKeyAt, dateKeyToDbDate, dbDateToDateKey, formatDateKey, formatMinutes, instantOf, isDateKey, parseTimeOfDay } from "@/lib/dates";
-import { percentOf } from "@/lib/money";
+import { MAX_AMOUNT_KOBO, percentOf } from "@/lib/money";
 import { AppError, errors } from "@/lib/result";
 import { col, toObjectId } from "@/server/db/mongo";
 import { isUniqueViolation, prisma } from "@/server/db/prisma";
@@ -82,6 +82,54 @@ export function toQuotationView(row: QuoteRow, now: Date = new Date()): Quotatio
   };
 }
 
+/** Exactly what was sent for one version, stored on its revision by `sendQuotation`. */
+type SentSnapshot = {
+  items: { description: string; quantity: number; unitPrice: number; lineTotal: number }[];
+  subtotal: number;
+  discount: number;
+  deliveryFee: number;
+  tax: number;
+  total: number;
+  depositAmount: number;
+  eventDate: string;
+  eventTime: string | null;
+  validUntil: string;
+  customerNote: string | null;
+  fulfilmentMethod: QuotationView["fulfilmentMethod"];
+  fulfilmentNote: string | null;
+};
+
+/**
+ * A quotation as its customer received it: the figures, dates and note of the revision sent for
+ * its current version, with the quotation's live status. Null when that version was never sent.
+ * Editing a sent quotation changes the row (back in draft) but never what the customer was sent.
+ */
+async function customerView(row: QuoteRow, now: Date = new Date()): Promise<QuotationView | null> {
+  const revision = await prisma.quotationRevision.findUnique({ where: { quotationId_version: { quotationId: row.id, version: row.version } }, select: { snapshot: true } });
+  if (!revision) return null;
+  const sent = revision.snapshot as unknown as SentSnapshot;
+  const validUntil = new Date(sent.validUntil);
+  return {
+    ...toQuotationView(row, now),
+    items: sent.items.map((item, index) => ({ id: `${row.id}:${row.version}:${index}`, description: item.description, quantity: item.quantity, unitPrice: item.unitPrice, lineTotal: item.lineTotal })),
+    subtotal: sent.subtotal,
+    discount: sent.discount,
+    deliveryFee: sent.deliveryFee,
+    tax: sent.tax,
+    total: sent.total,
+    depositAmount: sent.depositAmount,
+    fulfilmentMethod: sent.fulfilmentMethod,
+    fulfilmentNote: sent.fulfilmentNote ?? "",
+    eventDate: sent.eventDate,
+    eventTime: sent.eventTime ?? "",
+    validUntil,
+    customerNote: sent.customerNote ?? "",
+    // Customers never see internal notes.
+    internalNote: "",
+    isOpen: row.status === "SENT" && validUntil > now,
+  };
+}
+
 export async function getQuotation(id: string): Promise<QuotationView | null> {
   if (!UUID.test(id)) return null;
   const row = await prisma.quotation.findUnique({ where: { id }, include: QUOTE_INCLUDE });
@@ -92,6 +140,12 @@ export async function getQuotation(id: string): Promise<QuotationView | null> {
 export async function getQuotationForInquiry(inquiryId: string): Promise<QuotationView | null> {
   const row = await prisma.quotation.findFirst({ where: { inquiryRef: inquiryId }, orderBy: { createdAt: "desc" }, include: QUOTE_INCLUDE });
   return row ? toQuotationView(row) : null;
+}
+
+/** The current quotation for an inquiry as its customer last received it (see `customerView`), or null before it is first sent. */
+export async function getSentQuotationForInquiry(inquiryId: string): Promise<QuotationView | null> {
+  const row = await prisma.quotation.findFirst({ where: { inquiryRef: inquiryId }, orderBy: { createdAt: "desc" }, include: QUOTE_INCLUDE });
+  return row ? customerView(row) : null;
 }
 
 export async function listQuotationRevisions(quotationId: string): Promise<{ version: number; note: string | null; createdByName: string | null; createdAt: Date; total: number }[]> {
@@ -119,8 +173,9 @@ export async function getQuotationByLink(token: string): Promise<QuotationLink> 
     // While a revision is being prepared there is no current offer to point to.
     return { state: "outdated", quoteNumber: row.quoteNumber, currentPath: row.status === "DRAFT" ? null : quotePath(row) };
   }
-  // Customers never see internal notes.
-  const view = { ...toQuotationView(row), internalNote: "" };
+  // While a sent quotation is being revised (back in draft) this is still what the customer was sent.
+  const view = await customerView(row);
+  if (!view) return { state: "invalid" };
   return { state: "current", quotation: view, payPath: row.orderId ? payPath({ id: row.orderId }) : null };
 }
 
@@ -169,7 +224,9 @@ export async function saveQuotation(inquiryId: string, input: QuotationInput, ac
   const inquiry = await (await col("inquiries")).findOne({ _id: inquiryObjectId });
   if (!inquiry) throw errors.notFound("That request");
 
+  // The deposit is checked here, not in the schema: it may be up to the total charged, tax included.
   const { subtotal, tax, total } = await totalsFor(data);
+  if (total > MAX_AMOUNT_KOBO) throw errors.invalid("The total is too large.", { items: ["The total is too large."] });
   if (data.depositAmount > total) throw errors.invalid("The deposit cannot exceed the total.", { depositAmount: ["The deposit cannot exceed the total."] });
 
   const fields = {
@@ -240,7 +297,7 @@ export async function sendQuotation(quotationId: string, actor: Actor, note?: st
     // Sent before? Then this is a revision: new version, new link.
     const sentBefore = quotation.revisions.some((revision) => revision.version === quotation.version);
     const version = sentBefore ? quotation.version + 1 : quotation.version;
-    const snapshot = {
+    const snapshot: SentSnapshot = {
       items: quotation.items.map((item) => ({ description: item.description, quantity: item.quantity, unitPrice: item.unitPrice, lineTotal: item.lineTotal })),
       subtotal: quotation.subtotal,
       discount: quotation.discount,
@@ -356,7 +413,8 @@ export async function acceptQuotation(token: string): Promise<AcceptResult> {
             slotEnd: null,
             slotLabel: minutes !== null ? formatMinutes(minutes) : null,
             scheduledFor: instantOf(eventDate, minutes ?? 0),
-            notes: quotation.customerNote,
+            // `notes` is what the customer wrote ("Your notes"). The bakery's note goes on the timeline below.
+            notes: null,
             pricingSnapshot: snapshot as unknown as PrismaTypes.InputJsonValue,
             idempotencyKey,
             trackingTokenHash: `order:${orderId}`,
@@ -387,7 +445,15 @@ export async function acceptQuotation(token: string): Promise<AcceptResult> {
                 scheduledDate: quotation.eventDate,
               },
             },
-            events: { create: [{ kind: "STATUS_CHANGE", toStatus: "PENDING_PAYMENT", actorType: "CUSTOMER", actorId: quotation.userId, actorName: quotation.customerName, note: `Quotation ${quotation.quoteNumber} accepted.` }] },
+            events: {
+              create: [
+                { kind: "STATUS_CHANGE", toStatus: "PENDING_PAYMENT", actorType: "CUSTOMER", actorId: quotation.userId, actorName: quotation.customerName, note: `Quotation ${quotation.quoteNumber} accepted.` },
+                // Kept for the staff making the cake. The customer still sees it on their quotation.
+                ...(quotation.customerNote
+                  ? [{ kind: "NOTE" as const, actorType: "SYSTEM" as const, note: `Note to the customer on quotation ${quotation.quoteNumber}: ${quotation.customerNote}`, visibleToCustomer: false }]
+                  : []),
+              ],
+            },
           },
           select: { id: true, orderNumber: true },
         });

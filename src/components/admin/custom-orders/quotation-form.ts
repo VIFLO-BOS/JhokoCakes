@@ -38,16 +38,26 @@ export const quotationFormSchema = z
   .superRefine((value, ctx) => {
     const subtotal = value.items.reduce((total, item) => total + item.quantity * item.unitPrice, 0);
     if (value.discount > subtotal) ctx.addIssue({ code: "custom", path: ["discount"], message: "The discount cannot be more than the subtotal." });
-    // The server compares the deposit with the total before tax, so the form does too.
     const beforeTax = subtotal - value.discount + value.deliveryFee;
     if (beforeTax > MAX_AMOUNT_KOBO) ctx.addIssue({ code: "custom", path: ["items"], message: "The total is too large." });
-    if (value.depositAmount > beforeTax) ctx.addIssue({ code: "custom", path: ["depositAmount"], message: "The deposit cannot be more than the total." });
   });
 
 export type QuotationFormInput = z.input<typeof quotationFormSchema>;
 export type QuotationFormValues = z.output<typeof quotationFormSchema>;
 
 export type QuotationTax = Pick<TaxSettings, "mode" | "ratePercent" | "label">;
+
+/**
+ * The form rules plus the ones that need the tax setting, checked as `saveQuotation` does: the
+ * deposit may be anything up to the total the customer will be charged, tax included.
+ */
+export function quotationFormSchemaFor(tax: QuotationTax) {
+  return quotationFormSchema.superRefine((value, ctx) => {
+    const { beforeTax, total } = previewQuotation(value, tax);
+    if (beforeTax <= MAX_AMOUNT_KOBO && total > MAX_AMOUNT_KOBO) ctx.addIssue({ code: "custom", path: ["items"], message: "The total is too large." });
+    if (value.depositAmount > total) ctx.addIssue({ code: "custom", path: ["depositAmount"], message: "The deposit cannot be more than the total." });
+  });
+}
 
 export type QuotationPreview = { subtotal: number; discount: number; deliveryFee: number; tax: number; total: number; beforeTax: number; deposit: number; balance: number };
 

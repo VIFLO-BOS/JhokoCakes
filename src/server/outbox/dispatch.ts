@@ -169,6 +169,11 @@ export async function drainOutbox(options: { aggregateId?: string; limit?: numbe
     )
     RETURNING *`;
 
+  // RETURNING gives rows in storage order, not the subquery's ORDER BY, so put them back in
+  // creation order (ids are UUIDv7 and break ties). Otherwise a "quotation updated" email can
+  // go out before the original "your quotation" email claimed in the same batch.
+  claimed.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+
   const result: DrainResult = { claimed: claimed.length, done: 0, retried: 0, failed: 0 };
   for (const event of claimed) {
     const handler = handlers[event.type as OutboxType] as ((payload: unknown, event: OutboxEvent) => Promise<void>) | undefined;

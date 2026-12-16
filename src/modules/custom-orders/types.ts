@@ -181,9 +181,10 @@ export const quotationInputSchema = z
   .superRefine((value, ctx) => {
     const subtotal = value.items.reduce((total, item) => total + item.quantity * item.unitPrice, 0);
     if (value.discount > subtotal) ctx.addIssue({ code: "custom", path: ["discount"], message: "The discount cannot exceed the subtotal" });
-    const total = subtotal - value.discount + value.deliveryFee;
-    if (total > MAX_AMOUNT_KOBO) ctx.addIssue({ code: "custom", path: ["items"], message: "The total is too large" });
-    if (value.depositAmount > total) ctx.addIssue({ code: "custom", path: ["depositAmount"], message: "The deposit cannot exceed the total" });
+    const beforeTax = subtotal - value.discount + value.deliveryFee;
+    if (beforeTax > MAX_AMOUNT_KOBO) ctx.addIssue({ code: "custom", path: ["items"], message: "The total is too large" });
+    // The deposit is compared with the total in `saveQuotation`, which knows the tax setting: with
+    // tax added on top, a deposit of the full total is more than this pre-tax figure.
   });
 export type QuotationInput = z.infer<typeof quotationInputSchema>;
 
