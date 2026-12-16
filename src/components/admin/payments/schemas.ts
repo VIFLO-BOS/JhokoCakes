@@ -48,3 +48,18 @@ export type ResolveItemInput = z.input<typeof resolveItemSchema>;
 export const runReconciliationSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date."),
 });
+
+/** Longest period one reconciliation run may cover, in Lagos calendar days. */
+export const MAX_RECONCILIATION_DAYS = 31;
+
+const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date.");
+
+/** A reconciliation over several Lagos days, first and last inclusive. The server also refuses future dates. */
+export const reconciliationRangeSchema = z
+  .object({ from: dateKey, to: dateKey })
+  .refine((value) => value.from <= value.to, { message: "The last day must be on or after the first.", path: ["to"] })
+  .refine((value) => (Date.parse(`${value.to}T00:00:00Z`) - Date.parse(`${value.from}T00:00:00Z`)) / 86_400_000 < MAX_RECONCILIATION_DAYS, {
+    message: `Choose at most ${MAX_RECONCILIATION_DAYS} days.`,
+    path: ["to"],
+  });
+export type ReconciliationRangeInput = z.input<typeof reconciliationRangeSchema>;
