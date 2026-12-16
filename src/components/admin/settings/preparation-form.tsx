@@ -49,7 +49,7 @@ export function PreparationForm({ value, change }: { value: OrderPreparationSett
         </div>
         {noCutoff ? null : (
           <ControlledField form={form} name="dailyCutoffMinutes" label="Cut-off time" hint="For example 5:00 PM: an order placed at 6:00 PM counts from the next morning." className="max-w-xs">
-            {({ field, id, aria }) => <TimeInput id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
+            {({ field, id, aria }) => <TimeInput ref={field.ref} id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
           </ControlledField>
         )}
       </FormSection>
@@ -58,7 +58,7 @@ export function PreparationForm({ value, change }: { value: OrderPreparationSett
         <SwitchField form={form} name="sameDayEnabled" label="Take same-day orders" hint="When this is off, the earliest date any customer can choose is tomorrow." />
         {sameDay ? (
           <ControlledField form={form} name="sameDayCutoffMinutes" label="Latest time to place a same-day order" hint="After this time, same-day is no longer offered for that day." className="max-w-xs">
-            {({ field, id, aria }) => <TimeInput id={id} value={Math.min(field.value, 1439)} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
+            {({ field, id, aria }) => <TimeInput ref={field.ref} id={id} value={Math.min(field.value, 1439)} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
           </ControlledField>
         ) : null}
       </FormSection>

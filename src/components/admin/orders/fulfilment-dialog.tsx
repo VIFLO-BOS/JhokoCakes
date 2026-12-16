@@ -139,7 +139,7 @@ export function FulfilmentDialog({ orderNumber, method, values, windows }: Fulfi
                       <TimeInput id={`${id}-start`} value={slotStart ?? 540} onChange={(minutes) => form.setValue("slotStart", minutes, { shouldDirty: true })} aria-required />
                     </Field>
                     <Field label="Until" htmlFor={`${id}-end`} required error={slotError}>
-                      <TimeInput id={`${id}-end`} value={slotEnd ?? 720} onChange={(minutes) => form.setValue("slotEnd", minutes, { shouldDirty: true })} aria-required {...fieldAria(`${id}-end`, { error: slotError })} />
+                      <TimeInput endOfDay id={`${id}-end`} value={slotEnd ?? 720} onChange={(minutes) => form.setValue("slotEnd", minutes, { shouldDirty: true })} aria-required {...fieldAria(`${id}-end`, { error: slotError })} />
                     </Field>
                   </>
                 ) : slotError ? (

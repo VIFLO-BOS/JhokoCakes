@@ -59,10 +59,10 @@ function SlotDialog({ slot, method, day, open, onOpenChange }: { slot: SlotView 
         <SelectField form={form} name="method" label="For" options={METHOD_OPTIONS} />
         <SelectField form={form} name="dayOfWeek" label="Day" options={DAY_OPTIONS} registerOptions={{ setValueAs: (value: unknown) => Number(value) }} />
         <ControlledField form={form} name="start" label="From">
-          {({ field, id, aria }) => <TimeInput id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
+          {({ field, id, aria }) => <TimeInput ref={field.ref} id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
         </ControlledField>
         <ControlledField form={form} name="end" label="Until">
-          {({ field, id, aria }) => <TimeInput id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
+          {({ field, id, aria }) => <TimeInput ref={field.ref} endOfDay id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
         </ControlledField>
       </FormGrid>
       <TextField form={form} name="capacity" label="Most orders in this window" type="number" inputMode="numeric" min={1} max={1000} step={1} hint="Once this many orders are booked for a date, the window shows as fully booked." />

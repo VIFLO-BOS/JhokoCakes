@@ -75,10 +75,10 @@ export function HoursForm({ value, change, slotsConfigured }: { value: HoursSett
               {closed ? null : (
                 <div className="mt-4 grid min-w-0 gap-4 2xs:grid-cols-2">
                   <ControlledField form={form} name={`days.${index}.open`} label={<>Opens<span className="sr-only"> on {name}</span></>} id={`hours-${weekday}-open`}>
-                    {({ field, id, aria }) => <TimeInput id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
+                    {({ field, id, aria }) => <TimeInput ref={field.ref} id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
                   </ControlledField>
                   <ControlledField form={form} name={`days.${index}.close`} label={<>Closes<span className="sr-only"> on {name}</span></>} id={`hours-${weekday}-close`}>
-                    {({ field, id, aria }) => <TimeInput id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
+                    {({ field, id, aria }) => <TimeInput ref={field.ref} endOfDay id={id} value={field.value} onChange={field.onChange} onBlur={field.onBlur} {...aria} />}
                   </ControlledField>
                 </div>
               )}

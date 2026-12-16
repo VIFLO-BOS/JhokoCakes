@@ -36,7 +36,8 @@ function classes(tone: Tone, size: Size, fullWidth: boolean, className?: string)
 function Inner({ children, tone, size }: { children: ReactNode; tone: Tone; size: Size }) {
   return (
     <>
-      <span className="min-w-0 truncate">{children}</span>
+      {/* A label too long for a narrow screen wraps onto a second line instead of being cut off. */}
+      <span className="min-w-0 text-left leading-snug text-pretty break-words">{children}</span>
       <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full transition-transform duration-200 ease-brand group-hover/arrow:-translate-y-0.5 group-hover/arrow:translate-x-0.5", TONES[tone].badge, SIZES[size].badge)}>
         <ArrowUpRight className="size-4" strokeWidth={2.25} />
       </span>

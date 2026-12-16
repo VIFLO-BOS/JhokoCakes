@@ -38,6 +38,18 @@ export const auth = betterAuth({
     sendResetPassword: async ({ user, url }) => {
       await sendTemplate("password-reset", user.email, { name: user.name, url }, { relatedType: "user", relatedId: user.id });
     },
+    // Reset and staff invitation links are emailed, so using one proves control of the address:
+    // it counts as confirming it (otherwise a removed staff member could not be invited again).
+    onPasswordReset: async ({ user }) => {
+      if (user.emailVerified) return;
+      try {
+        await prisma.user.update({ where: { id: user.id }, data: { emailVerified: true } });
+        logger.info("account.email_verified_by_reset", { userId: user.id });
+      } catch (error) {
+        // The new password is already saved; the address can still be confirmed the usual way.
+        logger.error("account.email_verify_on_reset_failed", { userId: user.id, error });
+      }
+    },
   },
 
   emailVerification: {

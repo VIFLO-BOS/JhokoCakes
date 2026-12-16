@@ -16,14 +16,19 @@ const brand = {
 } as CSSProperties;
 
 /**
- * Mounted once in the root layout. Bottom-right on wide screens; sonner pins toasts to the full
- * width (inside `mobileOffset`) on narrow ones, so they fit a 250px screen.
+ * Mounted once in the root layout. Top centre at every width: the bottom of the screen holds the
+ * primary actions (the editors' sticky save bars, the product page's add-to-cart bar, dialogs that
+ * open as bottom sheets on phones), and a toast there would cover them and pause while the pointer
+ * rests on it. The top offset clears the storefront's floating navigation and the dashboard's
+ * phone top bar (both end 56px down), so the cart and menu buttons stay usable. Sonner pins toasts
+ * to the full width (inside `mobileOffset`) on narrow screens, so they fit a 250px screen.
  */
 export function Toaster(props: ToasterProps) {
   return (
     <SonnerToaster
-      position="bottom-right"
-      mobileOffset={12}
+      position="top-center"
+      offset={{ top: 64 }}
+      mobileOffset={{ top: 64, right: 12, bottom: 12, left: 12 }}
       gap={10}
       style={brand}
       icons={{

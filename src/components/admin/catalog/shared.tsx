@@ -115,10 +115,26 @@ export interface LinkTab {
   count?: number;
 }
 
-/** Tabs that are links: the selected tab lives in the address, so the server renders the right list. */
+/**
+ * Tabs that are links: the selected tab lives in the address, so the server renders the right list.
+ * When the row is wider than the screen it scrolls sideways, and the selected tab is brought into
+ * view within the row (the page itself never moves).
+ */
 export function LinkTabs({ tabs, label, className }: { tabs: readonly LinkTab[]; label: string; className?: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const activeHref = tabs.find((tab) => tab.active)?.href;
+
+  useEffect(() => {
+    const nav = ref.current;
+    const current = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
+    const navBox = nav.getBoundingClientRect();
+    const tabBox = current.getBoundingClientRect();
+    nav.scrollLeft += tabBox.left - navBox.left - (navBox.width - tabBox.width) / 2;
+  }, [activeHref]);
+
   return (
-    <nav aria-label={label} className={cn("scroll-x w-fit max-w-full gap-1 rounded-full border border-line bg-white p-1", className)}>
+    <nav ref={ref} aria-label={label} className={cn("scroll-x w-fit max-w-full gap-1 rounded-full border border-line bg-white p-1", className)}>
       {tabs.map((tab) => (
         <Link
           key={tab.href}

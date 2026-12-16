@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { formatDateKey, formatSlot, isDateKey, WEEKDAY_NAMES } from "@/lib/dates";
+import { compareDateKeys, dateKeyAt, formatDateKey, formatSlot, isDateKey, WEEKDAY_NAMES } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { errors } from "@/lib/result";
 import { action } from "@/server/action";
@@ -91,13 +91,14 @@ export const saveTimeSlotAction = action(
 
 export const deleteTimeSlotAction = action({ name: "delivery.slot.delete", ...configure, input: z.object({ id: objectId }) }, async ({ input, user, ip }) => {
   const before = (await listTimeSlots()).find((slot) => slot.id === input.id);
+  if (!before) throw errors.notFound("That time window");
   await deleteTimeSlot(input.id);
   await audit({
     actor: user,
     action: "time_slot.delete",
     entityType: "timeSlot",
     entityId: input.id,
-    summary: before ? `Deleted the ${before.method === "DELIVERY" ? "delivery" : "pickup"} window ${formatSlot(before.start, before.end)} on ${WEEKDAY_NAMES[before.dayOfWeek]}` : "Deleted a time window",
+    summary: `Deleted the ${before.method === "DELIVERY" ? "delivery" : "pickup"} window ${formatSlot(before.start, before.end)} on ${WEEKDAY_NAMES[before.dayOfWeek]}`,
     ip,
   });
   return { id: input.id };
@@ -107,6 +108,7 @@ export const deleteTimeSlotAction = action({ name: "delivery.slot.delete", ...co
 
 export const saveClosureAction = action({ name: "delivery.closure.save", ...configure, input: closureInputSchema }, async ({ input, user, ip }) => {
   if (!isDateKey(input.date)) throw errors.invalid("Choose a valid date.", { date: ["Choose a valid date."] });
+  if (compareDateKeys(input.date, dateKeyAt(new Date())) < 0) throw errors.invalid("A closure cannot be in the past.", { date: ["Choose today or a later date."] });
   const closure = await saveClosure(input);
   await audit({
     actor: user,
@@ -122,8 +124,9 @@ export const saveClosureAction = action({ name: "delivery.closure.save", ...conf
 
 export const deleteClosureAction = action({ name: "delivery.closure.delete", ...configure, input: z.object({ id: objectId }) }, async ({ input, user, ip }) => {
   const before = (await listClosures()).find((closure) => closure.id === input.id);
+  if (!before) throw errors.notFound("That closure");
   await deleteClosure(input.id);
-  await audit({ actor: user, action: "closure.delete", entityType: "closure", entityId: input.id, summary: before ? `Removed the closure on ${formatDateKey(before.date, "medium")}` : "Removed a closure", ip });
+  await audit({ actor: user, action: "closure.delete", entityType: "closure", entityId: input.id, summary: `Removed the closure on ${formatDateKey(before.date, "medium")}`, ip });
   return { id: input.id };
 });
 
