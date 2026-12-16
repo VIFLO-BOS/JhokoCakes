@@ -144,14 +144,19 @@ export type PaymentDetail = PaymentView & {
 /** A short line describing a stored provider payload, without showing the payload itself. */
 function eventSummary(payload: unknown): string {
   if (!payload || typeof payload !== "object") return "";
-  const record = payload as Record<string, unknown>;
+  const outer = payload as Record<string, unknown>;
+  // Webhook payloads keep their fields under `data`; verification results keep them at the top.
+  const record = outer.data && typeof outer.data === "object" && !Array.isArray(outer.data) ? (outer.data as Record<string, unknown>) : outer;
+  const message = typeof record.message === "string" ? record.message : typeof record.gateway_response === "string" ? record.gateway_response : "";
   const parts: string[] = [];
   if (typeof record.status === "string") parts.push(`status ${record.status}`);
   if (typeof record.amount === "number" && Number.isInteger(record.amount)) parts.push(`amount ${formatMoney(record.amount)}`);
   if (typeof record.channel === "string") parts.push(record.channel.replace(/_/g, " "));
-  if (typeof record.message === "string" && record.message) parts.push(`“${record.message.slice(0, 120)}”`);
+  if (message) parts.push(`“${message.slice(0, 120)}”`);
   return parts.join(" · ");
 }
+
+export const __test = { eventSummary };
 
 export async function getPaymentForStaff(paymentId: string): Promise<PaymentDetail | null> {
   if (!isOrderId(paymentId)) return null;

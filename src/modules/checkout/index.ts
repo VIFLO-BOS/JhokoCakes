@@ -7,6 +7,7 @@ import { normalisePhone } from "@/lib/phone";
 import { AppError, errors } from "@/lib/result";
 import { advisoryLock, isUniqueViolation, prisma } from "@/server/db/prisma";
 import { logger } from "@/server/logger";
+import { claimUploads } from "@/server/media";
 import { drainAfterResponse } from "@/server/outbox/dispatch";
 import { enqueue, outboxEvent, type OutboxEventInput } from "@/server/outbox/enqueue";
 import { makeReference } from "@/server/request";
@@ -389,7 +390,12 @@ export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult
     await attachHoldToOrder(data.checkoutKey, created.id, created.status === "PENDING_PAYMENT" ? expiresAt : new Date(now.getTime() + 60_000)).catch((error) => logger.error("checkout.attach_hold_failed", { orderId: created!.id, error }));
   }
 
-  // 8. Conveniences that must never fail the order.
+  // 8. The customer's reference photos now belong to the order: take them off the clean-up list
+  //    (ARCHITECTURE §13.3). If this fails, the clean-up job finds the order and claims them itself.
+  const photos = lines.flatMap((line) => line.result.line.selections.flatMap((selection) => (selection.assets ?? []).map((asset) => asset.publicId)));
+  if (photos.length > 0) await claimUploads(photos).catch((error) => logger.error("checkout.claim_uploads_failed", { orderId: created!.id, error }));
+
+  // 9. Conveniences that must never fail the order.
   if (identity.userId && data.saveAddress && data.method === "DELIVERY" && data.address) {
     await saveAddress(identity.userId, null, { label: "Home", ...data.address, recipientName: data.address.recipientName || data.name, recipientPhone, zoneId: zone?.id ?? null, isDefault: false }).catch((error) =>
       logger.warn("checkout.save_address_failed", { error }),
@@ -399,6 +405,6 @@ export async function placeOrder(input: CheckoutInput): Promise<PlaceOrderResult
   drainAfterResponse(created.id);
   logger.info("order.placed", { orderId: created.id, orderNumber: created.orderNumber, total: created.total, method: data.method });
 
-  // 9. Payment.
+  // 10. Payment.
   return nextStepFor(created);
 }

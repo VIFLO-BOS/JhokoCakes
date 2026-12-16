@@ -518,7 +518,8 @@ export async function acceptReviewedPayment(paymentId: string, actor: Actor): Pr
     if (payment.amountReceived <= 0) throw errors.conflict("Nothing was received on this payment.");
     const order = await lockOrderRow(tx, payment.orderId);
     if (payment.currency !== order.currency) throw errors.conflict("This payment is in a different currency and cannot be accepted. Refund it instead.");
-    const updated = await tx.payment.update({ where: { id: payment.id }, data: { status: "SUCCEEDED", note: `Accepted after review by ${actor.name ?? "staff"}.` } });
+    // The hold is resolved. (creditOrder sets a new reason if part of the money must go back.)
+    const updated = await tx.payment.update({ where: { id: payment.id }, data: { status: "SUCCEEDED", reviewReason: null, note: `Accepted after review by ${actor.name ?? "staff"}.` } });
     const credit = await creditOrder(tx, order, updated, payment.amountReceived, { revivable: false, now: new Date() });
     await enqueue(tx, credit.events);
     return { orderId: order.id, orderConfirmed: credit.orderConfirmed };

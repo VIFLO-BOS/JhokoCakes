@@ -4,6 +4,7 @@ import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { AppError } from "@/lib/result";
 import { col, newId } from "@/server/db/mongo";
+import { prisma } from "@/server/db/prisma";
 import { env } from "@/server/env";
 import { logger } from "@/server/logger";
 import { safeEqual } from "@/server/request";
@@ -187,6 +188,40 @@ export async function arePendingUploads(publicIds: string[], purpose: UploadPurp
   return count === unique.length;
 }
 
+/** Like arePendingUploads, for stored asset references: each one's provider must also be the one it was verified with. */
+export async function arePendingAssets(assets: { provider: string; publicId: string }[], purpose: UploadPurpose): Promise<boolean> {
+  if (assets.length === 0) return true;
+  const unique = [...new Set(assets.map((asset) => asset.publicId))];
+  const found = await (await col("pendingUploads")).find({ publicId: { $in: unique }, purpose }, { projection: { publicId: 1, provider: 1 } }).toArray();
+  const providers = new Map(found.map((upload) => [upload.publicId, upload.provider]));
+  return assets.every((asset) => providers.get(asset.publicId) === asset.provider);
+}
+
+/**
+ * Customer reference photos (purpose "cart-reference") wait in pendingUploads until checkout claims
+ * them. Of the given ids, returns those a live cart line still holds, and those an order already
+ * uses (claimed late, for example because the claim at checkout failed).
+ */
+async function referencePhotosInUse(publicIds: string[]): Promise<{ inCarts: Set<string>; inOrders: Set<string> }> {
+  const inCarts = new Set<string>();
+  const inOrders = new Set<string>();
+  if (publicIds.length === 0) return { inCarts, inOrders };
+  const wanted = new Set(publicIds);
+  const carts = await (await col("carts"))
+    .find({ "items.selections.assets.publicId": { $in: publicIds }, expiresAt: { $gt: new Date() } }, { projection: { "items.selections.assets.publicId": 1 } })
+    .toArray();
+  for (const cart of carts) {
+    for (const item of cart.items) for (const selection of item.selections) for (const asset of selection.assets ?? []) if (wanted.has(asset.publicId)) inCarts.add(asset.publicId);
+  }
+  const rows = await prisma.$queryRaw<{ publicId: string }[]>`
+    SELECT DISTINCT asset->>'publicId' AS "publicId"
+    FROM "order_item_customisations" c,
+      jsonb_array_elements(CASE WHEN jsonb_typeof(c."assets") = 'array' THEN c."assets" ELSE '[]'::jsonb END) AS asset
+    WHERE c."assets" IS NOT NULL AND asset->>'publicId' = ANY(${publicIds}::text[])`;
+  for (const row of rows) inOrders.add(row.publicId);
+  return { inCarts, inOrders };
+}
+
 // ─────────────────────────────── Deleting ───────────────────────────────
 
 export function localMediaRoot(): string {
@@ -209,15 +244,25 @@ export async function deleteAsset(asset: { provider: "cloudinary" | "local"; pub
   for (const extension of ["jpg", "png", "webp", "heic"]) await unlink(`${target}.${extension}`).catch(() => undefined);
 }
 
-/** Deletes uploads nobody claimed within a day (ARCHITECTURE §13.3). Part of the daily job. */
+/**
+ * Deletes uploads nobody claimed within a day (ARCHITECTURE §13.3). Part of the daily job.
+ * A reference photo in a live cart is kept and looked at again a day later; one an order uses is
+ * claimed for it. A photo that never reaches an order goes once no live cart holds it.
+ */
 export async function purgeAbandonedUploads(olderThanMs = 24 * 60 * 60 * 1000, limit = 200): Promise<number> {
   const pending = await col("pendingUploads");
   const stale = await pending
     .find({ createdAt: { $lt: new Date(Date.now() - olderThanMs) } })
     .limit(limit)
     .toArray();
+  const { inCarts, inOrders } = await referencePhotosInUse(stale.filter((upload) => upload.purpose === "cart-reference").map((upload) => upload.publicId));
+  if (inOrders.size > 0) await claimUploads([...inOrders]);
+  const stillInCarts = [...inCarts].filter((publicId) => !inOrders.has(publicId));
+  if (stillInCarts.length > 0) await pending.updateMany({ publicId: { $in: stillInCarts } }, { $set: { createdAt: new Date() } });
+
   let removed = 0;
   for (const upload of stale) {
+    if (inCarts.has(upload.publicId) || inOrders.has(upload.publicId)) continue;
     try {
       await deleteAsset({ provider: upload.provider, publicId: upload.publicId });
       await pending.deleteOne({ _id: upload._id });

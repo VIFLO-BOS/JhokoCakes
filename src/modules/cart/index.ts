@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/server/auth/session";
 import { fromDoc, type CollectionMap } from "@/server/db/collections";
 import { col, newId, toObjectId } from "@/server/db/mongo";
 import { env } from "@/server/env";
+import { arePendingAssets } from "@/server/media";
 import { randomToken, sha256, shortId } from "@/server/request";
 import { getProductById, getProductsByIds, type Product } from "@/modules/catalog";
 import { canonicalSelections, computeTotals, priceLine, type LineResult } from "@/modules/pricing/engine";
@@ -21,6 +22,7 @@ import {
   type CartLineView,
   type CartView,
   type CouponView,
+  type Selection,
   type UpdateCartItemInput,
 } from "@/modules/cart/types";
 
@@ -325,6 +327,20 @@ function assertOk(result: LineResult): asserts result is Extract<LineResult, { o
   if (!result.ok) throw new AppError(result.error.code, result.error.message, { details: result.error.groupId ? { groupId: result.error.groupId } : undefined });
 }
 
+const assetKey = (asset: { provider: string; publicId: string }) => `${asset.provider}:${asset.publicId}`;
+
+/**
+ * Reference photos must be uploads this server verified as "cart-reference" (ARCHITECTURE §13.3).
+ * Photos already in this cart were checked when they were added; checkout claims them for the order.
+ */
+async function assertReferencePhotos(selections: Selection[], cart: Cart | null): Promise<void> {
+  const inCart = new Set(cart?.items.flatMap((item) => item.selections.flatMap((selection) => (selection.assets ?? []).map(assetKey))) ?? []);
+  const added = selections.flatMap((selection) => selection.assets ?? []).filter((asset) => !inCart.has(assetKey(asset)));
+  if (!(await arePendingAssets(added, "cart-reference"))) {
+    throw new AppError("upload_invalid", "One of your photos could not be verified. Please remove it and upload it again.");
+  }
+}
+
 export async function addToCart(input: AddToCartInput): Promise<CartView> {
   const data = addToCartSchema.parse(input);
   const identity = await cartIdentity();
@@ -341,6 +357,7 @@ export async function addToCart(input: AddToCartInput): Promise<CartView> {
 
   const result = priceLine(product, data.variantId, data.selections, quantity, { today, checkStock: false });
   assertOk(result);
+  await assertReferencePhotos(data.selections, cart);
   if (product.availability.mode === "stocked" && quantity + sameVariantElsewhere > result.line.variant.stock) {
     const left = Math.max(0, result.line.variant.stock - sameVariantElsewhere - (existing?.quantity ?? 0));
     throw new AppError("out_of_stock", left > 0 ? `Only ${left} more left in stock.` : (existing ? "You already have all the remaining stock in your cart." : "This item is sold out."));
@@ -377,6 +394,7 @@ export async function updateCartItem(input: UpdateCartItemInput): Promise<CartVi
   const sameVariantElsewhere = others.filter((item) => item.productId === next.productId && item.variantId === next.variantId).reduce((total, item) => total + item.quantity, 0);
   const result = priceLine(product, next.variantId, next.selections, next.quantity, { today: dateKeyAt(new Date()), checkStock: false });
   assertOk(result);
+  if (data.selections) await assertReferencePhotos(data.selections, cart);
   if (product.availability.mode === "stocked" && next.quantity + sameVariantElsewhere > result.line.variant.stock) {
     const left = Math.max(0, result.line.variant.stock - sameVariantElsewhere);
     throw new AppError("out_of_stock", left > 0 ? `Only ${left} left in stock.` : "This item is sold out.");

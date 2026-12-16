@@ -2,7 +2,7 @@
 
 import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { formatMoney } from "@/lib/money";
 import type { OrderStatusValue } from "@/modules/orders/state";
 import { changeOrderStatus } from "@/modules/orders/admin-actions";
@@ -32,19 +32,46 @@ export interface OrderStatusActionsProps {
 
 /** One button per permitted next status, each confirmed in a dialog with an optional note. */
 export function OrderStatusActions({ orderId, orderNumber, version, next, canOverrideBalance, balanceDue }: OrderStatusActionsProps) {
+  // After a move succeeds these buttons still describe the old order until the refreshed page
+  // arrives; another click then would only meet a conflict. They wait for the new version.
+  const [movedFrom, setMovedFrom] = useState<number | null>(null);
   if (next.length === 0) return null;
+  const waiting = movedFrom === version;
   return (
     <div className="flex min-w-0 flex-col gap-2 2xs:flex-row 2xs:flex-wrap">
       {next.map((option, index) => (
-        <StatusDialog key={option.status} option={option} primary={index === 0} orderId={orderId} orderNumber={orderNumber} version={version} canOverrideBalance={canOverrideBalance} balanceDue={balanceDue} />
+        <StatusDialog
+          key={option.status}
+          option={option}
+          primary={index === 0}
+          orderId={orderId}
+          orderNumber={orderNumber}
+          version={version}
+          canOverrideBalance={canOverrideBalance}
+          balanceDue={balanceDue}
+          waiting={waiting}
+          onMoved={() => setMovedFrom(version)}
+        />
       ))}
     </div>
   );
 }
 
-function StatusDialog({ option, primary, orderId, orderNumber, version, canOverrideBalance, balanceDue }: { option: NextStatus; primary: boolean } & Omit<OrderStatusActionsProps, "next">) {
+function StatusDialog({
+  option,
+  primary,
+  orderId,
+  orderNumber,
+  version,
+  canOverrideBalance,
+  balanceDue,
+  waiting,
+  onMoved,
+}: { option: NextStatus; primary: boolean; waiting: boolean; onMoved: () => void } & Omit<OrderStatusActionsProps, "next">) {
   const id = useId();
   const router = useRouter();
+  /** Blocks a second submission before the pending state has rendered. */
+  const sending = useRef(false);
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [reason, setReason] = useState("");
@@ -63,39 +90,46 @@ function StatusDialog({ option, primary, orderId, orderNumber, version, canOverr
   };
 
   const submit = () => {
+    if (sending.current || waiting) return;
     if (needsOverride && canOverrideBalance && reason.trim().length < 3) {
       setReasonError("Say why the order can go out before it is paid in full.");
       return;
     }
     setError(null);
+    sending.current = true;
     start(async () => {
-      let result: Awaited<ReturnType<typeof changeOrderStatus>>;
       try {
-        result = await changeOrderStatus({ orderId, to: option.status, expectedVersion: version, note, balanceOverrideReason: needsOverride ? reason : "" });
-      } catch {
-        setError("We could not reach the server. Check your connection and try again.");
-        return;
+        let result: Awaited<ReturnType<typeof changeOrderStatus>>;
+        try {
+          result = await changeOrderStatus({ orderId, to: option.status, expectedVersion: version, note, balanceOverrideReason: needsOverride ? reason : "" });
+        } catch {
+          setError("We could not reach the server. Check your connection and try again.");
+          return;
+        }
+        if (result.ok) {
+          onMoved();
+          toast.success(`Order ${orderNumber}: ${option.label.toLowerCase()}`);
+          setOpen(false);
+          reset();
+          router.refresh();
+          return;
+        }
+        if (result.code === "balance_outstanding") {
+          setNeedsOverride(true);
+          return;
+        }
+        if (result.code === "conflict") {
+          toast.error(result.message);
+          setOpen(false);
+          reset();
+          router.refresh();
+          return;
+        }
+        if (result.fieldErrors?.balanceOverrideReason?.[0]) setReasonError(result.fieldErrors.balanceOverrideReason[0]);
+        setError(result.message);
+      } finally {
+        sending.current = false;
       }
-      if (result.ok) {
-        toast.success(`Order ${orderNumber}: ${option.label.toLowerCase()}`);
-        setOpen(false);
-        reset();
-        router.refresh();
-        return;
-      }
-      if (result.code === "balance_outstanding") {
-        setNeedsOverride(true);
-        return;
-      }
-      if (result.code === "conflict") {
-        toast.error(result.message);
-        setOpen(false);
-        reset();
-        router.refresh();
-        return;
-      }
-      if (result.fieldErrors?.balanceOverrideReason?.[0]) setReasonError(result.fieldErrors.balanceOverrideReason[0]);
-      setError(result.message);
     });
   };
 
@@ -109,7 +143,7 @@ function StatusDialog({ option, primary, orderId, orderNumber, version, canOverr
       }}
     >
       <DialogTrigger asChild>
-        <Button variant={primary ? "primary" : "secondary"}>
+        <Button variant={primary ? "primary" : "secondary"} disabled={waiting}>
           {option.label}
           <ArrowRight aria-hidden="true" />
         </Button>

@@ -38,6 +38,13 @@ export function OrderTracking({ order, accountHref }: { order: OrderView; accoun
   const closed = order.status === "CANCELLED" || order.status === "EXPIRED";
   const awaitingPayment = order.status === "PENDING_PAYMENT" && order.amountDueNow > 0;
   const balanceDue = !closed && order.status !== "PENDING_PAYMENT" && order.amountDueNow > 0;
+  // A payment held for review may already cover what is shown as due: ask before paying again.
+  const inReview = order.payments.filter((payment) => payment.status === "NEEDS_REVIEW");
+  const reviewNote = inReview.length ? (
+    <p className="mt-2">
+      {inReview.length === 1 ? "A payment you made is" : `${inReview.length} payments you made are`} being checked by our team. Please contact us before paying again so you are not charged twice.
+    </p>
+  ) : null;
 
   return (
     <div className="flex flex-col gap-6 sm:gap-8">
@@ -61,11 +68,13 @@ export function OrderTracking({ order, accountHref }: { order: OrderView; accoun
         <Alert tone="warning" title={`${formatMoney(order.amountDueNow)} to pay`} action={<ArrowLink href={order.payPath}>Pay now</ArrowLink>}>
           We start on your order once payment arrives.
           {order.expiresAt ? <> We hold it until {formatInstant(order.expiresAt)}.</> : null}
+          {reviewNote}
         </Alert>
       ) : null}
       {balanceDue ? (
         <Alert tone="info" title={`Balance of ${formatMoney(order.amountDueNow)} to pay`} action={<ArrowLink href={order.payPath}>Pay now</ArrowLink>}>
           Your order is confirmed. Pay the rest whenever you are ready.
+          {reviewNote}
         </Alert>
       ) : null}
 

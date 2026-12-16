@@ -611,7 +611,8 @@ export async function cancelOrder(input: CancelInput): Promise<OrderView> {
     await tx.orderEvent.create({
       data: { orderId: order.id, kind: "STATUS_CHANGE", fromStatus: order.status, toStatus: "CANCELLED", actorType: input.actor.type, actorId: input.actor.id, actorName: input.actor.name, note: reason },
     });
-    if (order.delivery) await tx.delivery.update({ where: { orderId: order.id }, data: { status: "FAILED" } });
+    // A pickup has no delivery to fail: its record keeps the status it had.
+    if (order.delivery && order.delivery.method === "DELIVERY") await tx.delivery.update({ where: { orderId: order.id }, data: { status: "FAILED" } });
 
     const snapshot = (order.pricingSnapshot ?? {}) as Partial<PricingSnapshot>;
     const meta = (key: string) => ({ aggregateType: "order", aggregateId: order.id, dedupeKey: `${key}:${order.id}` });
