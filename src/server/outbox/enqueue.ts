@@ -79,11 +79,15 @@ export function emailEvent<K extends TemplateName>(template: K, to: string, data
   return outboxEvent("email.send", { template, to, data, relatedType: meta.aggregateType, relatedId: meta.aggregateId }, meta);
 }
 
+/**
+ * The aggregate decides which drain sends the event right away (callers drain by order, inquiry
+ * and so on). `related` is what the email log links to, when that is not the aggregate itself.
+ */
 export function staffEmailEvent<K extends TemplateName>(
   template: K,
   data: TemplateData[K],
-  meta: { aggregateType: string; aggregateId: string; dedupeKey: string; setting?: OutboxPayloads["staff.email"]["setting"] },
+  meta: { aggregateType: string; aggregateId: string; dedupeKey: string; setting?: OutboxPayloads["staff.email"]["setting"]; related?: { type: string; id: string } },
 ): OutboxEventInput<"staff.email"> {
-  const { setting, ...rest } = meta;
-  return outboxEvent("staff.email", { template, data, setting, relatedType: meta.aggregateType, relatedId: meta.aggregateId }, rest);
+  const { setting, related, ...rest } = meta;
+  return outboxEvent("staff.email", { template, data, setting, relatedType: related?.type ?? meta.aggregateType, relatedId: related?.id ?? meta.aggregateId }, rest);
 }

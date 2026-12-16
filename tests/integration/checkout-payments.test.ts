@@ -2,7 +2,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { col, toObjectId } from "@/server/db/mongo";
 import { prisma } from "@/server/db/prisma";
-import { drainOutbox } from "@/server/outbox/dispatch";
+import { drainAggregate, drainOutbox } from "@/server/outbox/dispatch";
 import { AppError } from "@/lib/result";
 import { addToCart, applyCoupon, getCartView, mergeItems } from "@/modules/cart";
 import type { CartItem } from "@/modules/cart/types";
@@ -192,6 +192,12 @@ describe("payments that are not straightforward", () => {
     const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId } });
     expect(order).toMatchObject({ status: "PENDING_PAYMENT", amountPaid: 0 });
     expect((await latestPayment(result.orderId)).status).toBe("NEEDS_REVIEW");
+
+    // The staff alert is filed under the order, which is what every payment path drains.
+    await drainAggregate(result.orderId);
+    const alert = await prisma.outboxEvent.findUniqueOrThrow({ where: { dedupeKey: `staff.payment_review:${payment.id}` } });
+    expect(alert).toMatchObject({ aggregateType: "order", aggregateId: result.orderId, status: "DONE" });
+    expect(alert.payload).toMatchObject({ relatedType: "payment", relatedId: payment.id });
   });
 
   it("confirms an overpayment and flags the excess for refund", async () => {
@@ -249,6 +255,23 @@ describe("payments that are not straightforward", () => {
     const order = await prisma.order.findUniqueOrThrow({ where: { id: result.orderId }, include: { refunds: true } });
     expect(order.refunds[0]?.status).toBe("PROCESSED");
     expect(order).toMatchObject({ amountRefunded: 1_000_000, paymentStatus: "PARTIALLY_REFUNDED" });
+  });
+
+  it("sends the alert a failed refund queues within the same drain", async () => {
+    const result = await checkout(visitor(), [{ product: cake, selections: [{ groupId: "flavour", choiceIds: ["rv"] }] }]);
+    const payment = await latestPayment(result.orderId);
+    await sim.complete(payment.reference, "success", { sendWebhook: false });
+    await verifyPayment(payment.reference);
+    // The provider no longer knows the payment (as after a simulator restart), so the refund fails for good.
+    sim.reset();
+    await requestRefund({ paymentId: payment.id, amount: 1_000_000, reason: "Wrong flavour", idempotencyKey: randomUUID() }, staff);
+
+    await drainAggregate(result.orderId);
+
+    const refund = await prisma.refund.findFirstOrThrow({ where: { orderId: result.orderId } });
+    expect(refund.status).toBe("FAILED");
+    const alert = await prisma.outboxEvent.findUniqueOrThrow({ where: { dedupeKey: `staff.refund_failed:${refund.id}` } });
+    expect(alert.status).toBe("DONE");
   });
 });
 

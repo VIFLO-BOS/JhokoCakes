@@ -198,6 +198,25 @@ export async function drainOutbox(options: { aggregateId?: string; limit?: numbe
 }
 
 /**
+ * Drains an aggregate's due events, then drains again while a round found work: handlers queue
+ * follow-ups for the same aggregate that are due at once (a refund that fails alerts staff, one
+ * that goes through emails the customer). An event that fails waits out its backoff, so a later
+ * round cannot repeat it. The rounds are capped so a burst cannot keep the request's work open.
+ */
+export async function drainAggregate(aggregateId?: string, rounds = 3): Promise<DrainResult> {
+  const total: DrainResult = { claimed: 0, done: 0, retried: 0, failed: 0 };
+  for (let round = 0; round < rounds; round += 1) {
+    const result = await drainOutbox({ aggregateId, limit: 25 });
+    total.claimed += result.claimed;
+    total.done += result.done;
+    total.retried += result.retried;
+    total.failed += result.failed;
+    if (result.claimed === 0) break;
+  }
+  return total;
+}
+
+/**
  * Processes an aggregate's events right after the response is sent, so a customer's confirmation
  * email leaves within moments of paying. The scheduled sweep catches anything this misses.
  */
@@ -205,7 +224,7 @@ export function drainAfterResponse(aggregateId?: string): void {
   try {
     after(async () => {
       try {
-        await drainOutbox({ aggregateId, limit: 25 });
+        await drainAggregate(aggregateId);
       } catch (error) {
         logger.error("outbox.drain_after_response_failed", { aggregateId, error });
       }

@@ -230,7 +230,8 @@ async function creditOrder(tx: Tx, order: LockedOrder, payment: Payment, receive
       staffEmailEvent(
         "staff-payment-review",
         { orderNumber: order.orderNumber, reference: payment.reference, reason, adminUrl: `${env.NEXT_PUBLIC_SITE_URL}/admin/payments/${payment.id}` },
-        { aggregateType: "payment", aggregateId: payment.id, dedupeKey: `staff.payment_review:${payment.id}`, setting: "paymentNeedsReview" },
+        // Filed under the order, which every payment path drains; the email log still points at the payment.
+        { aggregateType: "order", aggregateId: order.id, related: { type: "payment", id: payment.id }, dedupeKey: `staff.payment_review:${payment.id}`, setting: "paymentNeedsReview" },
       ),
     );
   }
@@ -306,7 +307,7 @@ export async function applyVerifiedResult(reference: string, verified: VerifiedT
         staffEmailEvent(
           "staff-payment-review",
           { orderNumber: order.orderNumber, reference: payment.reference, reason: reviewReason, adminUrl: `${env.NEXT_PUBLIC_SITE_URL}/admin/payments/${payment.id}` },
-          { aggregateType: "payment", aggregateId: payment.id, dedupeKey: `staff.payment_review:${payment.id}`, setting: "paymentNeedsReview" },
+          { aggregateType: "order", aggregateId: order.id, related: { type: "payment", id: payment.id }, dedupeKey: `staff.payment_review:${payment.id}`, setting: "paymentNeedsReview" },
         ),
       ]);
       return { outcome: "needs_review" as const, ...base };
