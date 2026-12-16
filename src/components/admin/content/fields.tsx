@@ -32,10 +32,12 @@ export interface ContentTextProps<T extends FieldValues, C, O> {
   /** A field that holds a link: no spell-check or auto-capitalisation. */
   link?: boolean;
   className?: string;
+  /** Classes for the text box itself, e.g. a taller limit for long documents. */
+  inputClassName?: string;
 }
 
 /** A labelled text field with a hint and a running character count. The browser stops typing at the schema's limit. */
-export function ContentText<T extends FieldValues, C, O>({ form, name, label, hint, max, multiline, rows, placeholder, link, className }: ContentTextProps<T, C, O>) {
+export function ContentText<T extends FieldValues, C, O>({ form, name, label, hint, max, multiline, rows, placeholder, link, className, inputClassName }: ContentTextProps<T, C, O>) {
   const fullHint = (
     <>
       {hint ? <span>{hint} </span> : null}
@@ -43,7 +45,7 @@ export function ContentText<T extends FieldValues, C, O>({ form, name, label, hi
     </>
   );
   if (multiline) {
-    return <TextareaField form={form} name={name} label={label} hint={fullHint} rows={rows ?? 3} maxLength={max} placeholder={placeholder} className={className} />;
+    return <TextareaField form={form} name={name} label={label} hint={fullHint} rows={rows ?? 3} maxLength={max} placeholder={placeholder} className={className} inputClassName={inputClassName} />;
   }
   return (
     <TextField

@@ -4,14 +4,13 @@ import type { ContentMap, HomeSection, HomeSectionKey } from "@/modules/content/
  * The words the site uses until staff write their own. Images are attached by the seed script.
  *
  * Nothing here states a fact about the business that we do not know (years trading, number of
- * customers, addresses): those are for the owner to add. Policies are marked as draft templates.
+ * customers, addresses): those are for the owner to add. Policies are marked as draft templates
+ * (`isDraftTemplate`): the editor asks staff to review them, and visitors see only the policy text.
  */
 
 function section(key: HomeSectionKey, values: Partial<HomeSection>): HomeSection {
   return { key, enabled: true, eyebrow: "", heading: "", body: "", ctaLabel: "", ctaHref: "", image: null, productIds: [], stats: [], ...values };
 }
-
-const POLICY_NOTE = "This page is a starting template. Review it with the business owner (and a legal adviser where appropriate) and publish your own wording before launch.";
 
 export const DEFAULT_CONTENT: ContentMap = {
   home: {
@@ -134,9 +133,7 @@ export const DEFAULT_CONTENT: ContentMap = {
   "policy:privacy": {
     title: "Privacy policy",
     isDraftTemplate: true,
-    body: `${POLICY_NOTE}
-
-## What we collect
+    body: `## What we collect
 
 When you place an order or create an account we collect your name, email address, phone number and, for deliveries, the delivery address. When you send a custom order request we also keep the details and any images you share.
 
@@ -164,9 +161,7 @@ You can ask to see, correct or delete the personal information we hold about you
   "policy:terms": {
     title: "Terms of service",
     isDraftTemplate: true,
-    body: `${POLICY_NOTE}
-
-## Orders
+    body: `## Orders
 
 An order is confirmed when we receive payment (or the agreed deposit for a custom order). We prepare every order for the date and time window chosen at checkout.
 
@@ -214,9 +209,7 @@ You will receive an email when your order is being prepared and again when it is
   "policy:refunds": {
     title: "Refunds and cancellations",
     isDraftTemplate: true,
-    body: `${POLICY_NOTE}
-
-## Cancelling an order
+    body: `## Cancelling an order
 
 Contact us as soon as possible. Orders that have not yet gone into production can usually be cancelled and refunded in full. Once preparation has started, a refund may be partial or unavailable because ingredients and time have been committed.
 

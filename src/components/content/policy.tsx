@@ -1,5 +1,6 @@
 import { dateKeyAt, formatInstant } from "@/lib/dates";
 import { cn } from "@/lib/utils";
+import { withoutStarterNote } from "@/modules/content/policy-template";
 import { Markdown } from "@/components/data/markdown";
 
 const HEADING_LINE = /^(#{1,3})(?=[ \t])/gm;
@@ -18,9 +19,12 @@ export function normaliseHeadings(source: string, top: "h2" | "h3"): string {
   return source.replace(HEADING_LINE, (hashes) => "#".repeat(Math.min(3, Math.max(1, hashes.length + shift))));
 }
 
-/** A policy document whose top-level headings render as `top` (h2 by default). */
+/**
+ * A policy document whose top-level headings render as `top` (h2 by default). The staff-only starter
+ * note that older seeded policies carry in their text is left out (see `withoutStarterNote`).
+ */
 export function PolicyBody({ source, top = "h2", className }: { source: string; top?: "h2" | "h3"; className?: string }) {
-  return <Markdown source={normaliseHeadings(source, top)} className={cn("max-w-[68ch]", className)} />;
+  return <Markdown source={normaliseHeadings(withoutStarterNote(source), top)} className={cn("max-w-[68ch]", className)} />;
 }
 
 /** "Last updated 1 Dec 2026", from when staff last published the document. */

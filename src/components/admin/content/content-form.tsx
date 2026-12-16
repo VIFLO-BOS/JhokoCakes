@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import type { FieldValues, UseFormReturn } from "react-hook-form";
 import { formatInstant } from "@/lib/dates";
 import type { ActionResult } from "@/lib/result";
+import type { ContentKey } from "@/modules/content/types";
 import { discardContentDraftAction, publishContentAction, saveContentDraftAction } from "@/modules/content/admin-actions";
 import { applyActionErrors, FormRootError } from "@/components/forms/form";
 import { Alert } from "@/components/ui/alert";
@@ -15,8 +16,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { toast } from "@/components/ui/toaster";
 import { useUnsavedChangesGuard } from "@/components/admin/catalog/shared";
 
-/** The content keys staff edit on this screen. */
-export type EditableKey = "home" | "about" | "announcement" | "footer";
+/** The content keys staff edit on this screen: all of them. */
+export type EditableKey = ContentKey;
 
 export interface ContentStatus {
   /** A saved draft exists that visitors do not see yet. */
@@ -37,6 +38,8 @@ export interface ContentFormProps<T extends FieldValues, O> {
   where: { href: string; label: string } | null;
   /** Shown after a successful publish, e.g. "The homepage now shows these changes." */
   publishedMessage: string;
+  /** Lets Publish run with nothing changed, e.g. to confirm that a starter policy has been reviewed as it stands. */
+  publishUnchanged?: boolean;
   children: ReactNode;
 }
 
@@ -57,18 +60,20 @@ async function attempt<R>(call: () => Promise<ActionResult<R>>): Promise<ActionR
  * The frame around every content editor: draft and live status, and the Save draft / Publish /
  * Discard controls. Visitors only ever see the published value; a draft is staff-only.
  */
-export function ContentForm<T extends FieldValues, O>({ contentKey, form, status, live, where, publishedMessage, children }: ContentFormProps<T, O>) {
+export function ContentForm<T extends FieldValues, O>({ contentKey, form, status, live, where, publishedMessage, publishUnchanged = false, children }: ContentFormProps<T, O>) {
   const router = useRouter();
   const [busy, setBusy] = useState<Busy>(null);
   const [justPublished, setJustPublished] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const dirty = form.formState.isDirty;
   useUnsavedChangesGuard(dirty);
+  // Keys such as "policy:terms" hold a colon, which an id selector would read as a pseudo-class.
+  const formId = `content-form-${contentKey.replace(/:/g, "-")}`;
 
   const focusFirstProblem = () => {
     // Collapsed sections open when they hold an error; give them a moment to render first.
     window.setTimeout(() => {
-      const invalid = document.querySelector<HTMLElement>(`#content-form-${contentKey} [aria-invalid="true"]`);
+      const invalid = document.querySelector<HTMLElement>(`#${formId} [aria-invalid="true"]`);
       invalid?.focus();
     }, 60);
   };
@@ -130,7 +135,7 @@ export function ContentForm<T extends FieldValues, O>({ contentKey, form, status
   };
 
   const working = busy !== null;
-  const canPublish = dirty || status.hasDraft;
+  const canPublish = dirty || status.hasDraft || publishUnchanged;
   const canDiscard = dirty || status.hasDraft;
   const discardLabel = status.hasDraft ? "Discard draft" : "Undo changes";
 
@@ -189,7 +194,7 @@ export function ContentForm<T extends FieldValues, O>({ contentKey, form, status
         </Alert>
       ) : null}
 
-      <form id={`content-form-${contentKey}`} onSubmit={saveDraft} noValidate className="grid min-w-0 gap-5">
+      <form id={formId} onSubmit={saveDraft} noValidate className="grid min-w-0 gap-5">
         <fieldset disabled={working} className="m-0 grid min-w-0 gap-5 border-0 p-0">
           {children}
         </fieldset>

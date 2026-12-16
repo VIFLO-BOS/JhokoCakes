@@ -2,12 +2,11 @@
 
 import { Plus, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
-import { useFieldArray, type UseFormReturn } from "react-hook-form";
+import { useFieldArray, useWatch, type UseFormReturn } from "react-hook-form";
 import type { z } from "zod";
 import { aboutContentSchema, announcementSchema, footerContentSchema, type AboutContent, type Announcement, type FooterContent } from "@/modules/content/types";
 import { SwitchField } from "@/components/forms/field";
 import { useZodForm } from "@/components/forms/form";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Panel, PanelHeader } from "@/components/ui/card";
 import { ContentForm, type ContentStatus } from "@/components/admin/content/content-form";
@@ -136,9 +135,11 @@ function ValuesEditor({ form }: { form: AboutForm }) {
 
 // ─────────────────────────────── Announcement bar ───────────────────────────────
 
-/** A one-line notice for the top of every page. The storefront does not render it yet. */
+/** A one-line notice above the menu on every public page (`components/layout/announcement-bar.tsx`). */
 export function AnnouncementEditor({ published, draft, status }: EditorProps<Announcement>) {
   const form = useZodForm(announcementSchema, { defaultValues: draft ?? published });
+  const [enabled, text] = useWatch({ control: form.control, name: ["enabled", "text"] });
+  const shown = Boolean(enabled) && (text ?? "").trim() !== "";
 
   return (
     <ContentForm
@@ -146,18 +147,27 @@ export function AnnouncementEditor({ published, draft, status }: EditorProps<Ann
       form={form}
       status={status}
       live={published}
-      where={null}
-      publishedMessage="Saved as the live announcement. The storefront does not show the announcement bar yet, so visitors will not see it until the bar is added to the site."
+      where={{ href: "/", label: "View the homepage" }}
+      publishedMessage={
+        shown ? "The announcement now shows at the top of every public page." : "Saved. The announcement bar is hidden from visitors because it is switched off or has no text."
+      }
     >
-      <Alert tone="warning" title="Not on the site yet">
-        The storefront does not show an announcement bar yet, so nothing you publish here reaches visitors for now. What you publish is kept and will appear once the bar is added to the top of the site.
-      </Alert>
       <Panel>
-        <PanelHeader title="Announcement bar" description="A single line across the top of every page, for news such as holiday closing dates." />
+        <PanelHeader
+          title="Announcement bar"
+          description="A single line in a dark band above the menu, at the top of every public page (not on the cart, checkout, sign-in or account pages), for news such as holiday closing dates. It scrolls away with the page and visitors cannot close it."
+        />
         <div className="grid min-w-0 gap-4">
-          <SwitchField form={form} name="enabled" label="Show the announcement bar" hint="Turn it off to hide the bar without losing the text." />
+          <SwitchField form={form} name="enabled" label="Show the announcement bar" hint="Turn it off to hide the bar without losing the text. The bar also stays hidden while the announcement is empty." />
           <ContentText form={form} name="text" label="Announcement" hint="One short line, for example “Orders for 24 December close on the 20th”." max={140} />
-          <ContentText form={form} name="href" label="Link" hint="Optional. Makes the announcement a link, for example /shop or /delivery." max={200} link />
+          <ContentText
+            form={form}
+            name="href"
+            label="Link"
+            hint="Optional. Makes the whole line a link: start with / for a page on this site, for example /shop or /delivery, or with https:// for another website."
+            max={200}
+            link
+          />
         </div>
       </Panel>
     </ContentForm>
