@@ -286,7 +286,7 @@ export async function systemAlerts(): Promise<SystemAlert[]> {
     (async () => {
       const [business, notifications] = await Promise.all([getSettings("business"), getSettings("notifications")]);
       const hasRecipient = notifications.staffRecipients.length > 0 || Boolean(env.STAFF_ALERT_EMAIL) || (!business.isPlaceholder && Boolean(business.email));
-      if (!hasRecipient) alerts.push({ id: "staff-recipients", severity: "warning", message: "No staff email address is set, so new-order and payment alerts are not being sent to anyone.", href: "/admin/settings", linkLabel: "Add a recipient", permission: "settings:write" });
+      if (!hasRecipient) alerts.push({ id: "staff-recipients", severity: "warning", message: "No staff email address is set, so new-order and payment alerts are not being sent to anyone.", href: "/admin/settings?tab=notifications", linkLabel: "Add a recipient", permission: "settings:write" });
       if (business.isPlaceholder) alerts.push({ id: "business-placeholder", severity: "info", message: "The business name, address and contact details are still the sample ones shown on receipts and the website.", href: "/admin/settings", linkLabel: "Update details", permission: "settings:write" });
     })(),
     // 5. Sample products
@@ -297,7 +297,7 @@ export async function systemAlerts(): Promise<SystemAlert[]> {
     // 6. Payment provider
     (async () => {
       if (!paymentsConfigured()) {
-        alerts.push({ id: "payments-off", severity: "danger", message: "Online payments are not set up, so customers cannot pay at checkout.", href: "/admin/settings", linkLabel: "Payment settings", permission: "settings:write" });
+        alerts.push({ id: "payments-off", severity: "danger", message: "Online payments are not set up, so customers cannot pay at checkout.", href: "/admin/settings?tab=payments", linkLabel: "Payment settings", permission: "settings:write" });
       } else if (env.paystackIsSimulator) {
         alerts.push({ id: "payments-simulator", severity: "info", message: "Payments go to the local Paystack simulator, not to Paystack. No real money moves.", href: null, linkLabel: null, permission: "dashboard:access" });
       }
