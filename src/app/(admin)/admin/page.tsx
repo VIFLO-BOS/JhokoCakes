@@ -334,7 +334,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                 description="Sizes at or below their alert level."
                 action={
                   canCatalog ? (
-                    <Link href="/admin/products?stock=low" className="inline-flex min-h-11 items-center text-sm font-medium text-cocoa underline decoration-line-strong underline-offset-4 hover:text-espresso">
+                    <Link href="/admin/inventory?stock=low" className="inline-flex min-h-11 items-center text-sm font-medium text-cocoa underline decoration-line-strong underline-offset-4 hover:text-espresso">
                       See all
                     </Link>
                   ) : null
