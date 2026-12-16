@@ -32,6 +32,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
 
   const [result, categories] = await Promise.all([adminListProducts({ query, status, categoryId, stock, page }), listCategories()]);
   const canWrite = can(user, "catalog:write");
+  const canEditStock = can(user, "inventory:write");
   const filtered = Boolean(query || status || categoryId || stock);
   const makeHref = (target: number) => `/admin/products${toQuery({ q: query, status, category: categoryId, stock, page: target > 1 ? target : undefined })}`;
 
@@ -56,6 +57,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
         pageCount={result.pageCount}
         filtered={filtered}
         canWrite={canWrite}
+        canEditStock={canEditStock}
         categories={categories.map((category) => ({ value: category.id, label: category.name }))}
       />
       <Pagination page={result.page} pageCount={result.pageCount} makeHref={makeHref} className="mt-6" />

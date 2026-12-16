@@ -177,6 +177,20 @@ export const optionGroupSchema = z.object({
 });
 export type OptionGroup = z.infer<typeof optionGroupSchema>;
 
+/** Rules an option group must meet beyond its field types. The product editor and option templates share them. */
+export function optionGroupProblems(group: Pick<OptionGroup, "kind" | "choices" | "min" | "max">): { path: "choices" | "max"; message: string }[] {
+  const problems: { path: "choices" | "max"; message: string }[] = [];
+  const needsChoices = group.kind === "single" || group.kind === "multi" || group.kind === "colour";
+  if (needsChoices && !group.choices.some((choice) => choice.isActive)) problems.push({ path: "choices", message: "Add at least one choice" });
+  if (group.min !== undefined && group.max !== undefined && group.min > group.max) problems.push({ path: "max", message: "Maximum must be at least the minimum" });
+  return problems;
+}
+
+/** An option group saved as a reusable template: held to the same rules as one inside a product. */
+export const optionTemplateGroupSchema = optionGroupSchema.superRefine((group, ctx) => {
+  for (const problem of optionGroupProblems(group)) ctx.addIssue({ code: "custom", path: [problem.path], message: problem.message });
+});
+
 export const optionTemplateSchema = z.object({
   id: z.string(),
   name: z.string().trim().min(2).max(80),
@@ -319,13 +333,8 @@ export const productInputSchema = z
     value.optionGroups.forEach((group, index) => {
       if (groupKeys.has(group.key)) ctx.addIssue({ code: "custom", path: ["optionGroups", index, "key"], message: "Each option needs a different key" });
       groupKeys.add(group.key);
-      const needsChoices = group.kind === "single" || group.kind === "multi" || group.kind === "colour";
-      const activeChoices = group.choices.filter((choice) => choice.isActive).length;
-      if (needsChoices && activeChoices === 0) {
-        ctx.addIssue({ code: "custom", path: ["optionGroups", index, "choices"], message: "Add at least one choice" });
-      }
-      if (group.min !== undefined && group.max !== undefined && group.min > group.max) {
-        ctx.addIssue({ code: "custom", path: ["optionGroups", index, "max"], message: "Maximum must be at least the minimum" });
+      for (const problem of optionGroupProblems(group)) {
+        ctx.addIssue({ code: "custom", path: ["optionGroups", index, problem.path], message: problem.message });
       }
       for (const variantId of group.appliesToVariantIds) {
         if (!variantIds.has(variantId)) {

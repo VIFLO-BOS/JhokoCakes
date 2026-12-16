@@ -24,7 +24,8 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         </main>
       </div>
       <div className="relative hidden lg:block">
-        {image ? <MediaImg image={image} sizes="50vw" fill alt="" priority /> : <div className="absolute inset-0 bg-blush" />}
+        {/* Not `priority`: that preloads the photo on every screen, but below `lg` it is hidden and never used. Lazy loading skips it there. */}
+        {image ? <MediaImg image={image} sizes="50vw" fill alt="" /> : <div className="absolute inset-0 bg-blush" />}
         <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-deep/75 via-deep/10 to-transparent" />
         <p className="absolute inset-x-10 bottom-12 max-w-md font-serif text-4xl font-medium leading-tight text-ivory">
           Made to delight. <span className="italic text-champagne">Crafted to celebrate.</span>

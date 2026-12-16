@@ -7,7 +7,7 @@ import { drainAfterResponse } from "@/server/outbox/dispatch";
 import { emailEvent, enqueueNow, staffEmailEvent } from "@/server/outbox/enqueue";
 import { RATE_LIMITS } from "@/server/rate-limit";
 import { createContactMessage, subscribeToNewsletter, unsubscribePath } from "@/modules/content";
-import { contactMessageInputSchema } from "@/modules/content/types";
+import { contactMessageSubmissionSchema } from "@/modules/content/types";
 
 /** Public content actions: newsletter sign-up and the contact form. Both are rate-limited. */
 
@@ -27,7 +27,7 @@ export const subscribe = action(
   },
 );
 
-export const sendContactMessage = action({ name: "contact.send", access: "public", input: contactMessageInputSchema, rateLimit: RATE_LIMITS.contactForm }, async ({ input }) => {
+export const sendContactMessage = action({ name: "contact.send", access: "public", input: contactMessageSubmissionSchema, rateLimit: RATE_LIMITS.contactForm }, async ({ input }) => {
   const message = await createContactMessage(input);
   // A filled honeypot is silently accepted and dropped.
   if (!message) return { sent: true };

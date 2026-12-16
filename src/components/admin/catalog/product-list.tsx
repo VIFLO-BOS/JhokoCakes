@@ -50,10 +50,12 @@ export interface ProductListProps {
   pageCount: number;
   filtered: boolean;
   canWrite: boolean;
+  /** Setting units on hand is inventory work (inventory:write), separate from editing the catalogue. */
+  canEditStock: boolean;
   categories: FilterOption[];
 }
 
-export function ProductList({ rows, total, filtered, canWrite, categories }: ProductListProps) {
+export function ProductList({ rows, total, filtered, canWrite, canEditStock, categories }: ProductListProps) {
   const columns: TableColumn<AdminProductRow>[] = [
     { key: "name", header: "Product", primary: true, cell: (row) => <ProductCell row={row} /> },
     { key: "category", header: "Category", cell: (row) => row.categoryName },
@@ -73,7 +75,7 @@ export function ProductList({ rows, total, filtered, canWrite, categories }: Pro
         ),
     },
     { key: "status", header: "Status", cell: (row) => <StatusBadge kind="product" status={row.status} size="sm" /> },
-    { key: "stock", header: "Stock", cell: (row) => <StockCell row={row} canWrite={canWrite} /> },
+    { key: "stock", header: "Stock", cell: (row) => <StockCell row={row} canWrite={canEditStock} /> },
     { key: "badges", header: "Badges", cell: (row) => <BadgeToggles row={row} canWrite={canWrite} /> },
     { key: "updated", header: "Updated", cell: (row) => <span className="whitespace-nowrap text-cocoa">{formatInstant(row.updatedAt, "date")}</span> },
     ...(canWrite ? [{ key: "actions", header: "Actions", align: "right" as const, cell: (row: AdminProductRow) => <RowActions row={row} /> }] : []),

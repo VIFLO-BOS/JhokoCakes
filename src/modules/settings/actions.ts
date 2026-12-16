@@ -39,10 +39,10 @@ async function save<K extends SettingsKey>(key: K, value: SettingsMap[K], actor:
   return saved;
 }
 
-function isHttpUrl(value: string): boolean {
+/** Secure links only: the footer and contact page show nothing else, so an http:// link would silently disappear. */
+function isHttpsUrl(value: string): boolean {
   try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:";
+    return new URL(value).protocol === "https:";
   } catch {
     return false;
   }
@@ -59,7 +59,7 @@ export const saveBusinessSettingsAction = action({ name: "settings.business", ..
   }
   if (value.email && !z.email().safeParse(value.email).success) fieldErrors.email = ["Enter a valid email address."];
   for (const field of ["mapUrl", "instagram", "facebook", "tiktok", "x"] as const) {
-    if (value[field] && !isHttpUrl(value[field])) fieldErrors[field] = ["Enter a full link starting with https://"];
+    if (value[field] && !isHttpsUrl(value[field])) fieldErrors[field] = ["Enter a full link starting with https://"];
   }
   if (Object.keys(fieldErrors).length > 0) throw errors.invalid("Please check the highlighted fields.", fieldErrors);
   // Details saved by the owner are real details: the "sample details" notice goes away.

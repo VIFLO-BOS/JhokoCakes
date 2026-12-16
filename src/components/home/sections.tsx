@@ -224,8 +224,9 @@ export function StorySection({ section }: { section: HomeSection }) {
           {section.body ? <Paragraphs text={section.body} className="text-body-lg max-w-[56ch] space-y-4 text-cocoa" /> : null}
           {section.stats.length > 0 ? (
             <dl className="grid grid-cols-1 gap-5 border-t border-line-strong pt-6 2xs:grid-cols-2 sm:grid-cols-3">
-              {section.stats.map((stat) => (
-                <div key={stat.label}>
+              {section.stats.map((stat, index) => (
+                // Staff may repeat or leave out a label, so the position is the key.
+                <div key={index}>
                   <dt className="sr-only">{stat.label}</dt>
                   <dd className="font-serif text-4xl font-medium text-espresso">{stat.value}</dd>
                   <p className="mt-1 text-sm text-cocoa">{stat.label}</p>
@@ -266,9 +267,17 @@ export function TestimonialsSection({ section, testimonials }: { section: HomeSe
               ) : null}
             </div>
             <blockquote className="flex-1 font-serif text-xl leading-snug text-espresso">“{item.quote}”</blockquote>
-            <footer className="border-t border-line-strong pt-4">
-              <p className="font-semibold text-espresso">{item.authorName}</p>
-              {item.authorDetail ? <p className="text-sm text-cocoa">{item.authorDetail}</p> : null}
+            <footer className="flex items-center gap-3 border-t border-line-strong pt-4">
+              {/* The customer's photo beside their name; the name says who it is. */}
+              {item.image ? (
+                <div className="relative size-12 shrink-0 overflow-hidden rounded-full bg-ivory-deep">
+                  <MediaImg image={item.image} sizes="48px" fill alt="" />
+                </div>
+              ) : null}
+              <div className="min-w-0">
+                <p className="font-semibold break-anywhere text-espresso">{item.authorName}</p>
+                {item.authorDetail ? <p className="text-sm break-anywhere text-cocoa">{item.authorDetail}</p> : null}
+              </div>
             </footer>
           </li>
         ))}
@@ -289,6 +298,12 @@ export function GallerySection({ section, items }: { section: HomeSection; items
         {shown.map((item, index) => (
           <li key={item.id} className={cn("relative overflow-hidden rounded-media bg-blush", index === 0 ? "col-span-2 aspect-[16/10] md:col-span-1 md:row-span-2 md:aspect-auto" : "aspect-square md:aspect-[4/3]")}>
             <MediaImg image={item.image} sizes="(min-width: 768px) 31vw, 94vw" fill />
+            {/* Seeded placeholders are labelled, and are never shown on a production deployment. */}
+            {item.isSample ? (
+              <Badge tone="neutral" size="sm" className="absolute left-2 top-2 shadow-card sm:left-3 sm:top-3">
+                Sample
+              </Badge>
+            ) : null}
           </li>
         ))}
       </ul>

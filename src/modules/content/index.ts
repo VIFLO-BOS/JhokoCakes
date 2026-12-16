@@ -238,8 +238,9 @@ export async function reorderContentItems(kind: "testimonials" | "faqs" | "galle
 
 /** Stores a message from the contact form. Returns null when the honeypot was filled (a bot): nothing is stored. */
 export async function createContactMessage(input: ContactMessageInput): Promise<ContactMessage | null> {
+  // Before validation: the strict schema rejects a filled honeypot, and the bot must not learn that.
+  if (input.company) return null;
   const data = contactMessageInputSchema.parse(input);
-  if (data.company) return null;
   let phone = "";
   if (data.phone) {
     const normalised = normalisePhone(data.phone);

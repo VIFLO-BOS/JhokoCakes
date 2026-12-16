@@ -7,7 +7,7 @@ import { mediaImageSchema } from "@/modules/catalog/types";
  */
 
 const image = mediaImageSchema.nullable().default(null);
-const line = (max: number) => z.string().trim().max(max).default("");
+const line = (max: number) => z.string().trim().max(max, `Keep this to ${max.toLocaleString("en-NG")} characters or fewer.`).default("");
 
 // ── Homepage ────────────────────────────────────────────────────────────────
 
@@ -93,7 +93,13 @@ export type AboutContent = z.infer<typeof aboutContentSchema>;
 export const announcementSchema = z.object({
   enabled: z.boolean().default(false),
   text: line(140),
-  href: line(200),
+  /** A page on this site ("/delivery") or a secure link elsewhere. Empty for no link. */
+  href: z
+    .string()
+    .trim()
+    .max(200, "Keep this to 200 characters or fewer.")
+    .refine((value) => value === "" || /^\/(?!\/)/.test(value) || /^https:\/\//i.test(value), "Start with / for a page on this site, or https:// for another website.")
+    .default(""),
 });
 export type Announcement = z.infer<typeof announcementSchema>;
 
@@ -245,6 +251,16 @@ export const contactMessageInputSchema = z.object({
   company: z.string().max(0).optional().default(""),
 });
 export type ContactMessageInput = z.infer<typeof contactMessageInputSchema>;
+
+/**
+ * What the server accepts from the contact form. A filled honeypot passes here, so the bot gets
+ * the normal success answer and the message is dropped, instead of a field error that gives the
+ * trap away. The browser keeps the strict schema, so a person whose autofill filled the hidden
+ * field is told so rather than silently losing their message.
+ */
+export const contactMessageSubmissionSchema = contactMessageInputSchema.extend({
+  company: z.string().optional().default("").catch("filled"),
+});
 
 export type ContactMessage = {
   id: string;

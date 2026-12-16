@@ -24,11 +24,11 @@ import {
   updateCategory,
   updateProduct,
 } from "@/modules/catalog";
-import { PRODUCT_STATUSES, categoryInputSchema, optionGroupSchema, productInputSchema, type Product } from "@/modules/catalog/types";
+import { PRODUCT_STATUSES, categoryInputSchema, optionTemplateGroupSchema, productInputSchema, type Product } from "@/modules/catalog/types";
 
 /**
- * Staff actions for the catalogue. Each one checks `catalog:write` again on the server,
- * runs the module function (which invalidates the caches it affects) and records an audit entry.
+ * Staff actions for the catalogue. Each one checks `catalog:write` (stock: `inventory:write`) again
+ * on the server, runs the module function (which invalidates the caches it affects) and records an audit entry.
  */
 
 const objectId = z.string().regex(/^[a-f0-9]{24}$/i, "Unknown item");
@@ -129,8 +129,9 @@ export const setProductBadgesAction = action(
   },
 );
 
+/** Units on hand are inventory work: the same permission as the inventory page's stock action. */
 export const setVariantStockAction = action(
-  { name: "catalog.product.stock", ...write, input: z.object({ productId: objectId, variantId: z.string().min(1).max(40), stock: z.number().int("Enter a whole number").min(0, "Stock cannot be negative").max(1_000_000) }) },
+  { name: "catalog.product.stock", access: "inventory:write", rateLimit: RATE_LIMITS.staffWrite, input: z.object({ productId: objectId, variantId: z.string().min(1).max(40), stock: z.number().int("Enter a whole number").min(0, "Stock cannot be negative").max(1_000_000) }) },
   async ({ input, user, ip }) => {
     const before = await getProductById(input.productId);
     const variant = before?.variants.find((entry) => entry.id === input.variantId);
@@ -205,7 +206,7 @@ export const reorderCategoriesAction = action(
 // ─────────────────────────────── Option templates ───────────────────────────────
 
 export const saveOptionTemplateAction = action(
-  { name: "catalog.template.save", ...write, input: z.object({ id: objectId.nullable(), name: z.string().trim().min(2, "Name the template").max(80), group: optionGroupSchema }) },
+  { name: "catalog.template.save", ...write, input: z.object({ id: objectId.nullable(), name: z.string().trim().min(2, "Name the template").max(80), group: optionTemplateGroupSchema }) },
   async ({ input, user, ip }) => {
     // A template is not tied to one product's sizes.
     const template = await saveOptionTemplate(input.id, input.name, { ...input.group, appliesToVariantIds: [], templateId: undefined });

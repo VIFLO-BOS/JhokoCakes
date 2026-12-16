@@ -20,7 +20,7 @@ export async function SiteFooter() {
         { label: "Facebook", href: business.facebook },
         { label: "TikTok", href: business.tiktok },
         { label: "X", href: business.x },
-      ].filter((item) => item.href.startsWith("https://"))
+      ].filter((item) => /^https:\/\//i.test(item.href))
     : [];
 
   const columns = [

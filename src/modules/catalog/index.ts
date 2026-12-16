@@ -8,6 +8,7 @@ import { fromDoc, type CollectionMap } from "@/server/db/collections";
 import { col, escapeRegex, newId, toObjectId } from "@/server/db/mongo";
 import {
   categoryInputSchema,
+  optionTemplateGroupSchema,
   productInputSchema,
   type Category,
   type CategoryInput,
@@ -234,8 +235,18 @@ function sortFor(option: SortOption | undefined): Sort {
   }
 }
 
-function filterFor(filters: ProductListFilters, today: string): Filter<ProductDoc> {
-  const and: Filter<ProductDoc>[] = [{ status: "published" }];
+/**
+ * Where every storefront listing starts: published products outside the categories staff have
+ * switched off. Such a product keeps its own page and stays in carts, but it is not listed,
+ * searched, suggested or put in the sitemap. Category changes invalidate the product caches too.
+ */
+async function listedFilter(): Promise<Filter<ProductDoc>> {
+  const hidden = (await readCategoriesCached()).filter((category) => !category.isActive).map((category) => category.id);
+  return hidden.length ? { status: "published", categoryId: { $nin: hidden } } : { status: "published" };
+}
+
+function filterFor(filters: ProductListFilters, today: string, listed: Filter<ProductDoc>): Filter<ProductDoc> {
+  const and: Filter<ProductDoc>[] = [listed];
   if (filters.categorySlug) and.push({ categorySlug: filters.categorySlug });
   if (filters.type) and.push({ type: filters.type });
   if (filters.bestseller) and.push({ "badges.bestseller": true });
@@ -268,7 +279,7 @@ async function readProductCards(filters: ProductListFilters): Promise<Paginated<
   const pageSize = Math.min(MAX_PAGE_SIZE, Math.max(1, filters.pageSize ?? DEFAULT_PAGE_SIZE));
   const page = Math.max(1, filters.page ?? 1);
   const collection = await col("products");
-  const filter = filterFor(filters, today);
+  const filter = filterFor(filters, today, await listedFilter());
   const [docs, total] = await Promise.all([
     collection
       .find(filter, { projection: CARD_PROJECTION })
@@ -289,7 +300,7 @@ async function readProductCards(filters: ProductListFilters): Promise<Paginated<
 
 const readProductCardsCached = cached(readProductCards, ["products:cards"], { tags: [tags.products], revalidate: 300 });
 
-/** Published products as card data, filtered, sorted and paginated. Cached; invalidated on any product write. */
+/** Listed products as card data, filtered, sorted and paginated. Cached; invalidated on any product or category write. */
 export function listProductCards(filters: ProductListFilters = {}): Promise<Paginated<ProductCardData>> {
   // Normalise so equivalent requests share a cache entry.
   const normalised: ProductListFilters = {
@@ -312,7 +323,7 @@ export function listProductCards(filters: ProductListFilters = {}): Promise<Pagi
 async function readCardsByIds(ids: string[]): Promise<ProductCardData[]> {
   const objectIds = ids.map(toObjectId).filter((id): id is NonNullable<typeof id> => id !== null);
   if (!objectIds.length) return [];
-  const docs = await (await col("products")).find({ _id: { $in: objectIds }, status: "published" }, { projection: CARD_PROJECTION }).toArray();
+  const docs = await (await col("products")).find({ ...(await listedFilter()), _id: { $in: objectIds } }, { projection: CARD_PROJECTION }).toArray();
   const byId = new Map(docs.map((doc) => [doc._id.toHexString(), toCard(fromDoc(doc) as Product)]));
   // Keep the order the caller asked for.
   return ids.map((id) => byId.get(id)).filter((card): card is ProductCardData => Boolean(card));
@@ -378,7 +389,7 @@ async function readRelated(productId: string, limit: number): Promise<ProductCar
   if (picked.length >= limit) return picked.slice(0, limit);
   const exclude = [productId, ...picked.map((card) => card.id)].map(toObjectId).filter((id): id is NonNullable<typeof id> => id !== null);
   const fill = await (await col("products"))
-    .find({ status: "published", categoryId: product.categoryId, _id: { $nin: exclude } }, { projection: CARD_PROJECTION })
+    .find({ $and: [await listedFilter(), { categoryId: product.categoryId, _id: { $nin: exclude } }] }, { projection: CARD_PROJECTION })
     .sort({ "badges.bestseller": -1, salesCount: -1 })
     .limit(limit - picked.length)
     .toArray();
@@ -397,21 +408,21 @@ export async function getBoughtTogether(product: Pick<Product, "boughtTogetherId
 }
 
 async function readPriceRange(categorySlug: string | null): Promise<{ min: number; max: number }> {
-  const match: Filter<ProductDoc> = { status: "published", ...(categorySlug ? { categorySlug } : {}) };
+  const match: Filter<ProductDoc> = { ...(await listedFilter()), ...(categorySlug ? { categorySlug } : {}) };
   const [row] = await (await col("products")).aggregate<{ min: number; max: number }>([{ $match: match }, { $group: { _id: null, min: { $min: "$minPrice" }, max: { $max: "$minPrice" } } }]).toArray();
   return { min: row?.min ?? 0, max: row?.max ?? 0 };
 }
 
 const readPriceRangeCached = cached(readPriceRange, ["products:price-range"], { tags: [tags.products] });
 
-/** Lowest and highest starting price among published products, for the price filter. */
+/** Lowest and highest starting price among listed products, for the price filter. */
 export function getPriceRange(categorySlug?: string): Promise<{ min: number; max: number }> {
   return readPriceRangeCached(categorySlug ?? null);
 }
 
-/** Every published product's slug and last change, for the sitemap. */
+/** Every listed product's slug and last change, for the sitemap. */
 export async function listProductSlugs(): Promise<{ slug: string; updatedAt: Date }[]> {
-  const docs = await (await col("products")).find({ status: "published" }, { projection: { slug: 1, updatedAt: 1 } }).toArray();
+  const docs = await (await col("products")).find(await listedFilter(), { projection: { slug: 1, updatedAt: 1 } }).toArray();
   return docs.map((doc) => ({ slug: doc.slug, updatedAt: doc.updatedAt }));
 }
 
@@ -659,7 +670,8 @@ export async function listOptionTemplates(): Promise<OptionTemplate[]> {
   return docs.map((doc) => fromDoc(doc) as OptionTemplate);
 }
 
-export async function saveOptionTemplate(id: string | null, name: string, group: OptionGroup): Promise<OptionTemplate> {
+export async function saveOptionTemplate(id: string | null, name: string, input: OptionGroup): Promise<OptionTemplate> {
+  const group = optionTemplateGroupSchema.parse(input);
   const collection = await col("optionTemplates");
   const now = new Date();
   if (id) {

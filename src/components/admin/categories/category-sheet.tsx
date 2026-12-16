@@ -111,7 +111,7 @@ export function CategorySheet({ open, onOpenChange, category }: CategorySheetPro
                 <CharCount value={description ?? ""} max={400} className="justify-self-end" />
               </div>
               <SelectField form={form} name="defaultProductType" label="New products in it are usually" options={TYPE_OPTIONS} hint="Preselects the product type when staff add a product here." />
-              <SwitchField form={form} name="isActive" label="Show in the shop" hint="When off, the category page and its place in the shop menus are hidden. Its products stay on sale." />
+              <SwitchField form={form} name="isActive" label="Show in the shop" hint="When off, the category page, its place in the shop menus and its products are hidden from the shop, search and sitemap. Someone with a direct product link can still order." />
             </FormSection>
 
             <FormSection title="Look">
