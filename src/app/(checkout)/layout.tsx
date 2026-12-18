@@ -9,7 +9,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
     <CartProvider>
       <header className="border-b border-line bg-white">
         <div className="container-page flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-          <LogoLink />
+          <LogoLink logoClassName="h-12" />
           <div className="flex items-center gap-4 text-sm text-cocoa">
             <span className="hidden items-center gap-1.5 xs:inline-flex">
               <Lock className="size-3.5" aria-hidden />

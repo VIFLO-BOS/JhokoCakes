@@ -33,7 +33,7 @@ export async function SiteFooter() {
     <footer className="on-dark bg-deep text-ivory">
       <div className="container-page grid gap-10 py-14 sm:py-20 lg:grid-cols-[1.4fr_2fr] lg:gap-16">
         <div className="flex max-w-md flex-col gap-5">
-          <Logo tone="light" className="text-3xl" />
+          <Logo tone="light" className="h-28 self-start" />
           <p className="text-ivory/75">{footer.blurb}</p>
           {real && (business.phone || business.email || address) ? (
             <ul className="flex flex-col gap-2.5 text-[0.9375rem] text-ivory/85">

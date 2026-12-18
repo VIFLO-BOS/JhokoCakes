@@ -13,7 +13,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="flex flex-col">
         <header className="container-page flex items-center justify-between gap-3 py-5">
-          <LogoLink />
+          <LogoLink logoClassName="h-14" />
           <Link href="/" className="inline-flex items-center gap-1.5 text-sm font-medium text-cocoa hover:text-espresso hover:underline">
             <ArrowLeft className="size-4" aria-hidden />
             Back to site

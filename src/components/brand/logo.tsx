@@ -1,21 +1,32 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CakeSlice, Croissant, GlassWater, Gift, Sparkles, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { CategoryGlyph as Glyph, ProductType } from "@/modules/catalog/types";
 
-/** Typographic wordmark, used until the business supplies its own logo. */
-export function Logo({ className, tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
+/**
+ * The business's logo: "Jhoko, cakes & more" in gold script inside an oval, with a chef's hat.
+ * `dark` is the deep-gold version for light backgrounds; `light` is the bright gold made for dark
+ * ones (the original artwork is gold on black). Size it with a height class: the width follows.
+ * Files: public/brand/jhoko-logo.png and jhoko-logo-gold.png.
+ */
+export function Logo({ className, tone = "dark", priority = false }: { className?: string; tone?: "dark" | "light"; priority?: boolean }) {
   return (
-    <span className={cn("font-serif text-[1.375rem] font-medium leading-none tracking-[-0.02em]", tone === "dark" ? "text-espresso" : "text-ivory", className)}>
-      Jhoko <span className="italic">Cakes</span>
-    </span>
+    <Image
+      src={tone === "dark" ? "/brand/jhoko-logo.png" : "/brand/jhoko-logo-gold.png"}
+      alt="Jhoko Cakes & more"
+      width={284}
+      height={270}
+      priority={priority}
+      className={cn("h-12 w-auto max-w-none", className)}
+    />
   );
 }
 
-export function LogoLink({ className, tone }: { className?: string; tone?: "dark" | "light" }) {
+export function LogoLink({ className, logoClassName, tone }: { className?: string; logoClassName?: string; tone?: "dark" | "light" }) {
   return (
     <Link href="/" aria-label="Jhoko Cakes home" className={cn("inline-flex items-center", className)}>
-      <Logo tone={tone} />
+      <Logo tone={tone} className={logoClassName} priority />
     </Link>
   );
 }

@@ -130,8 +130,8 @@ export function AdminShell({ user, badges = {}, children }: { user: ShellUser; b
     <div className="min-h-dvh bg-ivory lg:pl-64">
       {/* Sidebar: large screens */}
       <aside className="on-dark fixed inset-y-0 left-0 hidden w-64 flex-col bg-deep lg:flex">
-        <Link href="/admin" className="flex h-16 shrink-0 items-center px-6" aria-label="Dashboard home">
-          <Logo tone="light" />
+        <Link href="/admin" className="flex h-20 shrink-0 items-center px-6" aria-label="Dashboard home">
+          <Logo tone="light" className="h-16" />
         </Link>
         <nav aria-label="Dashboard" className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
           <NavList role={user.role} pathname={pathname} badges={badges} />
@@ -145,7 +145,7 @@ export function AdminShell({ user, badges = {}, children }: { user: ShellUser; b
           <Menu className="size-5" strokeWidth={1.75} />
         </button>
         <Link href="/admin" aria-label="Dashboard home" className="min-w-0">
-          <Logo className="text-xl" />
+          <Logo className="h-12" />
         </Link>
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-blush text-sm font-semibold text-espresso" title={user.name}>
           {initials(user.name)}
@@ -156,7 +156,7 @@ export function AdminShell({ user, badges = {}, children }: { user: ShellUser; b
         <SheetContent side="left" className="on-dark flex flex-col border-0 bg-deep p-0 text-ivory">
           <SheetHeader className="px-6">
             <SheetTitle className="text-ivory">
-              <Logo tone="light" />
+              <Logo tone="light" className="h-16" />
             </SheetTitle>
             <SheetDescription className="sr-only">Dashboard navigation</SheetDescription>
           </SheetHeader>

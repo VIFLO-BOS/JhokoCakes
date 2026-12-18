@@ -36,7 +36,7 @@ export function FallbackScreen({ eyebrow, title, description, children, referenc
   return (
     <div className="flex min-h-dvh flex-col bg-ivory">
       <header className="container-page py-3">
-        <LogoLink className="h-11 rounded-full bg-white px-3.5 shadow-card 2xs:px-5" />
+        <LogoLink className="grid size-14 place-items-center rounded-[1.125rem] bg-white shadow-card 2xs:size-16 2xs:rounded-[1.25rem]" logoClassName="h-[2.875rem] 2xs:h-[3.25rem]" />
       </header>
 
       <main id="main" className="container-narrow flex flex-1 flex-col items-center justify-center py-12 text-center sm:py-20">

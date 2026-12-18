@@ -48,7 +48,8 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
       {banner}
       <header className={cn("pointer-events-none top-0 z-40", banner === undefined ? "fixed inset-x-0" : "sticky")}>
         <div className="container-page flex items-center justify-between gap-1.5 py-3 2xs:gap-2">
-          <LogoLink className={cn(pill, "h-11 shrink-0 px-3.5 2xs:px-5 [&>span]:text-[1.0625rem] 2xs:[&>span]:text-[1.375rem]")} />
+          {/* The logo needs more height than the 44px pills to stay legible, so it sits on its own rounded tile. */}
+          <LogoLink className={cn(pill, "grid size-14 shrink-0 place-items-center rounded-[1.125rem] 2xs:size-16 2xs:rounded-[1.25rem] lg:size-[4.5rem] lg:rounded-[1.375rem]")} logoClassName="h-[2.875rem] 2xs:h-[3.25rem] lg:h-[3.75rem]" />
 
           <nav aria-label="Main" className={cn(pill, "hidden h-11 items-center gap-0.5 px-1.5 lg:flex")}>
             {DESKTOP_LINKS.map((item) => (
