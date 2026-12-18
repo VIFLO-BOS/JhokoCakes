@@ -11,7 +11,7 @@ export async function AnnouncementBar() {
   const { enabled, text, href } = await getContent("announcement");
   if (!enabled || !text) return null;
   return (
-    <aside aria-label="Announcement" className="on-dark bg-deep text-ivory">
+    <aside aria-label="Announcement" className="bg-champagne text-deep">
       {href ? (
         <Link href={href} className="container-page flex min-h-11 items-center justify-center gap-2 py-2 text-center text-sm font-medium underline-offset-4 hover:underline">
           <span className="min-w-0 break-anywhere">{text}</span>

@@ -11,9 +11,10 @@ import { useCart } from "@/components/cart/cart-context";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 /**
- * Site navigation (ARCHITECTURE §2.2): three floating pills over a transparent bar — the logo,
- * the links, and the visitor's account and cart. Below `lg` the links move into a full-screen
- * sheet. Sized so the logo, cart and menu buttons fit a 250px screen.
+ * Site navigation: one solid bar in the black of the logo, so the gold logo sits on it exactly as
+ * it was drawn. Logo on the left, links in the middle, account and cart on the right. Below `lg`
+ * the links move into a full-screen sheet. Sized so the logo, cart and menu buttons fit a 250px
+ * screen. The bar is 64px tall, 88px from `lg`.
  *
  * `banner` (the announcement bar on public pages) sits above the bar and scrolls away. With it,
  * the bar takes its own place at the top and sticks once scrolled; without it the bar is fixed
@@ -31,82 +32,68 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
   const cart = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const [scrolled, setScrolled] = useState(false);
-
   // Close the menu when the route changes.
   useEffect(() => setMenuOpen(false), [pathname]);
 
-  // The logo stands on the page at the top; once the page moves it gets a white backing so it
-  // stays readable over whatever scrolls beneath it.
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   const accountHref = cart.user ? (cart.user.isStaff ? "/admin" : "/account") : "/login";
   const accountLabel = cart.user ? (cart.user.isStaff ? "Dashboard" : "Your account") : "Sign in";
-  const pill = "pointer-events-auto rounded-full bg-white/95 shadow-card backdrop-blur-sm";
-  const iconButton = cn(pill, "relative grid size-11 shrink-0 place-items-center text-espresso transition-colors hover:bg-white");
+  const iconButton = "relative grid size-11 shrink-0 place-items-center rounded-full text-ivory transition-colors hover:bg-white/10 hover:text-champagne";
 
   return (
     <>
       {/* First on the page, ahead of the banner's link. */}
-      <a href="#main" className="fixed left-3 top-3 z-50 -translate-y-20 rounded-full bg-deep px-4 py-2 text-sm font-semibold text-ivory focus-visible:translate-y-0">
+      <a href="#main" className="fixed left-3 top-3 z-50 -translate-y-20 rounded-full bg-champagne px-4 py-2 text-sm font-semibold text-deep focus-visible:translate-y-0">
         Skip to content
       </a>
       {banner}
-      <header className={cn("pointer-events-none top-0 z-40", banner === undefined ? "fixed inset-x-0" : "sticky")}>
-        <div className="container-page flex items-center justify-between gap-1.5 py-3 2xs:gap-2">
-          {/* The round logo needs more height than the 44px pills to stay legible. */}
-          <LogoLink
-            className={cn(
-              "pointer-events-auto shrink-0 rounded-[1.25rem] p-1 transition-[background-color,box-shadow] duration-300",
-              scrolled ? "bg-white/95 shadow-card backdrop-blur-sm" : "bg-transparent shadow-none",
-            )}
-            logoClassName="h-12 2xs:h-14 lg:h-[4.25rem]"
-          />
+      <header className={cn("on-dark top-0 z-40 bg-deep text-ivory", banner === undefined ? "fixed inset-x-0" : "sticky")}>
+        <div className="container-page flex h-16 items-center justify-between gap-2 lg:grid lg:h-[5.5rem] lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
+          <LogoLink tone="light" className="shrink-0 justify-self-start rounded-lg" logoClassName="h-[3.25rem] lg:h-[4.5rem]" />
 
-          <nav aria-label="Main" className={cn(pill, "hidden h-11 items-center gap-0.5 px-1.5 lg:flex")}>
-            {DESKTOP_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                className={cn(
-                  "rounded-full px-3.5 py-1.5 text-[0.9375rem] font-medium text-espresso transition-colors hover:bg-ivory-deep",
-                  isActive(pathname, item.href) && "bg-ivory-deep",
-                )}
-              >
-                {item.label}
-              </Link>
-            ))}
+          <nav aria-label="Main" className="hidden items-center gap-7 lg:flex xl:gap-9">
+            {DESKTOP_LINKS.map((item) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative whitespace-nowrap rounded-sm py-2 text-sm font-medium tracking-[0.01em] transition-colors hover:text-champagne",
+                    // A gold hairline under the link: drawn in from the left on hover, fixed on the current page.
+                    "after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:origin-left after:bg-champagne after:transition-transform after:duration-300",
+                    active ? "text-champagne after:scale-x-100" : "text-ivory/85 after:scale-x-0 hover:after:scale-x-100",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-1.5 2xs:gap-2">
+          <div className="flex shrink-0 items-center justify-self-end 2xs:gap-0.5">
             <Link href={accountHref} aria-label={accountLabel} title={accountLabel} className={cn(iconButton, "hidden 2xs:grid")}>
-              <UserRound className="size-5" strokeWidth={1.75} />
-              {cart.unreadNotifications > 0 ? <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-danger ring-2 ring-white" aria-hidden /> : null}
+              <UserRound className="size-[1.375rem]" strokeWidth={1.5} />
+              {cart.unreadNotifications > 0 ? <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-champagne ring-2 ring-deep" aria-hidden /> : null}
             </Link>
 
             <button type="button" onClick={cart.openCart} className={iconButton} aria-label={cart.count ? `Cart, ${cart.count} item${cart.count === 1 ? "" : "s"}` : "Cart"}>
-              <ShoppingBag className="size-5" strokeWidth={1.75} />
+              <ShoppingBag className="size-[1.375rem]" strokeWidth={1.5} />
               {cart.count ? (
-                <span className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-deep px-1 text-[0.6875rem] font-semibold leading-5 text-ivory" aria-hidden>
+                <span className="absolute right-0.5 top-0.5 grid min-w-5 place-items-center rounded-full bg-champagne px-1 text-[0.6875rem] font-semibold leading-5 text-deep" aria-hidden>
                   {cart.count > 99 ? "99+" : cart.count}
                 </span>
               ) : null}
             </button>
 
             <button type="button" onClick={() => setMenuOpen(true)} className={cn(iconButton, "lg:hidden")} aria-label="Open menu" aria-expanded={menuOpen}>
-              <Menu className="size-5" strokeWidth={1.75} />
+              <Menu className="size-[1.375rem]" strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-          <SheetContent side="right" className="pointer-events-auto">
+          <SheetContent side="right">
             <SheetHeader>
               <SheetTitle>Menu</SheetTitle>
               <SheetDescription className="sr-only">Site navigation</SheetDescription>

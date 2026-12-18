@@ -13,21 +13,22 @@
   /* ── Colour: brief palette ── */
   --color-ivory: #faf7f2;
   --color-white: #ffffff;
-  --color-blush: #ead8d0;
-  --color-champagne: #d6bd92;
-  --color-cocoa: #755344;
-  --color-espresso: #38251f;
-  --color-deep: #211714;
+  --color-blush: #eadcbd;
+  --color-champagne: #c9a54c; /* the gold of the logo */
+  --color-cocoa: #6a5645;
+  --color-espresso: #2a211b;
+  --color-deep: #0c0a09; /* the black of the logo */
 
   /* ── Colour: derived for accessibility ──
-     Champagne on Ivory is about 1.7:1, so it is never used for text on light surfaces.
-     champagne-ink (about 4.7:1 on Ivory) carries accent text; muted (about 5:1 on White) carries tertiary text. */
-  --color-champagne-ink: #8a6a35;
-  --color-muted: #84695c;
+     Champagne (gold) on Ivory is about 2.3:1, so it is never used for text on light surfaces:
+     it is for rules, rings and icons there, and for text on deep (8:1).
+     champagne-ink (5.5:1 on Ivory) carries accent text; muted (about 5:1 on White) carries tertiary text. */
+  --color-champagne-ink: #7d5f27;
+  --color-muted: #7c6a5c;
   --color-line: rgb(56 37 31 / 0.12);
   --color-line-strong: rgb(56 37 31 / 0.24);
   --color-ivory-deep: #f3ede4;
-  --color-blush-soft: #f5ebe6;
+  --color-blush-soft: #f6efe0;
 
   /* ── Colour: status ── */
   --color-success: #2f6b4f;
@@ -39,16 +40,14 @@
   --color-info: #3b5b7a;
   --color-info-soft: #e3eaf1;
 
-  /* ── Colour: storefront (the pink-and-white design chosen in December 2026) ──
-     rose carries buttons and accent text: white on rose is 4.5:1. rose-bright is the template
-     pink, too light for text (2.6:1 with white), so it is decoration only: icons, hearts, rings. */
-  --color-rose: #d14067;
-  --color-rose-bright: #ee6a84;
-  --color-rose-soft: #fdeef0;
-  --color-rose-tint: #fff6f7;
-  --color-ink: #1f1a1c; /* storefront headings: 17:1 on white */
-  --color-ink-soft: #6b6466; /* storefront body text: 5.8:1 on white */
-  --color-star: #f5a524; /* rating stars: decorative, always beside the figure in text */
+  /* ── Colour: storefront ──
+     The palette is the logo: black and gold, on warm cream. Buttons are deep with ivory text;
+     gold is the accent (rules, rings, icons, and text on deep). */
+  --color-gold-soft: #f7f1e3; /* panels and bands */
+  --color-gold-tint: #fcfaf5; /* hero wash, image placeholders */
+  --color-ink: #1a1613; /* storefront headings: 17:1 on white */
+  --color-ink-soft: #6a6058; /* storefront body text: 5.5:1 on gold-soft */
+  --color-star: #c9a54c; /* rating stars: decorative, always beside the figure in text */
 
   /* ── Type ──
      Poppins sets headings and body alike. --font-serif keeps its name so existing heading

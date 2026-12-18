@@ -8,16 +8,16 @@ import { cn } from "@/lib/utils";
 
 /**
  * Email sign-up. Stacks on small screens; the field and button sit side by side from `xs`.
- * `rose` is the storefront look: a white pill field with the pink button inside it.
+ * `band` is the storefront look: a white pill field with the dark button inside it.
  */
-export function NewsletterForm({ source = "home", tone = "light" }: { source?: string; tone?: "light" | "dark" | "rose" }) {
+export function NewsletterForm({ source = "home", tone = "light" }: { source?: string; tone?: "light" | "dark" | "band" }) {
   const id = useId();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
   const dark = tone === "dark";
-  const rose = tone === "rose";
+  const band = tone === "band";
 
   if (done) {
     return (
@@ -45,7 +45,7 @@ export function NewsletterForm({ source = "home", tone = "light" }: { source?: s
       <label htmlFor={id} className="sr-only">
         Email address
       </label>
-      <div className={cn("flex flex-col gap-2 xs:flex-row", rose && "xs:gap-1 xs:rounded-full xs:bg-white xs:p-1.5 xs:shadow-card")}>
+      <div className={cn("flex flex-col gap-2 xs:flex-row", band && "xs:gap-1 xs:rounded-full xs:border xs:border-line xs:bg-white xs:p-1.5")}>
         <input
           id={id}
           type="email"
@@ -60,16 +60,16 @@ export function NewsletterForm({ source = "home", tone = "light" }: { source?: s
           aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
             "min-h-[3.25rem] min-w-0 flex-1 rounded-full border px-5 text-base outline-offset-2 placeholder:text-muted",
-            dark ? "border-ivory/25 bg-ivory/5 text-ivory placeholder:text-ivory/50" : rose ? "border-white bg-white text-ink placeholder:text-ink-soft xs:min-h-12 xs:border-transparent" : "border-line-strong bg-white text-espresso",
+            dark ? "border-ivory/25 bg-ivory/5 text-ivory placeholder:text-ivory/50" : band ? "border-line bg-white text-ink placeholder:text-ink-soft xs:min-h-12 xs:border-transparent" : "border-line-strong bg-white text-espresso",
             error && "border-danger",
           )}
         />
-        {rose ? (
+        {band ? (
           <button
             type="submit"
             disabled={pending}
             aria-busy={pending}
-            className="min-h-12 shrink-0 rounded-full bg-rose px-7 text-[0.8125rem] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-[#b8345a] disabled:opacity-70"
+            className="min-h-12 shrink-0 rounded-full bg-deep px-7 text-xs font-semibold uppercase tracking-[0.14em] text-ivory transition-colors hover:bg-champagne hover:text-deep disabled:opacity-70"
           >
             {pending ? "Joining…" : "Subscribe"}
           </button>

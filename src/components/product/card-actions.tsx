@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Loader2, ShoppingCart } from "lucide-react";
+import { Heart, Loader2, ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
@@ -52,14 +52,14 @@ export function WishlistHeart({ productId, name, className }: { productId: strin
       aria-label={saved ? `Remove ${name} from your wishlist` : `Save ${name} to your wishlist`}
       className={cn("group/heart grid size-11 place-items-center rounded-full", className)}
     >
-      <span className="grid size-8 place-items-center rounded-full bg-white/95 text-rose-bright shadow-card transition-transform duration-300 group-hover/heart:scale-110">
+      <span className="grid size-8 place-items-center rounded-full bg-white/95 text-champagne-ink shadow-card transition-transform duration-300 group-hover/heart:scale-110">
         <Heart aria-hidden className={cn("size-4", saved && "fill-current")} strokeWidth={2} />
       </span>
     </button>
   );
 }
 
-/** The round pink cart button: adds the product's only configuration and opens the cart. */
+/** The round cart button: adds the product's only configuration and opens the cart. */
 export function AddToCartIcon({ productId, variantId, name, className }: { productId: string; variantId: string; name: string; className?: string }) {
   const cart = useCart();
   const [pending, start] = useTransition();
@@ -83,7 +83,7 @@ export function AddToCartIcon({ productId, variantId, name, className }: { produ
 
   return (
     <button type="button" onClick={add} disabled={pending} aria-busy={pending} aria-label={`Add ${name} to your cart`} className={cn(cartCircle, className)}>
-      {pending ? <Loader2 aria-hidden className="size-[1.125rem] animate-spin" /> : <ShoppingCart aria-hidden className="size-[1.125rem]" strokeWidth={2} />}
+      {pending ? <Loader2 aria-hidden className="size-[1.125rem] animate-spin" /> : <ShoppingBag aria-hidden className="size-[1.125rem]" strokeWidth={1.75} />}
     </button>
   );
 }
