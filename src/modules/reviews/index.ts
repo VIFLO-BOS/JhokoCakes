@@ -35,6 +35,20 @@ export function getProductReviews(productId: string): Promise<{ reviews: Review[
   return readApprovedCached(productId);
 }
 
+/** The shop's rating across every approved review, and the first names of the latest reviewers. */
+export type StoreRating = { average: number; count: number; recentNames: string[] };
+
+async function readStoreRating(): Promise<StoreRating> {
+  const reviews = await col("reviews");
+  const [summary] = await reviews.aggregate<{ average: number; count: number }>([{ $match: { status: "approved" } }, { $group: { _id: null, average: { $avg: "$rating" }, count: { $sum: 1 } } }]).toArray();
+  const latest = await reviews.find({ status: "approved" }, { projection: { authorName: 1 } }).sort({ createdAt: -1 }).limit(20).toArray();
+  const recentNames = [...new Set(latest.map((doc) => doc.authorName.trim().split(/\s+/)[0] ?? "").filter(Boolean))].slice(0, 3);
+  return { average: summary ? Math.round(summary.average * 10) / 10 : 0, count: summary?.count ?? 0, recentNames };
+}
+
+/** Cached for ten minutes: moderation changes it rarely and the storefront shows it everywhere. */
+export const getStoreRating = cached(readStoreRating, ["reviews:store"], { tags: ["reviews"], revalidate: 600 });
+
 // ─────────────────────────────── Customer ───────────────────────────────
 
 /** The completed order that entitles this customer to review this product, if any. */

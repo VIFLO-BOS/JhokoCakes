@@ -39,9 +39,22 @@
   --color-info: #3b5b7a;
   --color-info-soft: #e3eaf1;
 
-  /* ── Type ── */
-  --font-serif: var(--font-fraunces), "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: var(--font-instrument), var(--font-instrument-ext), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* ── Colour: storefront (the pink-and-white design chosen in December 2026) ──
+     rose carries buttons and accent text: white on rose is 4.5:1. rose-bright is the template
+     pink, too light for text (2.6:1 with white), so it is decoration only: icons, hearts, rings. */
+  --color-rose: #d14067;
+  --color-rose-bright: #ee6a84;
+  --color-rose-soft: #fdeef0;
+  --color-rose-tint: #fff6f7;
+  --color-ink: #1f1a1c; /* storefront headings: 17:1 on white */
+  --color-ink-soft: #6b6466; /* storefront body text: 5.8:1 on white */
+  --color-star: #f5a524; /* rating stars: decorative, always beside the figure in text */
+
+  /* ── Type ──
+     Poppins sets headings and body alike. --font-serif keeps its name so existing heading
+     utilities follow the change; it no longer points at a serif. */
+  --font-serif: var(--font-poppins), var(--font-poppins-ext), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-poppins), var(--font-poppins-ext), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* ── Shape ── */
   --radius-card: 1.75rem; /* 28px: product card, large panels */
@@ -60,6 +73,8 @@
 
   /* ── Motion ── */
   --ease-brand: cubic-bezier(0.22, 0.61, 0.36, 1);
+  /* Long, soft settle used by the storefront reveals (as on arenixtech.com.ng). */
+  --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
   --animate-fade-rise: fade-rise 0.4s var(--ease-brand) both;
 
   @keyframes fade-rise {
@@ -77,7 +92,7 @@
 /* ── Fluid type scale. Smallest value fits the longest heading word inside 226px. ── */
 @utility text-display {
   font-family: var(--font-serif);
-  font-weight: 500;
+  font-weight: 600;
   font-size: clamp(2rem, 1.15rem + 4.6vw, 4.5rem);
   line-height: 1.05;
   letter-spacing: -0.02em;
@@ -85,7 +100,7 @@
 }
 @utility text-h1 {
   font-family: var(--font-serif);
-  font-weight: 500;
+  font-weight: 600;
   font-size: clamp(1.75rem, 1.2rem + 3vw, 3.5rem);
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -93,7 +108,7 @@
 }
 @utility text-h2 {
   font-family: var(--font-serif);
-  font-weight: 500;
+  font-weight: 600;
   font-size: clamp(1.5rem, 1.1rem + 2.1vw, 2.75rem);
   line-height: 1.15;
   letter-spacing: -0.015em;
@@ -101,7 +116,7 @@
 }
 @utility text-h3 {
   font-family: var(--font-serif);
-  font-weight: 500;
+  font-weight: 600;
   font-size: clamp(1.25rem, 1.08rem + 0.9vw, 1.75rem);
   line-height: 1.2;
   letter-spacing: -0.01em;

@@ -6,7 +6,7 @@ import type { CategoryGlyph as Glyph, ProductType } from "@/modules/catalog/type
 
 /**
  * The business's logo: "Jhoko, cakes & more" in gold script inside an oval, with a chef's hat.
- * `dark` is the deep-gold version for light backgrounds; `light` is the bright gold made for dark
+ * `dark` is the rich-gold version for light backgrounds; `light` is the bright gold made for dark
  * ones (the original artwork is gold on black). Size it with a height class: the width follows.
  * Files: public/brand/jhoko-logo.png and jhoko-logo-gold.png.
  */
@@ -15,9 +15,11 @@ export function Logo({ className, tone = "dark", priority = false }: { className
     <Image
       src={tone === "dark" ? "/brand/jhoko-logo.png" : "/brand/jhoko-logo-gold.png"}
       alt="Jhoko Cakes & more"
-      width={284}
-      height={270}
+      width={280}
+      height={266}
       priority={priority}
+      // Served as the PNG itself: compression blurs the fine gold strokes.
+      unoptimized
       className={cn("h-12 w-auto max-w-none", className)}
     />
   );

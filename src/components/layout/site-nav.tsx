@@ -31,8 +31,19 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
   const cart = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const [scrolled, setScrolled] = useState(false);
+
   // Close the menu when the route changes.
   useEffect(() => setMenuOpen(false), [pathname]);
+
+  // The logo stands on the page at the top; once the page moves it gets a white backing so it
+  // stays readable over whatever scrolls beneath it.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const accountHref = cart.user ? (cart.user.isStaff ? "/admin" : "/account") : "/login";
   const accountLabel = cart.user ? (cart.user.isStaff ? "Dashboard" : "Your account") : "Sign in";
@@ -48,8 +59,14 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
       {banner}
       <header className={cn("pointer-events-none top-0 z-40", banner === undefined ? "fixed inset-x-0" : "sticky")}>
         <div className="container-page flex items-center justify-between gap-1.5 py-3 2xs:gap-2">
-          {/* The logo needs more height than the 44px pills to stay legible, so it sits on its own rounded tile. */}
-          <LogoLink className={cn(pill, "grid size-14 shrink-0 place-items-center rounded-[1.125rem] 2xs:size-16 2xs:rounded-[1.25rem] lg:size-[4.5rem] lg:rounded-[1.375rem]")} logoClassName="h-[2.875rem] 2xs:h-[3.25rem] lg:h-[3.75rem]" />
+          {/* The round logo needs more height than the 44px pills to stay legible. */}
+          <LogoLink
+            className={cn(
+              "pointer-events-auto shrink-0 rounded-[1.25rem] p-1 transition-[background-color,box-shadow] duration-300",
+              scrolled ? "bg-white/95 shadow-card backdrop-blur-sm" : "bg-transparent shadow-none",
+            )}
+            logoClassName="h-12 2xs:h-14 lg:h-[4.25rem]"
+          />
 
           <nav aria-label="Main" className={cn(pill, "hidden h-11 items-center gap-0.5 px-1.5 lg:flex")}>
             {DESKTOP_LINKS.map((item) => (

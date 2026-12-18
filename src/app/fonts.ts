@@ -1,38 +1,37 @@
 import localFont from "next/font/local";
 
 /**
- * Typefaces are self-hosted from src/app/fonts (ARCHITECTURE §16.2): no request to a font
- * service, and metric-matched fallbacks so text does not shift when the fonts arrive.
+ * Typefaces are self-hosted from src/app/fonts: no request to a font service, and metric-matched
+ * fallbacks so text does not shift when the fonts arrive.
+ *
+ * Poppins, a rounded geometric sans, sets both headings and body text (the storefront design the
+ * business chose in December 2026). Static weights 400–700 from Google Fonts, Open Font License.
  */
-
-/** Headings. Variable weight 300–700 with automatic optical sizing. */
-export const fraunces = localFont({
+export const poppins = localFont({
   src: [
-    { path: "./fonts/fraunces-normal-latin.woff2", weight: "300 700", style: "normal" },
-    { path: "./fonts/fraunces-italic-latin.woff2", weight: "300 700", style: "italic" },
+    { path: "./fonts/poppins-400-latin.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-500-latin.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/poppins-600-latin.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/poppins-700-latin.woff2", weight: "700", style: "normal" },
   ],
-  variable: "--font-fraunces",
-  display: "swap",
-  fallback: ["Iowan Old Style", "Palatino Linotype", "Georgia", "serif"],
-  adjustFontFallback: "Times New Roman",
-});
-
-/** Body and interface text. */
-export const instrument = localFont({
-  src: [{ path: "./fonts/instrument-sans-normal-latin.woff2", weight: "400 700", style: "normal" }],
-  variable: "--font-instrument",
+  variable: "--font-poppins",
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "sans-serif"],
   adjustFontFallback: "Arial",
 });
 
 /**
- * Extended Latin for the body face: the naira sign (₦, U+20A6) lives here.
- * The unicode-range means browsers fetch it only on pages that show such a character.
+ * Extended Latin: the naira sign (₦, U+20A6) lives here. The unicode-range means browsers fetch
+ * it only on pages that show such a character.
  */
-export const instrumentExt = localFont({
-  src: [{ path: "./fonts/instrument-sans-normal-latin-ext.woff2", weight: "400 700", style: "normal" }],
-  variable: "--font-instrument-ext",
+export const poppinsExt = localFont({
+  src: [
+    { path: "./fonts/poppins-400-latin-ext.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/poppins-500-latin-ext.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/poppins-600-latin-ext.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/poppins-700-latin-ext.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-poppins-ext",
   display: "swap",
   preload: false,
   adjustFontFallback: false,
@@ -45,4 +44,4 @@ export const instrumentExt = localFont({
   ],
 });
 
-export const fontVariables = `${fraunces.variable} ${instrument.variable} ${instrumentExt.variable}`;
+export const fontVariables = `${poppins.variable} ${poppinsExt.variable}`;

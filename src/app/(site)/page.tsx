@@ -1,22 +1,13 @@
 import type { Metadata } from "next";
+import { formatMinutes } from "@/lib/dates";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/site";
-import { listCategories, listProductCards, listProductCardsByIds } from "@/modules/catalog";
-import { getContent, listFaqs, listGallery, listTestimonials } from "@/modules/content";
-import type { HomeSection } from "@/modules/content/types";
-import {
-  CategoriesSection,
-  CateringSection,
-  CollectionShowcase,
-  FaqSection,
-  GallerySection,
-  Hero,
-  NewsletterSection,
-  ProductRowSection,
-  SignatureSection,
-  SplitCta,
-  StorySection,
-  TestimonialsSection,
-} from "@/components/home/sections";
+import { listProductCards } from "@/modules/catalog";
+import type { MediaImage, ProductCardData } from "@/modules/catalog/types";
+import { getContent } from "@/modules/content";
+import { getStoreRating } from "@/modules/reviews";
+import { getSettings } from "@/modules/settings";
+import { BestSellers, LandingHero, NewsletterBand, Occasions, PromiseStrip, TrendingNow, TrustStrip } from "@/components/home/landing";
+import { MotionRoot } from "@/components/motion/reveal";
 
 export const metadata: Metadata = {
   title: { absolute: `${SITE_NAME} — ${SITE_TAGLINE}` },
@@ -27,59 +18,65 @@ export const metadata: Metadata = {
 /** Served from cache; refreshed when staff change content or products, and at least hourly. */
 export const revalidate = 3600;
 
-export default async function HomePage() {
-  const home = await getContent("home");
-  const enabled = home.sections.filter((section) => section.enabled);
-  const has = (key: HomeSection["key"]) => enabled.some((section) => section.key === key);
-  const signature = enabled.find((section) => section.key === "signature");
+/**
+ * Decorative photos beside the newsletter sign-up, from the sample photography. The left one
+ * gives way to the newsletter section's own image once staff set one in the content editor.
+ */
+const NEWSLETTER_IMAGES: { left: MediaImage; right: MediaImage } = {
+  left: {
+    provider: "local",
+    publicId: "seed/cake-cupcakes",
+    width: 1400,
+    height: 933,
+    alt: "",
+  },
+  right: {
+    provider: "local",
+    publicId: "seed/gallery-gift-box",
+    width: 1400,
+    height: 933,
+    alt: "",
+  },
+};
 
-  // Only fetch what the enabled sections need.
-  const [categories, bestsellers, signatureCakes, smallChops, drinks, testimonials, gallery, faqs] = await Promise.all([
-    has("categories") ? listCategories({ activeOnly: true }) : [],
-    has("bestsellers") ? listProductCards({ bestseller: true, pageSize: 3 }).then((page) => page.items) : [],
-    signature ? (signature.productIds.length ? listProductCardsByIds(signature.productIds.slice(0, 4)) : listProductCards({ categorySlug: "cakes", featured: true, pageSize: 4 }).then((page) => page.items)) : [],
-    has("small_chops") ? listProductCards({ categorySlug: "small-chops", pageSize: 4 }).then((page) => page.items) : [],
-    has("drinks") ? listProductCards({ categorySlug: "drinks", pageSize: 4 }).then((page) => page.items) : [],
-    has("testimonials") ? listTestimonials({ publishedOnly: true }) : [],
-    has("gallery") ? listGallery({ publishedOnly: true, limit: 6 }) : [],
-    has("faq") ? listFaqs({ publishedOnly: true, homeOnly: true }) : [],
+/** "Order before 11 AM" from the same-day cut-off in settings, or null when same-day is off. */
+function sameDayLabel(settings: { sameDayEnabled: boolean; sameDayCutoffMinutes: number }): string | null {
+  if (!settings.sameDayEnabled) return null;
+  return `Order before ${formatMinutes(settings.sameDayCutoffMinutes).replace(":00", "")}`;
+}
+
+export default async function HomePage() {
+  const [home, rating, preparation, bestsellerPage, popularPage] = await Promise.all([
+    getContent("home"),
+    getStoreRating(),
+    getSettings("orderPreparation"),
+    listProductCards({ bestseller: true, pageSize: 4 }),
+    listProductCards({ sort: "popular", pageSize: 12 }),
   ]);
 
-  const render = (section: HomeSection) => {
-    switch (section.key) {
-      case "categories":
-        return <CategoriesSection section={section} categories={categories} />;
-      case "bestsellers":
-        return <ProductRowSection id="home-bestsellers" section={section} products={bestsellers} tinted />;
-      case "signature":
-        return <SignatureSection section={section} products={signatureCakes} />;
-      case "custom":
-        return <SplitCta id="home-custom" section={section} tone="dark" />;
-      case "small_chops":
-        return <CollectionShowcase id="home-small-chops" section={section} products={smallChops} />;
-      case "drinks":
-        return <CollectionShowcase id="home-drinks" section={section} products={drinks} flip />;
-      case "story":
-        return <StorySection section={section} />;
-      case "testimonials":
-        return <TestimonialsSection section={section} testimonials={testimonials} />;
-      case "gallery":
-        return <GallerySection section={section} items={gallery} />;
-      case "catering":
-        return <CateringSection section={section} />;
-      case "newsletter":
-        return <NewsletterSection section={section} />;
-      case "faq":
-        return <FaqSection section={section} faqs={faqs} />;
-    }
-  };
+  // Best sellers are the products staff marked as such, topped up with the most ordered when
+  // fewer than four are marked. Trending shows the next most ordered, without repeating them.
+  const bestsellers: ProductCardData[] = [...bestsellerPage.items];
+  for (const product of popularPage.items) {
+    if (bestsellers.length >= 4) break;
+    if (!bestsellers.some((item) => item.id === product.id)) bestsellers.push(product);
+  }
+  const trending = popularPage.items.filter((product) => !bestsellers.some((item) => item.id === product.id)).slice(0, 5);
+
+  const newsletter = home.sections.find((section) => section.key === "newsletter" && section.enabled);
+  const sameDay = sameDayLabel(preparation);
 
   return (
-    <>
-      <Hero hero={home.hero} />
-      {enabled.map((section) => (
-        <div key={section.key}>{render(section)}</div>
-      ))}
-    </>
+    <MotionRoot>
+      <div className="bg-white">
+        <LandingHero hero={home.hero} rating={rating} sameDayLabel={sameDay} />
+        <PromiseStrip sameDayLabel={sameDay} />
+        <BestSellers products={bestsellers} />
+        <TrendingNow products={trending} />
+        <Occasions />
+        <NewsletterBand section={newsletter} images={NEWSLETTER_IMAGES} />
+        <TrustStrip />
+      </div>
+    </MotionRoot>
   );
 }
