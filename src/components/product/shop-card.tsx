@@ -8,8 +8,9 @@ import { AddToCartIcon, WishlistHeart } from "@/components/product/card-actions"
 import { cartCircle } from "@/components/product/card-styles";
 
 /**
- * The storefront product card, used on every page that lists products: photo with a heart and a
- * badge, then the name, stars, price and a round black-and-gold cart button.
+ * The storefront product card, used on every page that lists products: a tall photo with a heart
+ * and a badge, then the category, name, stars, and a ruled line with the price and a round
+ * black-and-gold cart button. The photo carries the card: there is no box around it.
  *
  * The cart button adds the product straight to the cart when it has a single configuration;
  * otherwise it opens the product page to choose. Stars appear only once the product has
@@ -51,25 +52,26 @@ export function ShopCard({ product, sizes = CARD_SIZES, priority = false, headin
   return (
     <article
       className={cn(
-        "group/card flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-line bg-white transition-[transform,box-shadow,border-color] duration-500 ease-[var(--ease-expo)] hover:-translate-y-1 hover:border-champagne/60 hover:shadow-card",
+        "group/card flex h-full flex-col",
         className,
       )}
     >
-      <div className="relative aspect-[6/5] overflow-hidden bg-gold-tint">
+      <div className="relative aspect-[5/4] overflow-hidden rounded-2xl bg-gold-tint xs:aspect-[4/5]">
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0">
-          {image ? <MediaImg image={image} fill sizes={sizes} priority={priority} alt="" className="transition-transform duration-700 ease-[var(--ease-expo)] group-hover/card:scale-[1.05]" /> : null}
+          {image ? <MediaImg image={image} fill sizes={sizes} priority={priority} alt="" className="transition-transform duration-700 ease-[var(--ease-expo)] group-hover/card:scale-[1.04]" /> : null}
         </Link>
         {badge ? (
-          <span className={cn("pointer-events-none absolute left-3 top-3 rounded-full px-2.5 py-1 text-[0.625rem] font-semibold uppercase tracking-[0.14em]", unavailable ? "bg-white/90 text-ink" : "bg-deep/90 text-champagne")}>
+          <span className={cn("pointer-events-none absolute left-3 top-3 rounded-full px-3 py-1.5 text-[0.625rem] font-medium uppercase leading-none tracking-[0.18em]", unavailable ? "bg-white text-ink" : "bg-deep text-champagne")}>
             {badge}
           </span>
         ) : null}
         <WishlistHeart productId={product.id} name={product.name} className="absolute right-1 top-1" />
       </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-3.5 sm:p-4">
-        <Heading className="line-clamp-2 text-[0.9375rem] font-medium leading-snug text-ink">
-          <Link href={href} className="rounded-sm outline-offset-4 transition-colors hover:text-champagne-ink">
+      <div className="flex flex-1 flex-col gap-1.5 px-0.5 pt-4">
+        <p className="truncate text-[0.625rem] font-medium uppercase tracking-[0.2em] text-ink-soft">{product.categoryName}</p>
+        <Heading className="line-clamp-2 text-base font-medium leading-snug tracking-[-0.01em] text-ink">
+          <Link href={href} className="rounded-sm underline-offset-4 outline-offset-4 decoration-champagne decoration-1 hover:underline">
             {product.name}
           </Link>
         </Heading>
@@ -83,8 +85,8 @@ export function ShopCard({ product, sizes = CARD_SIZES, priority = false, headin
             ({product.rating.count.toLocaleString("en-NG")})
           </p>
         ) : null}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-          <p className="price-figures min-w-0 break-anywhere text-base text-ink">{priceText(product)}</p>
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3">
+          <p className="price-figures min-w-0 break-anywhere text-[0.9375rem] text-ink">{priceText(product)}</p>
           {product.quoteOnly ? (
             <Link href={`/custom-order?product=${product.slug}`} aria-label={`Request a quote for ${product.name}`} className={cartCircle}>
               <ShoppingBag aria-hidden className="size-[1.125rem]" strokeWidth={1.75} />
@@ -106,12 +108,12 @@ export function ShopCard({ product, sizes = CARD_SIZES, priority = false, headin
 export function MiniCard({ product, sizes }: { product: ProductCardData; sizes: string }) {
   const image = product.images[0];
   return (
-    <Link href={`/product/${product.slug}`} className="group/mini flex flex-col gap-2.5 rounded-[1.25rem] outline-offset-4">
-      <span className="relative block aspect-square overflow-hidden rounded-[1.25rem] bg-gold-tint">
+    <Link href={`/product/${product.slug}`} className="group/mini flex flex-col gap-2.5 rounded-2xl outline-offset-4">
+      <span className="relative block aspect-square overflow-hidden rounded-2xl bg-gold-tint">
         {image ? <MediaImg image={image} fill sizes={sizes} alt="" className="transition-transform duration-700 ease-[var(--ease-expo)] group-hover/mini:scale-[1.05]" /> : null}
       </span>
-      <span className="line-clamp-2 text-sm font-medium leading-snug text-ink transition-colors group-hover/mini:text-champagne-ink">{product.name}</span>
-      <span className="price-figures -mt-1 text-sm text-ink">{priceText(product)}</span>
+      <span className="mt-1 line-clamp-2 text-sm font-medium leading-snug text-ink decoration-champagne decoration-1 underline-offset-4 group-hover/mini:underline">{product.name}</span>
+      <span className="price-figures -mt-1 text-[0.8125rem] text-ink-soft">{priceText(product)}</span>
     </Link>
   );
 }

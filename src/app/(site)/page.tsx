@@ -6,7 +6,7 @@ import type { MediaImage, ProductCardData } from "@/modules/catalog/types";
 import { getContent } from "@/modules/content";
 import { getStoreRating } from "@/modules/reviews";
 import { getSettings } from "@/modules/settings";
-import { BestSellers, LandingHero, NewsletterBand, Occasions, PromiseStrip, TrendingNow, TrustStrip } from "@/components/home/landing";
+import { BestSellers, LandingHero, NewsletterBand, Occasions, PromiseStrip, TrendingNow } from "@/components/home/landing";
 import { MotionRoot } from "@/components/motion/reveal";
 
 export const metadata: Metadata = {
@@ -75,7 +75,6 @@ export default async function HomePage() {
         <TrendingNow products={trending} />
         <Occasions />
         <NewsletterBand section={newsletter} images={NEWSLETTER_IMAGES} />
-        <TrustStrip />
       </div>
     </MotionRoot>
   );

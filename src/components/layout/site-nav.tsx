@@ -14,7 +14,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
  * Site navigation: one solid bar in the black of the logo, so the gold logo sits on it exactly as
  * it was drawn. Logo on the left, links in the middle, account and cart on the right. Below `lg`
  * the links move into a full-screen sheet. Sized so the logo, cart and menu buttons fit a 250px
- * screen. The bar is 64px tall, 88px from `lg`.
+ * screen. The bar is 72px tall, 96px from `lg`: the logo is a detailed emblem and needs the height.
  *
  * `banner` (the announcement bar on public pages) sits above the bar and scrolls away. With it,
  * the bar takes its own place at the top and sticks once scrolled; without it the bar is fixed
@@ -47,10 +47,10 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
       </a>
       {banner}
       <header className={cn("on-dark top-0 z-40 bg-deep text-ivory", banner === undefined ? "fixed inset-x-0" : "sticky")}>
-        <div className="container-page flex h-16 items-center justify-between gap-2 lg:grid lg:h-[5.5rem] lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
-          <LogoLink tone="light" className="shrink-0 justify-self-start rounded-lg" logoClassName="h-[3.25rem] lg:h-[4.5rem]" />
+        <div className="container-page flex h-[4.5rem] items-center justify-between gap-2 lg:grid lg:h-24 lg:grid-cols-[1fr_auto_1fr] lg:gap-8">
+          <LogoLink tone="light" className="shrink-0 justify-self-start rounded-lg" logoClassName="h-[3.875rem] lg:h-[5.25rem]" />
 
-          <nav aria-label="Main" className="hidden items-center gap-7 lg:flex xl:gap-9">
+          <nav aria-label="Main" className="hidden items-center gap-7 lg:flex xl:gap-10">
             {DESKTOP_LINKS.map((item) => {
               const active = isActive(pathname, item.href);
               return (
@@ -59,10 +59,10 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative whitespace-nowrap rounded-sm py-2 text-sm font-medium tracking-[0.01em] transition-colors hover:text-champagne",
+                    "relative whitespace-nowrap rounded-sm py-2 text-[0.6875rem] font-medium uppercase tracking-[0.2em] transition-colors hover:text-champagne",
                     // A gold hairline under the link: drawn in from the left on hover, fixed on the current page.
                     "after:absolute after:inset-x-0 after:bottom-0.5 after:h-px after:origin-left after:bg-champagne after:transition-transform after:duration-300",
-                    active ? "text-champagne after:scale-x-100" : "text-ivory/85 after:scale-x-0 hover:after:scale-x-100",
+                    active ? "text-champagne after:scale-x-100" : "text-ivory/80 after:scale-x-0 hover:after:scale-x-100",
                   )}
                 >
                   {item.label}

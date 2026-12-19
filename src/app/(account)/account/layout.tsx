@@ -18,7 +18,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
   return (
     <CartProvider>
       <SiteNav />
-      <main id="main" className="min-h-[70vh] pb-16 pt-24 sm:pb-24 lg:pt-28">
+      <main id="main" className="min-h-[70vh] pb-16 pt-[6.5rem] sm:pb-24 lg:pt-32">
         <div className="container-page">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
             <div className="min-w-0">
