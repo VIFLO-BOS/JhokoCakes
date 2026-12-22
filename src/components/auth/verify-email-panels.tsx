@@ -1,13 +1,13 @@
 "use client";
 
 import { MailCheck, PackageCheck } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
 import { claimGuestOrders } from "@/modules/account/actions";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { PillLink } from "@/components/noir/pill-button";
 import { authErrorMessage, NETWORK_ERROR } from "@/components/auth/auth-errors";
+import { AuthButton } from "@/components/auth/auth-parts";
 
 const RESEND_WAIT_SECONDS = 60;
 
@@ -49,13 +49,11 @@ export function ResendVerification({ email, continueHref }: { email: string; con
           {status.text}
         </Alert>
       ) : null}
-      <div className="flex flex-col gap-2 xs:flex-row xs:flex-wrap">
-        <Button asChild size="lg">
-          <Link href={continueHref}>Continue</Link>
-        </Button>
-        <Button variant="secondary" size="lg" loading={pending} disabled={wait > 0} onClick={resend}>
+      <div className="flex flex-col gap-3 xs:flex-row xs:flex-wrap">
+        <PillLink href={continueHref}>Continue</PillLink>
+        <AuthButton variant="ghost" full={false} loading={pending} disabled={wait > 0} onClick={resend}>
           {wait > 0 ? `Send again in ${wait}s` : "Send the link again"}
-        </Button>
+        </AuthButton>
       </div>
     </div>
   );
@@ -88,9 +86,7 @@ export function VerifiedPanel({ continueHref, continueLabel }: { continueHref: s
         </Alert>
       ) : null}
       <div>
-        <Button asChild size="lg" className="w-full xs:w-auto">
-          <Link href={continueHref}>{continueLabel}</Link>
-        </Button>
+        <PillLink href={continueHref}>{continueLabel}</PillLink>
       </div>
     </div>
   );

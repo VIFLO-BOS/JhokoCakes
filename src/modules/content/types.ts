@@ -27,19 +27,20 @@ export const HOME_SECTION_KEYS = [
 ] as const;
 export type HomeSectionKey = (typeof HOME_SECTION_KEYS)[number];
 
+/** Each stored section by the name customers see on the home page. The home page shows six of them; the footer reads the newsletter one; the rest are kept from the earlier page. */
 export const HOME_SECTION_LABELS: Record<HomeSectionKey, string> = {
-  categories: "Shop categories",
-  bestsellers: "Bestsellers",
-  signature: "Signature cakes",
-  custom: "Custom cake call-to-action",
+  categories: "The menu",
+  bestsellers: "Best sellers",
+  signature: "Cakes feature",
+  custom: "Custom cakes",
   small_chops: "Small chops collection",
-  drinks: "Exotic drinks collection",
+  drinks: "Drinks collection",
   story: "Brand story",
-  testimonials: "Testimonials",
+  testimonials: "Reviews",
   gallery: "Gallery",
   catering: "Catering and events call-to-action",
-  newsletter: "Newsletter",
-  faq: "Frequently asked questions",
+  newsletter: "Newsletter sign-up",
+  faq: "Questions",
 };
 
 export const homeSectionSchema = z.object({
@@ -51,9 +52,9 @@ export const homeSectionSchema = z.object({
   ctaLabel: line(40),
   ctaHref: line(200),
   image,
-  /** Hand-picked products for this section. Empty means the section chooses automatically. */
+  /** Kept from the earlier home page; nothing reads it now. */
   productIds: z.array(z.string()).max(12).default([]),
-  /** Short figures shown beside the brand story, e.g. { value: "2,400+", label: "Celebrations served" }. */
+  /** Kept from the earlier home page; nothing reads it now. */
   stats: z.array(z.object({ value: z.string().trim().max(20), label: z.string().trim().max(60) })).max(4).default([]),
 });
 export type HomeSection = z.infer<typeof homeSectionSchema>;
@@ -61,7 +62,7 @@ export type HomeSection = z.infer<typeof homeSectionSchema>;
 export const homeContentSchema = z.object({
   hero: z.object({
     eyebrow: line(60),
-    /** The heading is written in two parts so the second can be set in italics. */
+    /** The heading is written in two parts: each is one line of the h1, in the same colour. */
     heading: line(90),
     headingAccent: line(60),
     body: line(300),
@@ -71,7 +72,7 @@ export const homeContentSchema = z.object({
     secondaryCtaHref: line(200),
     image,
   }),
-  /** Order here is the order on the page. */
+  /** The home page shows its sections in a fixed order; the order stored here is not used. */
   sections: z.array(homeSectionSchema).max(HOME_SECTION_KEYS.length),
 });
 export type HomeContent = z.infer<typeof homeContentSchema>;

@@ -23,7 +23,7 @@ function totalsRange(from: string | undefined, to: string | undefined, today: st
   const end = to ?? today;
   let start = from ?? addDays(end, -29);
   if (compareDateKeys(start, end) > 0) start = end;
-  const label = start === end ? formatDateKey(start, "medium") : `${formatDateKey(start, "medium")} – ${formatDateKey(end, "medium")}`;
+  const label = start === end ? formatDateKey(start, "medium") : `${formatDateKey(start, "medium")} to ${formatDateKey(end, "medium")}`;
   return { from: instantOf(start, 0), to: instantOf(addDays(end, 1), 0), label: from || to ? label : `Last 30 days (${label})` };
 }
 

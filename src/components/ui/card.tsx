@@ -20,7 +20,7 @@ export function PanelHeader({ title, description, action, as: Heading = "h2", cl
   return (
     <div className={cn("mb-4 flex min-w-0 flex-wrap items-start justify-between gap-x-4 gap-y-3", className)}>
       <div className="min-w-0 flex-1 basis-40">
-        <Heading className="text-title break-anywhere">{title}</Heading>
+        <Heading className="text-title break-anywhere [html:has([data-theme=noir])_&]:text-item-title">{title}</Heading>
         {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
       </div>
       {action ? <div className="flex max-w-full shrink-0 flex-wrap gap-2">{action}</div> : null}

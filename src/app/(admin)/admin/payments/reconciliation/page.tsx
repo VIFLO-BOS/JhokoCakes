@@ -23,11 +23,11 @@ export const metadata: Metadata = { title: "Reconciliation" };
 
 const linkClasses = "inline-flex min-h-11 items-center gap-1 text-sm font-medium text-espresso underline decoration-line-strong underline-offset-4 hover:decoration-espresso";
 
-/** "3 Dec 2026" or "1 Dec 2026 – 3 Dec 2026" for a run's [start, end) period. */
+/** "3 Dec 2026" or "1 Dec 2026 to 3 Dec 2026" for a run's [start, end) period. */
 function periodLabel(start: Date, end: Date): string {
   const first = dateKeyAt(start);
   const last = dateKeyAt(new Date(end.getTime() - 1));
-  return first === last ? formatDateKey(first, "medium") : `${formatDateKey(first, "medium")} – ${formatDateKey(last, "medium")}`;
+  return first === last ? formatDateKey(first, "medium") : `${formatDateKey(first, "medium")} to ${formatDateKey(last, "medium")}`;
 }
 
 /** The stored details of a difference, as label / value pairs a person can read. */

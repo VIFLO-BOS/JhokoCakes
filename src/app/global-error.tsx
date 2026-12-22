@@ -13,7 +13,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
   return (
     <html lang="en-NG" className={fontVariables}>
       <head>
-        <title>Something went wrong · Jhoko Cakes</title>
+        <title>Something went wrong | Jhoko Cakes</title>
         <meta name="robots" content="noindex" />
       </head>
       <body>

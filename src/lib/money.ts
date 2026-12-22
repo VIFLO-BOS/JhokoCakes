@@ -13,7 +13,7 @@ export function isAmount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= MAX_AMOUNT_KOBO;
 }
 
-/** ₦25,000 — or ₦25,000.50 when there are kobo. Always uses the same separators regardless of locale. */
+/** ₦25,000, or ₦25,000.50 when there are kobo. Always uses the same separators regardless of locale. */
 export function formatMoney(kobo: number, options: { showZeroKobo?: boolean } = {}): string {
   const negative = kobo < 0;
   const absolute = Math.abs(Math.trunc(kobo));

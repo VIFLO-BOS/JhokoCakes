@@ -119,7 +119,7 @@ function isDuplicateKey(error: unknown): boolean {
 export type CreatedInquiry = { id: string; reference: string; path: string };
 
 /**
- * Stores a request from the Custom Order Studio form and tells the customer and staff about it.
+ * Stores a request from the custom order form and tells the customer and staff about it.
  * `input` is whatever the browser sent: it is validated here.
  */
 export async function createInquiry(input: unknown, user: { id: string } | null): Promise<CreatedInquiry> {
@@ -237,7 +237,7 @@ export async function createInquiry(input: unknown, user: { id: string } | null)
     events.push(
       outboxEvent(
         "notify.user",
-        { userId: user.id, type: "inquiry", title: "We have your custom cake request", body: `Request ${reference} is with our cake artists. We will reply with questions or a quotation.`, href: `/account/custom-orders/${id}` },
+        { userId: user.id, type: "inquiry", title: "We have your custom cake request", body: `We have request ${reference}. We will reply with questions or a quotation.`, href: `/account/custom-orders/${id}` },
         { ...meta, dedupeKey: `notify.inquiry_received:${id}` },
       ),
     );
@@ -471,7 +471,7 @@ export type RequestFormSetup = {
 };
 
 /**
- * Everything the Custom Order Studio form needs: the notice period, flavour suggestions, and
+ * Everything the custom order form needs: the notice period, flavour suggestions, and
  * prefills from `?product=`, `?event=` and the signed-in customer's account.
  */
 export async function getRequestFormSetup(options: { productSlug?: string; eventType?: string; user: { id: string; name: string; email: string } | null }): Promise<RequestFormSetup> {
@@ -569,7 +569,7 @@ export type StaffInquiryDetail = {
   today: string;
 };
 
-/** "Tiered cake, 3 tiers, serves 120 (Red velvet, Vanilla bean)" — a first quotation line from the request. */
+/** "Tiered cake, 3 tiers, serves 120 (Red velvet, Vanilla bean)": a first quotation line from the request. */
 function describeRequestedCake(inquiry: Pick<Inquiry, "cakeType" | "tiers" | "servings" | "flavours">): string {
   const parts = [inquiry.cakeType === "not_sure" ? "Custom cake" : CAKE_TYPE_LABELS[inquiry.cakeType]];
   if (inquiry.tiers) parts.push(`${inquiry.tiers} tier${inquiry.tiers === 1 ? "" : "s"}`);
@@ -649,7 +649,7 @@ export type QuotePage =
       contact: BakeryContact | null;
     };
 
-/** Everything the private quotation page shows for a link token (ARCHITECTURE §11.1 steps 3–5). */
+/** Everything the private quotation page shows for a link token (ARCHITECTURE §11.1 steps 3 to 5). */
 export async function getQuotePage(token: string): Promise<QuotePage> {
   const link = await getQuotationByLink(token);
   if (link.state === "invalid") return link;

@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { History, SearchX } from "lucide-react";
 import { getQuotePage } from "@/modules/custom-orders";
-import { ArrowLink } from "@/components/brand/arrow-button";
-import { FitLabel } from "@/components/checkout/fit-label";
-import { StatusPage } from "@/components/checkout/status-hero";
+import { StatusScreen } from "@/components/content/parts";
 import { BakeryContactLinks } from "@/components/custom-orders/contact-links";
 import { QuoteView } from "@/components/custom-orders/quote-view";
-import { Button } from "@/components/ui/button";
+import { MotionRoot } from "@/components/motion/reveal";
+import { PillLink } from "@/components/noir/pill-button";
 
 export const metadata: Metadata = { title: "Your quotation", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -19,59 +16,52 @@ export default async function QuotePage({ params }: { params: Promise<{ token: s
 
   if (page.state === "invalid") {
     return (
-      <StatusPage
-        tone="neutral"
-        icon={<SearchX />}
-        title="This quotation link does not work"
-        actions={
-          <>
-            <ArrowLink href="/contact" size="lg">
-              Contact us
-            </ArrowLink>
-            <Button asChild variant="secondary" size="lg">
-              <Link href="/custom-order">Start a new request</Link>
-            </Button>
-          </>
-        }
-      >
-        <p>It may be incomplete. Open it again from the email we sent you, making sure the whole link is used. If it still does not work, contact us and we will send it again.</p>
-      </StatusPage>
+      <MotionRoot>
+        <StatusScreen
+          tag="Quotation"
+          title="This quotation link does not work"
+          actions={
+            <>
+              <PillLink href="/contact">Contact us</PillLink>
+              <PillLink href="/custom-order" variant="outline">
+                Start a new request
+              </PillLink>
+            </>
+          }
+        >
+          <p>It may be incomplete. Open it again from the email we sent you, making sure the whole link is used. If it still does not work, contact us and we will send it again.</p>
+        </StatusScreen>
+      </MotionRoot>
     );
   }
 
   if (page.state === "outdated") {
     return (
-      <StatusPage
-        tone="info"
-        icon={<History />}
-        eyebrow={`Quotation ${page.quoteNumber}`}
-        title="This quotation was updated"
-        actions={
-          page.currentPath ? (
-            <ArrowLink href={page.currentPath} size="lg">
-              <FitLabel short="Latest version" full="See the current version" />
-            </ArrowLink>
-          ) : null
-        }
-        footer={
-          <div className="rounded-card bg-white p-4 shadow-card 2xs:p-5 sm:p-7">
-            <p className="text-sm text-cocoa">Questions about the changes? Talk to us.</p>
-            <BakeryContactLinks contact={page.contact} className="mt-4" />
-          </div>
-        }
-      >
-        <p>
-          {page.currentPath
-            ? "We have sent a newer version of this quotation. Only the latest version can be accepted."
-            : "We are preparing a new version of this quotation and will email it to you as soon as it is ready. Only the latest version can be accepted."}
-        </p>
-      </StatusPage>
+      <MotionRoot>
+        <StatusScreen
+          tag={`Quotation ${page.quoteNumber}`}
+          title="This quotation was updated"
+          actions={page.currentPath ? <PillLink href={page.currentPath}>See the current version</PillLink> : null}
+          footer={
+            <div className="card-noir p-4 2xs:p-6">
+              <p className="text-fg-80">If you have questions about the changes, talk to us.</p>
+              <BakeryContactLinks contact={page.contact} tone="noir" className="mt-5" />
+            </div>
+          }
+        >
+          <p>
+            {page.currentPath
+              ? "We have sent a newer version of this quotation. Only the latest version can be accepted."
+              : "We are preparing a new version of this quotation and will email it to you as soon as it is ready. Only the latest version can be accepted."}
+          </p>
+        </StatusScreen>
+      </MotionRoot>
     );
   }
 
   return (
-    <div className="container-page py-8 sm:py-12">
+    <MotionRoot>
       <QuoteView token={token} quotation={page.quotation} order={page.order} taxLabel={page.taxLabel} conversationPath={page.conversationPath} contact={page.contact} />
-    </div>
+    </MotionRoot>
   );
 }

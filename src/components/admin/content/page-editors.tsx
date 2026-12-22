@@ -36,7 +36,7 @@ export function AboutEditor({ published, draft, status }: EditorProps<AboutConte
             form={form}
             name="eyebrow"
             label="Small line above the page heading"
-            hint="Also the page’s name in the browser tab, search results and the breadcrumb trail. Empty means “Our story”."
+            hint="Also the page’s name in the browser tab, search results and the breadcrumb trail. Empty means “About us”."
             max={60}
           />
           <ContentText form={form} name="heading" label="Page heading" hint="The large heading at the top of the page." max={140} />
@@ -46,7 +46,7 @@ export function AboutEditor({ published, draft, status }: EditorProps<AboutConte
       </Panel>
 
       <Panel>
-        <PanelHeader title="Our story" description="Shown under the heading “How we work”. Leave the text empty to hide this part of the page." />
+        <PanelHeader title="About text" description="Shown under the heading “How we work”. Leave the text empty to hide this part of the page." />
         <div className="grid min-w-0 gap-4">
           <ContentText form={form} name="story" label="Story" hint="Plain text. Leave a blank line between paragraphs." max={5000} multiline rows={8} />
           <ImageField form={form} name="secondaryImage" purpose="content" label="Photo beside the story" hint="Shown only when the story has text. Portrait photos suit large screens." />
@@ -54,7 +54,7 @@ export function AboutEditor({ published, draft, status }: EditorProps<AboutConte
       </Panel>
 
       <Panel>
-        <PanelHeader title="Values" description="Numbered cards under the heading “What we stand for”. Up to six; with none, that part of the page is hidden." />
+        <PanelHeader title="Values" description="Numbered cards under the heading “What you get with every order”. Up to six; with none, that part of the page is hidden." />
         <ValuesEditor form={form} />
       </Panel>
     </ContentForm>

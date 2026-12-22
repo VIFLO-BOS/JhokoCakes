@@ -50,16 +50,22 @@ export function WishlistHeart({ productId, name, className }: { productId: strin
       disabled={pending}
       aria-pressed={saved ?? undefined}
       aria-label={saved ? `Remove ${name} from your wishlist` : `Save ${name} to your wishlist`}
-      className={cn("group/heart grid size-11 place-items-center rounded-full", className)}
+      className={cn("group/heart grid size-11 place-items-center rounded-full outline-none disabled:cursor-progress", className)}
     >
-      <span className="grid size-8 place-items-center rounded-full bg-white/95 text-champagne-ink shadow-card transition-transform duration-300 group-hover/heart:scale-110">
-        <Heart aria-hidden className={cn("size-4", saved && "fill-current")} strokeWidth={2} />
+      {/* A dark disc with a hairline, so the heart reads on any photograph. The focus ring sits on the disc, with a dark gap inside it. */}
+      <span
+        className={cn(
+          "grid size-8 place-items-center rounded-full border bg-noir/80 transition-colors duration-200 group-focus-visible/heart:shadow-[0_0_0_2px_#0a0703] group-focus-visible/heart:outline-2 group-focus-visible/heart:outline-offset-2 group-focus-visible/heart:outline-gold-bright",
+          saved ? "border-hair-gold-strong text-gold-bright" : "border-hair-16 text-fg/90 group-hover/heart:border-hair-gold-strong group-hover/heart:text-fg",
+        )}
+      >
+        <Heart aria-hidden className={cn("size-4", saved && "fill-current")} strokeWidth={1.75} />
       </span>
     </button>
   );
 }
 
-/** The round cart button: adds the product's only configuration and opens the cart. */
+/** The round gold cart button: adds the product's only configuration and opens the cart. */
 export function AddToCartIcon({ productId, variantId, name, className }: { productId: string; variantId: string; name: string; className?: string }) {
   const cart = useCart();
   const [pending, start] = useTransition();

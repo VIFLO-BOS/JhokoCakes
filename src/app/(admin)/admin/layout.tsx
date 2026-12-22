@@ -4,7 +4,7 @@ import { requireStaff, requireStaffForEnrolment } from "@/server/auth/session";
 import { getAdminNavBadges } from "@/modules/analytics/badges";
 import { AdminShell } from "@/components/layout/admin-shell";
 
-export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · Dashboard · Jhoko Cakes" }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { default: "Dashboard", template: "%s | Dashboard | Jhoko Cakes" }, robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /**

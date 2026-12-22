@@ -1,7 +1,7 @@
 "use client";
 
-import { RouteError } from "@/components/checkout/route-error";
+import { ContentError } from "@/components/content/content-error";
 
-export default function CustomOrderError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <RouteError error={error} reset={reset} title="The Custom Order Studio did not load" description="Something went wrong on our side. Please try again in a moment, or contact us and we will take your request directly." />;
+export default function CustomOrderError(props: { error: Error & { digest?: string }; reset: () => void }) {
+  return <ContentError {...props} title="The custom order form did not load" description="Something went wrong on our side. Please try again in a moment, or contact us and we will take your request directly." />;
 }

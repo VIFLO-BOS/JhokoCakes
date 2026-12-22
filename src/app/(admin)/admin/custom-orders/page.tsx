@@ -43,7 +43,7 @@ export default async function AdminCustomOrdersPage({ searchParams }: { searchPa
 
   return (
     <div className="min-w-0">
-      <PageHeader title="Custom orders" description="Requests from the Custom Order Studio. Open means still in progress: new, being reviewed, waiting for the customer, quoted or accepted." />
+      <PageHeader title="Custom orders" description="Requests from the custom order form. Open means still in progress: new, being reviewed, waiting for the customer, quoted or accepted." />
 
       <div className="grid min-w-0 gap-5">
         <LinkTabs

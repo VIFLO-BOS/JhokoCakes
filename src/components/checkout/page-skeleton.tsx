@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { FLOW_PAGE, FLOW_PAGE_NARROW, PANEL } from "@/components/checkout/styles";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
@@ -16,9 +18,9 @@ function Announce({ label }: { label: string }) {
 /** An order or quotation page: status header, then a main column and a side column. */
 export function OrderPageSkeleton({ label = "Loading your order…" }: { label?: string }) {
   return (
-    <div className="container-page py-8 sm:py-12" aria-busy="true">
+    <div className={FLOW_PAGE} aria-busy="true">
       <Announce label={label} />
-      <Skeleton className="size-14 rounded-full" />
+      <Skeleton className="size-12 rounded-full" />
       <Skeleton className="mt-4 h-3 w-40 rounded-full" />
       <Skeleton className="mt-3 h-10 w-4/5 max-w-xl rounded-full" />
       <Skeleton className="mt-4 h-4 w-full max-w-2xl rounded-full" />
@@ -40,12 +42,12 @@ export function OrderPageSkeleton({ label = "Loading your order…" }: { label?:
 /** A page that is mostly one form, with a short introduction above it. */
 export function FormPageSkeleton({ label = "Loading…", narrow = false }: { label?: string; narrow?: boolean }) {
   return (
-    <div className={narrow ? "container-narrow py-10 sm:py-16" : "container-page py-8 sm:py-12"} aria-busy="true">
+    <div className={narrow ? FLOW_PAGE_NARROW : FLOW_PAGE} aria-busy="true">
       <Announce label={label} />
       <Skeleton className="h-3 w-36 rounded-full" />
       <Skeleton className="mt-4 h-10 w-4/5 max-w-lg rounded-full" />
       <Skeleton className="mt-4 h-4 w-full max-w-xl rounded-full" />
-      <div className="mt-8 flex flex-col gap-4 rounded-card bg-white p-4 shadow-card 2xs:p-5 sm:p-8">
+      <div className={cn(PANEL, "mt-8 flex flex-col gap-4 sm:p-8")}>
         <Skeleton className="h-4 w-32 rounded-full" />
         <Skeleton className="h-11" />
         <Skeleton className="h-4 w-40 rounded-full" />

@@ -107,7 +107,7 @@ export function InquiriesTable({ rows, today, viewerId, filtered }: InquiriesTab
         <EmptyState
           icon={<CakeSlice />}
           title={filtered ? "No requests match" : "No custom requests yet"}
-          description={filtered ? "Try another tab, another assignee, or clear the search." : "Requests sent through the Custom Order Studio appear here as soon as they arrive."}
+          description={filtered ? "Try another tab, another assignee, or clear the search." : "Requests sent through the custom order form appear here as soon as they arrive."}
         />
       }
     />

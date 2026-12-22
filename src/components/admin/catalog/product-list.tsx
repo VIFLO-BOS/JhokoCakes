@@ -36,7 +36,7 @@ const STOCK_OPTIONS: FilterOption[] = [
 ];
 
 const BADGES = [
-  { key: "bestseller", label: "Bestseller" },
+  { key: "bestseller", label: "Best seller" },
   { key: "isNew", label: "New" },
   { key: "featured", label: "Featured" },
 ] as const;
@@ -68,8 +68,7 @@ export function ProductList({ rows, total, filtered, canWrite, canEditStock, cat
         ) : (
           <span className="inline-flex flex-wrap justify-end gap-x-1 md:justify-start">
             <Money amount={row.minPrice} />
-            <span aria-hidden="true">–</span>
-            <span className="sr-only">to</span>
+            <span>to</span>
             <Money amount={row.maxPrice} />
           </span>
         ),

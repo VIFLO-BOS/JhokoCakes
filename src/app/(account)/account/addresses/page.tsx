@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/server/auth/session";
 import { MAX_ADDRESSES, listAddresses } from "@/modules/customers";
+import { AccountHeader } from "@/components/account/account-header";
 import { AddressBook } from "@/components/account/address-book";
-import { PageHeader } from "@/components/data/page-header";
 
 export const metadata: Metadata = { title: "Addresses" };
 
@@ -13,7 +13,7 @@ export default async function AccountAddressesPage() {
 
   return (
     <div className="min-w-0">
-      <PageHeader title="Addresses" description="Where you like your orders delivered. Your default address is filled in for you at checkout." />
+      <AccountHeader title="Addresses" lead="Where you like your orders delivered. Your default address is filled in for you at checkout." />
       <AddressBook addresses={addresses} max={MAX_ADDRESSES} />
     </div>
   );

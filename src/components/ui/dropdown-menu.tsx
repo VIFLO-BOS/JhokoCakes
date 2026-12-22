@@ -66,7 +66,7 @@ export function DropdownMenuCheckboxItem({ className, children, ...props }: Drop
 export type DropdownMenuLabelProps = ComponentProps<typeof MenuPrimitive.Label>;
 
 export function DropdownMenuLabel({ className, ...props }: DropdownMenuLabelProps) {
-  return <MenuPrimitive.Label className={cn("px-3 pt-2 pb-1 text-xs font-medium text-muted", className)} {...props} />;
+  return <MenuPrimitive.Label className={cn("px-3 pt-2 pb-1 text-xs font-medium text-muted [html:has([data-theme=noir])_&]:text-sm", className)} {...props} />;
 }
 
 export type DropdownMenuSeparatorProps = ComponentProps<typeof MenuPrimitive.Separator>;

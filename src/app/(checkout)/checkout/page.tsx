@@ -8,6 +8,8 @@ import { getProfile } from "@/modules/customers";
 import { paymentsConfigured } from "@/modules/payments";
 import { listDeliveryZones, listPickupLocations } from "@/modules/scheduling";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
+import { FlowHeader } from "@/components/checkout/flow-header";
+import { FLOW_PAGE } from "@/components/checkout/styles";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -28,12 +30,11 @@ export default async function CheckoutPage() {
   const zoneId = method === "DELIVERY" ? (zones.find((zone) => zone.id === preferred?.zoneId)?.id ?? (zones.length === 1 ? zones[0]!.id : null)) : null;
   const options = await getCheckoutOptions({ method, zoneId, date: null });
 
+  const paymentsReady = paymentsConfigured();
+
   return (
-    <div className="container-page py-8 sm:py-12">
-      <div className="mb-6 sm:mb-8">
-        <p className="text-eyebrow text-champagne-ink">Checkout</p>
-        <h1 className="text-h2 mt-2">Almost there</h1>
-      </div>
+    <div className={FLOW_PAGE}>
+      <FlowHeader tag="Checkout" title="Finish your order" lead={paymentsReady ? "Tell us who the order is for, choose delivery or pickup and a date, then pay." : "Tell us who the order is for, then choose delivery or pickup and a date."} className="mb-8" />
       <CheckoutForm
         initialOptions={options}
         zones={zones.map((zone) => ({ id: zone.id, name: zone.name, fee: zone.fee, minOrder: zone.minOrder, freeDeliveryAbove: zone.freeDeliveryAbove, areas: zone.areas }))}
@@ -48,7 +49,7 @@ export default async function CheckoutPage() {
           addressId: method === "DELIVERY" ? (preferred?.id ?? null) : null,
         }}
         signedInEmail={user?.email ?? null}
-        paymentsReady={paymentsConfigured()}
+        paymentsReady={paymentsReady}
       />
     </div>
   );

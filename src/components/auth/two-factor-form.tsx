@@ -5,8 +5,8 @@ import { useState, useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
 import { CheckboxField, TextField } from "@/components/forms/field";
 import { FormRootError, useZodForm } from "@/components/forms/form";
-import { Button } from "@/components/ui/button";
 import { authErrorMessage, isTwoFactorTimeout, NETWORK_ERROR } from "@/components/auth/auth-errors";
+import { AuthButton } from "@/components/auth/auth-parts";
 import { continueAfterSignIn } from "@/components/auth/continue";
 import { backupCodeSchema, totpCodeSchema } from "@/components/auth/schemas";
 
@@ -19,12 +19,16 @@ export function TwoFactorForm({ next }: { next: string | null }) {
   return (
     <div className="grid min-w-0 gap-6">
       {method === "totp" ? <TotpForm next={next} /> : <BackupCodeForm next={next} />}
-      <div className="border-t border-line pt-5">
-        <Button variant="ghost" className="-ml-3" onClick={() => setMethod(method === "totp" ? "backup" : "totp")}>
-          {method === "totp" ? <KeyRound aria-hidden="true" /> : <Smartphone aria-hidden="true" />}
+      <div className="border-t border-hair-10 pt-3">
+        <button
+          type="button"
+          onClick={() => setMethod(method === "totp" ? "backup" : "totp")}
+          className="inline-flex min-h-11 max-w-full items-center gap-2 text-left text-fg-60 underline decoration-hair-35 underline-offset-4 transition-colors duration-200 hover:text-gold-bright hover:decoration-gold-bright"
+        >
+          {method === "totp" ? <KeyRound aria-hidden="true" className="size-[1.125rem] shrink-0" /> : <Smartphone aria-hidden="true" className="size-[1.125rem] shrink-0" />}
           {method === "totp" ? "Use a backup code instead" : "Use my authenticator app instead"}
-        </Button>
-        <p className="mt-1 text-sm text-muted">
+        </button>
+        <p className="mt-1 text-sm leading-normal text-fg-60">
           {method === "totp" ? "Lost your phone? Each backup code you saved when you set this up works once." : "Open your authenticator app and use the 6-digit code it shows for Jhoko Cakes."}
         </p>
       </div>
@@ -81,13 +85,13 @@ function TotpForm({ next }: { next: string | null }) {
         autoComplete="one-time-code"
         pattern="[0-9 ]*"
         maxLength={7}
-        inputClassName="price-figures text-lg tracking-[0.3em]"
+        inputClassName="price-figures text-lg"
       />
       <CheckboxField form={form} name="trustDevice" label="Trust this browser for 30 days" hint={TRUST_HINT} />
       <FormRootError form={form} />
-      <Button type="submit" size="lg" fullWidth loading={pending || leaving}>
+      <AuthButton type="submit" loading={pending || leaving}>
         Verify and sign in
-      </Button>
+      </AuthButton>
     </form>
   );
 }
@@ -137,13 +141,12 @@ function BackupCodeForm({ next }: { next: string | null }) {
         autoCorrect="off"
         spellCheck={false}
         maxLength={40}
-        inputClassName="font-mono"
       />
       <CheckboxField form={form} name="trustDevice" label="Trust this browser for 30 days" hint={TRUST_HINT} />
       <FormRootError form={form} />
-      <Button type="submit" size="lg" fullWidth loading={pending || leaving}>
+      <AuthButton type="submit" loading={pending || leaving}>
         Verify and sign in
-      </Button>
+      </AuthButton>
     </form>
   );
 }

@@ -95,7 +95,7 @@ export default async function AdminCustomOrderPage({ params }: { params: Params 
             <PanelHeader title="The brief" description="What the customer asked for, as they wrote it." />
             <InquiryBrief inquiry={inquiry} />
             <div className="mt-6 border-t border-line pt-5">
-              <h3 className="text-sm font-semibold text-espresso">Inspiration photos</h3>
+              <h3 className="text-sm font-semibold text-espresso">Reference photos</h3>
               <p className="mt-0.5 mb-3 text-sm text-muted">Private: only the customer and staff can open them.</p>
               <InquiryPhotos images={images} />
             </div>

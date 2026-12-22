@@ -5,6 +5,7 @@ import { CircleCheck, CircleSlash, RotateCcw } from "lucide-react";
 import { useState, useTransition } from "react";
 import type { ReorderOutcome } from "@/modules/cart/reorder";
 import { reorderOrder } from "@/modules/cart/reorder-actions";
+import { ACCOUNT_TEXT_LINK } from "@/components/account/account-header";
 import { useCart } from "@/components/cart/cart-context";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -56,14 +57,14 @@ export function ReorderButton({ orderId, className }: { orderId: string; classNa
 
           {added.length ? (
             <section aria-label="Added to your cart" className="mt-5 min-w-0">
-              <h3 className="text-sm font-semibold text-espresso">Added</h3>
+              <h3 className="font-medium text-fg">Added</h3>
               <ul className="mt-2 grid gap-2">
                 {added.map((line, index) => (
-                  <li key={`${line.name}-${index}`} className="flex min-w-0 gap-2.5 text-sm">
-                    <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />
+                  <li key={`${line.name}-${index}`} className="flex min-w-0 gap-2.5 text-fg-80">
+                    <CircleCheck aria-hidden className="mt-1 size-4 shrink-0 text-success" />
                     <span className="min-w-0 break-anywhere">
-                      <span className="font-medium text-espresso">{line.name}</span> <span className="text-muted">× {line.quantity}</span>
-                      {line.note ? <span className="block text-cocoa">{line.note}</span> : null}
+                      <span className="font-medium text-fg">{line.name}</span> <span className="text-fg-60">× {line.quantity}</span>
+                      {line.note ? <span className="block text-sm text-fg-60">{line.note}</span> : null}
                     </span>
                   </li>
                 ))}
@@ -73,16 +74,16 @@ export function ReorderButton({ orderId, className }: { orderId: string; classNa
 
           {skipped.length ? (
             <section aria-label="Not added" className="mt-5 min-w-0">
-              <h3 className="text-sm font-semibold text-espresso">Not added</h3>
+              <h3 className="font-medium text-fg">Not added</h3>
               <ul className="mt-2 grid gap-3">
                 {skipped.map((line, index) => (
-                  <li key={`${line.name}-${index}`} className="flex min-w-0 gap-2.5 text-sm">
-                    <CircleSlash aria-hidden className="mt-0.5 size-4 shrink-0 text-danger" />
+                  <li key={`${line.name}-${index}`} className="flex min-w-0 gap-2.5 text-fg-80">
+                    <CircleSlash aria-hidden className="mt-1 size-4 shrink-0 text-danger" />
                     <span className="min-w-0 break-anywhere">
-                      <span className="font-medium text-espresso">{line.name}</span>
-                      <span className="block text-cocoa">{line.reason}</span>
+                      <span className="font-medium text-fg">{line.name}</span>
+                      <span className="block text-sm text-fg-60">{line.reason}</span>
                       {line.productHref ? (
-                        <Link href={line.productHref} className="mt-0.5 inline-flex min-h-11 items-center font-medium text-espresso underline underline-offset-4 2xs:min-h-0">
+                        <Link href={line.productHref} className={`mt-0.5 inline-flex min-h-11 items-center text-sm ${ACCOUNT_TEXT_LINK}`}>
                           Open the product
                         </Link>
                       ) : null}

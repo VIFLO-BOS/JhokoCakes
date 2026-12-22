@@ -17,6 +17,9 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(function Ch
         "transition-colors duration-150 ease-brand after:absolute after:-inset-3",
         "data-[state=checked]:border-deep data-[state=checked]:bg-deep data-[state=indeterminate]:border-deep data-[state=indeterminate]:bg-deep",
         "disabled:opacity-50 aria-invalid:border-danger",
+        // Noir: a sunken box; ticked, it is the gold of the primary button with a dark tick (--fill-primary is "none" on light pages).
+        "data-[state=checked]:bg-(image:--fill-primary) data-[state=indeterminate]:bg-(image:--fill-primary)",
+        "[html:has([data-theme=noir])_&]:bg-noir-sunken [html:has([data-theme=noir])_&]:data-[state=checked]:border-gold-shade [html:has([data-theme=noir])_&]:data-[state=indeterminate]:border-gold-shade",
         className,
       )}
       {...props}

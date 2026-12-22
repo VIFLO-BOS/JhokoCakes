@@ -190,7 +190,7 @@ export function DeliveryZones({ zones }: { zones: ZoneView[] }) {
               </Alert>
             ) : null}
             {order.some((zone) => zone.isSample) ? (
-              <Alert tone="neutral">Zones marked Sample came with the starter set-up. Edit their names, areas and fees to match where you really deliver.</Alert>
+              <Alert tone="neutral">Zones marked Sample came with the starter set-up. Edit their names, areas and fees to match where you deliver.</Alert>
             ) : null}
             <ol className="grid min-w-0 gap-3" aria-label="Delivery zones in checkout order">
               {order.map((zone, index) => (

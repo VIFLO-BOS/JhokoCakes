@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { MessageCircleQuestion } from "lucide-react";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
@@ -7,10 +6,10 @@ import { FAQ_GROUPS, FAQ_GROUP_LABELS, listFaqs } from "@/modules/content";
 import { CtaBand } from "@/components/content/cta-band";
 import { JsonLd } from "@/components/content/json-ld";
 import { PageIntro, pageCrumbs } from "@/components/content/page-intro";
-import { EmptyState } from "@/components/data/empty-state";
-import { Paragraphs } from "@/components/data/markdown";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
+import { EmptyNote } from "@/components/content/parts";
+import { BlurText, MotionRoot, Reveal } from "@/components/motion/reveal";
+import { FaqRows } from "@/components/noir/faq-rows";
+import { PillLink } from "@/components/noir/pill-button";
 
 /** Served from cache; refreshed when staff change the questions, and at least hourly. */
 export const revalidate = 3600;
@@ -26,26 +25,18 @@ export default async function FaqPage() {
   const groups = FAQ_GROUPS.map((group) => ({ group, label: FAQ_GROUP_LABELS[group], items: faqs.filter((faq) => faq.group === group) })).filter((entry) => entry.items.length > 0);
 
   return (
-    <>
+    <MotionRoot>
       {faqs.length > 0 ? <JsonLd data={faqJsonLd(faqs.map((faq) => ({ question: faq.question, answer: faq.answer })))} /> : null}
 
-      <PageIntro
-        crumbs={pageCrumbs("FAQ", "/faq")}
-        eyebrow="Questions"
-        title="Frequently asked questions"
-        intro="How ordering works, from choosing a date to the moment your order arrives. If your question is not here, ask us."
-      >
+      <PageIntro crumbs={pageCrumbs("FAQ", "/faq")} tag="Questions" title="Frequently asked questions" intro="How ordering, custom cakes, delivery and payment work. If your question is not here, ask us.">
         {groups.length > 1 ? (
-          <nav aria-label="Topics" className="mt-7">
-            <ul className="flex flex-wrap gap-2">
+          <nav aria-label="Topics" className="mt-10 w-full">
+            <ul className="flex flex-wrap justify-center gap-2.5">
               {groups.map((entry) => (
-                <li key={entry.group}>
-                  <a
-                    href={`#faq-${entry.group}`}
-                    className="inline-flex min-h-11 items-center rounded-full border border-line-strong bg-white px-4 text-[0.9375rem] font-medium text-espresso transition-colors duration-150 ease-brand hover:border-espresso"
-                  >
+                <li key={entry.group} className="max-w-full">
+                  <PillLink href={`#faq-${entry.group}`} variant="ghost" full={false}>
                     {entry.label}
-                  </a>
+                  </PillLink>
                 </li>
               ))}
             </ul>
@@ -53,50 +44,45 @@ export default async function FaqPage() {
         ) : null}
       </PageIntro>
 
-      <div className="container-page section-y-sm">
-        {groups.length === 0 ? (
-          <EmptyState
+      {groups.length === 0 ? (
+        <div className="container-site-narrow pt-14 min-[50.625rem]:pt-20">
+          <EmptyNote
             icon={<MessageCircleQuestion />}
             title="No questions here yet"
-            description="We are writing up answers to common questions. Until then, we are happy to answer yours directly."
+            description="We are writing up answers to common questions. Until then, send us your question and we will answer it."
             action={
-              <Button asChild variant="secondary">
-                <Link href="/contact">Contact us</Link>
-              </Button>
+              <PillLink href="/contact" variant="outline">
+                Contact us
+              </PillLink>
             }
           />
-        ) : (
-          <div className="flex flex-col gap-12 sm:gap-16">
-            {groups.map((entry) => (
-              <section key={entry.group} id={`faq-${entry.group}`} aria-labelledby={`faq-${entry.group}-heading`} className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
-                <h2 id={`faq-${entry.group}-heading`} className="text-h2 break-anywhere text-espresso">
-                  {entry.label}
-                </h2>
-                <Accordion type="multiple" className="min-w-0 border-t border-line">
-                  {entry.items.map((faq) => (
-                    <AccordionItem key={faq.id} value={faq.id}>
-                      <AccordionTrigger className="text-body-lg">{faq.question}</AccordionTrigger>
-                      <AccordionContent>
-                        <Paragraphs text={faq.answer} className="max-w-[62ch]" />
-                      </AccordionContent>
-                    </AccordionItem>
-                  ))}
-                </Accordion>
-              </section>
-            ))}
-          </div>
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="container-site">
+          {groups.map((entry, index) => (
+            // Each group is the home page's question section: the heading at the left, held under the navigation while its rows scroll past, and the rows at the right.
+            <section key={entry.group} id={`faq-${entry.group}`} aria-labelledby={`faq-${entry.group}-heading`} className="pt-16 min-[50.625rem]:pt-24">
+              {index > 0 ? <div aria-hidden="true" className="rule-fade mb-16 min-[50.625rem]:mb-24" /> : null}
+              <div className="min-[50.625rem]:grid min-[50.625rem]:grid-cols-[minmax(0,556fr)_minmax(0,644fr)] min-[50.625rem]:items-start min-[50.625rem]:gap-x-[clamp(2.5rem,7.78vw,7rem)]">
+                <div className="min-w-0 min-[50.625rem]:sticky min-[50.625rem]:top-[calc(var(--nav-h)+1rem)]">
+                  <BlurText as="h2" id={`faq-${entry.group}-heading`} text={entry.label} className="max-w-full text-panel break-anywhere text-fg" />
+                </div>
+                <Reveal className="mt-8 min-w-0 min-[50.625rem]:mt-0">
+                  <FaqRows items={entry.items.map((faq) => ({ id: faq.id, question: faq.question, answer: faq.answer }))} defaultOpenId={index === 0 ? entry.items[0]?.id : undefined} />
+                </Reveal>
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
 
       <CtaBand
         id="faq-more"
-        afterSection
-        eyebrow="Still wondering?"
-        heading="Ask us anything"
+        heading="Send us your question"
         body="Send a message and we will reply by email, or read how delivery and pickup work."
         primary={{ href: "/contact", label: "Contact us" }}
         secondary={[{ href: "/delivery", label: "Delivery and pickup" }]}
       />
-    </>
+    </MotionRoot>
   );
 }

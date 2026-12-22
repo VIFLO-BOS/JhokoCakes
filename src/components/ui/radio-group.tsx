@@ -20,11 +20,13 @@ export function RadioGroupItem({ className, ...props }: RadioGroupItemProps) {
         "relative inline-flex size-5 shrink-0 items-center justify-center rounded-full border border-muted bg-white",
         "transition-colors duration-150 ease-brand after:absolute after:-inset-3",
         "data-[state=checked]:border-deep disabled:opacity-50 aria-invalid:border-danger",
+        // Noir: a sunken well; chosen, the ring and the dot are gold.
+        "[html:has([data-theme=noir])_&]:bg-noir-sunken [html:has([data-theme=noir])_&]:data-[state=checked]:border-gold-bright",
         className,
       )}
       {...props}
     >
-      <RadioGroupPrimitive.Indicator className="block size-2.5 rounded-full bg-deep" />
+      <RadioGroupPrimitive.Indicator className="block size-2.5 rounded-full bg-deep [html:has([data-theme=noir])_&]:bg-gold-bright" />
     </RadioGroupPrimitive.Item>
   );
 }

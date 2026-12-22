@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { requireStaff } from "@/server/auth/session";
 import { env } from "@/server/env";
 import { readEnum, type SearchParams } from "@/modules/analytics";
-import { listProductOptions } from "@/modules/catalog";
-import { DEFAULT_CONTENT, getContent, getContentForEdit, listFaqs, listGallery, listTestimonials, type ContentForEdit, type ContentKey, type HomeSectionKey } from "@/modules/content";
+import { getContent, getContentForEdit, listFaqs, listGallery, listTestimonials, type ContentForEdit, type ContentKey, type HomeSectionKey } from "@/modules/content";
 import { PageHeader } from "@/components/data/page-header";
 import { LinkTabs } from "@/components/admin/catalog/shared";
 import { CollectionEditor } from "@/components/admin/content/collection-editor";
@@ -51,13 +50,13 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const tab = readTab(await searchParams);
   const entry = TABS.find((candidate) => candidate.key === tab);
   const label = entry ? ("title" in entry ? entry.title : entry.label) : "Homepage";
-  return { title: `${label} · Site content` };
+  return { title: `${label} | Site content` };
 }
 
-/** Whether a homepage section is switched on, so the lists can say truthfully what the homepage shows. */
+/** Whether a homepage section is switched on, so the lists can say truthfully what the homepage shows. A section missing from the stored content is shown, as on the page itself. */
 async function homeSectionOn(key: HomeSectionKey): Promise<boolean> {
   const home = await getContent("home");
-  return home.sections.some((section) => section.key === key && section.enabled);
+  return home.sections.find((section) => section.key === key)?.enabled ?? true;
 }
 
 function statusOf(data: ContentForEdit<ContentKey>): ContentStatus {
@@ -100,8 +99,8 @@ export default async function AdminContentPage({ searchParams }: { searchParams:
 async function TabContent({ tab }: { tab: Tab }) {
   switch (tab) {
     case "home": {
-      const [data, products] = await Promise.all([getContentForEdit("home"), listProductOptions()]);
-      return <HomeEditor published={data.published} draft={data.draft} status={statusOf(data)} sectionDefaults={DEFAULT_CONTENT.home.sections} products={products} />;
+      const data = await getContentForEdit("home");
+      return <HomeEditor published={data.published} draft={data.draft} status={statusOf(data)} />;
     }
     case "about": {
       const data = await getContentForEdit("about");

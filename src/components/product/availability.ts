@@ -70,8 +70,11 @@ export function variantFacts(variant: Pick<Variant, "label" | "attributes">): st
   if (pieces !== undefined && !label.includes("piece")) facts.push(pluralise(pieces, "piece"));
   if (trayCount !== undefined && !label.includes("tray")) facts.push(pluralise(trayCount, "tray"));
   if (volumeMl !== undefined) {
-    const text = volumeMl >= 1000 ? `${(volumeMl / 1000).toLocaleString("en-NG", { maximumFractionDigits: 2 })} litres` : `${volumeMl} ml`;
-    if (!label.replace(/\s+/g, "").includes(`${volumeMl}ml`)) facts.push(text);
+    const litres = volumeMl / 1000;
+    const text = volumeMl >= 1000 ? `${litres.toLocaleString("en-NG", { maximumFractionDigits: 2 })} ${litres === 1 ? "litre" : "litres"}` : `${volumeMl} ml`;
+    // "1 litre bottle" and "500 ml bottle" already say it.
+    const squeezed = label.replace(/\s+/g, "");
+    if (!squeezed.includes(`${volumeMl}ml`) && !squeezed.includes(text.replace(/\s+/g, ""))) facts.push(text);
   }
   return facts.join(" · ");
 }

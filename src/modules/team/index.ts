@@ -94,7 +94,7 @@ async function createPasswordLink(userId: string, callbackPath: string): Promise
     identifier: `reset-password:${token}`,
     expiresAt: new Date(Date.now() + PASSWORD_LINK_SECONDS * 1000),
   });
-  if (!created) throw new AppError("link_failed", "We could not create a sign-in link just now. Please try again.");
+  if (!created) throw new AppError("link_failed", "We could not create a sign-in link right now. Please try again.");
   return `${context.baseURL}/reset-password/${token}?callbackURL=${encodeURIComponent(callbackPath)}`;
 }
 

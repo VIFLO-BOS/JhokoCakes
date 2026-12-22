@@ -1,13 +1,12 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { lookupOrder } from "@/modules/orders/actions";
 import { orderLookupSchema } from "@/modules/account/types";
 import { TextField } from "@/components/forms/field";
 import { FormRootError, applyActionErrors, useZodForm } from "@/components/forms/form";
-import { SubmitButton } from "@/components/forms/submit-button";
+import { PillButton } from "@/components/noir/pill-button";
 
 /**
  * "Track an order" for visitors: the order number plus the email or phone used at checkout.
@@ -54,10 +53,9 @@ export function TrackOrderForm({ defaultOrderNumber = "" }: { defaultOrderNumber
         hint="The one you gave at checkout."
       />
       <FormRootError form={form} />
-      <SubmitButton pending={pending} size="lg" className="w-full 2xs:w-auto 2xs:self-start">
-        <Search aria-hidden />
-        Find my order
-      </SubmitButton>
+      <PillButton type="submit" disabled={pending} aria-busy={pending || undefined} className="xs:self-start">
+        {pending ? "Finding your order…" : "Find my order"}
+      </PillButton>
     </form>
   );
 }

@@ -30,7 +30,7 @@ export const couponInputSchema = z
     description: z.string().trim().max(200).default(""),
     campaign: z.string().trim().max(80).default(""),
     type: z.enum(COUPON_TYPES),
-    /** Percent: 1–100. Fixed: kobo. Free delivery: ignored. */
+    /** Percent: 1 to 100. Fixed: kobo. Free delivery: ignored. */
     value: z.number().int().min(0).max(MAX_AMOUNT_KOBO).default(0),
     maxDiscount: z.number().int().min(1).max(MAX_AMOUNT_KOBO).nullable().default(null),
     minSubtotal: z.number().int().min(0).max(MAX_AMOUNT_KOBO).default(0),

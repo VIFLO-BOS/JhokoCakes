@@ -17,8 +17,8 @@ export const FULFILMENT_LABELS: Record<Inquiry["fulfilmentMethod"], string> = {
 
 /** What each status means for the customer, and what happens next. */
 export const CUSTOMER_STATUS_COPY: Record<InquiryStatus, string> = {
-  new: "We have your request. One of our cake artists will look at it and reply here.",
-  in_review: "Our cake artists are working through your brief. We will reply here with questions or a quotation.",
+  new: "We have your request. We will look at it and reply here.",
+  in_review: "We are working through your request. We will reply here with questions or a quotation.",
   awaiting_customer: "We have asked you something. Reply below so we can carry on with your cake.",
   quoted: "Your quotation is ready. Look it over and accept it to confirm your order.",
   accepted: "You accepted the quotation. Pay the deposit to confirm your order.",
@@ -27,9 +27,9 @@ export const CUSTOMER_STATUS_COPY: Record<InquiryStatus, string> = {
   closed: "This request is closed. Send us a message if you would like to reopen it.",
 };
 
-/** "₦50,000 – ₦80,000", "Up to ₦80,000", "From ₦50,000", or null when no budget was given. */
+/** "₦50,000 to ₦80,000", "Up to ₦80,000", "From ₦50,000", or null when no budget was given. */
 export function formatBudget(min: number | null, max: number | null): string | null {
-  if (min !== null && max !== null) return min === max ? formatMoney(min) : `${formatMoney(min)} – ${formatMoney(max)}`;
+  if (min !== null && max !== null) return min === max ? formatMoney(min) : `${formatMoney(min)} to ${formatMoney(max)}`;
   if (max !== null) return `Up to ${formatMoney(max)}`;
   if (min !== null) return `From ${formatMoney(min)}`;
   return null;

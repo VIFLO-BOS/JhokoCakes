@@ -1,7 +1,7 @@
 "use client";
 
-import { SegmentError } from "@/components/shop/segment-error";
+import { ContentError } from "@/components/content/content-error";
 
 export default function GalleryError(props: { error: Error & { digest?: string }; reset: () => void }) {
-  return <SegmentError {...props} title="We could not load the gallery" />;
+  return <ContentError {...props} title="We could not load the gallery" />;
 }

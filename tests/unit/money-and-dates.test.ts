@@ -61,7 +61,7 @@ describe("business dates (Africa/Lagos, UTC+1)", () => {
   it("formats and parses times of day", () => {
     expect(formatMinutes(0)).toBe("12:00 AM");
     expect(formatMinutes(12 * 60 + 30)).toBe("12:30 PM");
-    expect(formatSlot(9 * 60, 12 * 60)).toBe("9:00 AM – 12:00 PM");
+    expect(formatSlot(9 * 60, 12 * 60)).toBe("9:00 AM to 12:00 PM");
     expect(parseTimeOfDay("09:30")).toBe(570);
     expect(parseTimeOfDay("24:00")).toBeNull();
   });

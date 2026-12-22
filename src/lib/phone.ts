@@ -1,8 +1,8 @@
 import { parsePhoneNumberFromString } from "libphonenumber-js/min";
 
 /**
- * Normalises a phone number typed in any common Nigerian form — "0803 123 4567",
- * "803 123 4567", "+234 803 123 4567" — to E.164 ("+2348031234567").
+ * Normalises a phone number typed in any common Nigerian form ("0803 123 4567",
+ * "803 123 4567", "+234 803 123 4567") to E.164 ("+2348031234567").
  * Numbers from other countries are accepted when written with their country code.
  * Returns null when the number is not valid.
  */

@@ -48,7 +48,7 @@ export function ResendVerificationButton({ email, className }: { email: string; 
         {wait > 0 ? `Send again in ${wait}s` : "Send the link again"}
       </Button>
       {status ? (
-        <p role={status.tone === "danger" ? "alert" : "status"} className={status.tone === "danger" ? "mt-2 text-sm font-medium text-danger" : "mt-2 text-sm text-success"}>
+        <p role={status.tone === "danger" ? "alert" : "status"} className={status.tone === "danger" ? "mt-2 text-sm font-medium break-anywhere text-danger" : "mt-2 text-sm break-anywhere text-success"}>
           {status.text}
         </p>
       ) : null}

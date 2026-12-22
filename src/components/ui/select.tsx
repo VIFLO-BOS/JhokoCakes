@@ -3,7 +3,7 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
 import { Check, ChevronDown } from "lucide-react";
 import type { ComponentProps } from "react";
-import { controlClasses } from "@/components/ui/input";
+import { controlClasses, controlHeight } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export const Select = SelectPrimitive.Root;
@@ -17,7 +17,8 @@ export function SelectTrigger({ className, children, ...props }: SelectTriggerPr
     <SelectPrimitive.Trigger
       className={cn(
         controlClasses,
-        "flex h-11 items-center justify-between gap-2 px-3.5 text-left data-[placeholder]:text-muted [&>span]:min-w-0 [&>span]:truncate",
+        controlHeight,
+        "flex items-center justify-between gap-2 px-3.5 text-left data-[placeholder]:text-muted [&>span]:min-w-0 [&>span]:truncate",
         className,
       )}
       {...props}
@@ -78,7 +79,7 @@ export function SelectItem({ className, children, ...props }: SelectItemProps) {
 export type SelectLabelProps = ComponentProps<typeof SelectPrimitive.Label>;
 
 export function SelectLabel({ className, ...props }: SelectLabelProps) {
-  return <SelectPrimitive.Label className={cn("px-3 pt-2 pb-1 text-xs font-medium text-muted", className)} {...props} />;
+  return <SelectPrimitive.Label className={cn("px-3 pt-2 pb-1 text-xs font-medium text-muted [html:has([data-theme=noir])_&]:text-sm", className)} {...props} />;
 }
 
 export type SelectSeparatorProps = ComponentProps<typeof SelectPrimitive.Separator>;

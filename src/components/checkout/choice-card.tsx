@@ -29,17 +29,19 @@ export function ChoiceCard({
     <label
       htmlFor={id}
       className={cn(
-        "relative flex min-h-11 min-w-0 gap-3 rounded-control border p-3.5 transition-colors duration-150 ease-brand",
-        checked ? "border-deep bg-blush-soft" : "border-line-strong bg-white",
-        disabled ? "cursor-not-allowed bg-ivory-deep/60" : "cursor-pointer hover:border-muted",
+        "relative flex min-h-11 min-w-0 gap-3 rounded-control border p-3.5 transition-colors duration-200",
+        // Chosen: a gold hairline and a lighter fill, with the radio's filled dot (never colour alone).
+        checked ? "border-hair-gold-strong bg-noir-tile" : "border-hair-16 bg-noir-sunken",
+        disabled ? "cursor-not-allowed" : "cursor-pointer",
+        !disabled && !checked && "hover:border-hair-35",
         className,
       )}
     >
       <RadioGroupItem id={id} value={value} disabled={disabled} aria-describedby={reason ? `${id}-reason` : undefined} className="mt-0.5" />
-      <span className={cn("min-w-0 flex-1", disabled && "opacity-70")}>
+      <span className={cn("min-w-0 flex-1", disabled && "opacity-60")}>
         {children}
         {reason ? (
-          <span id={`${id}-reason`} className="mt-1 block text-sm text-muted">
+          <span id={`${id}-reason`} className="mt-1 block text-sm text-fg-60">
             {reason}
           </span>
         ) : null}

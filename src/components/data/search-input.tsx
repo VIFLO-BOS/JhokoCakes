@@ -76,7 +76,8 @@ export function SearchInput({ paramName = "q", placeholder = "Search", className
           type="button"
           aria-label="Clear search"
           onClick={() => setText("")}
-          className="absolute top-0 right-0 inline-flex size-11 items-center justify-center rounded-control text-cocoa transition-colors duration-150 ease-brand hover:text-espresso"
+          // inset-y-0 with my-auto keeps the 44px button centred when the field is 48px tall (noir).
+          className="absolute inset-y-0 right-0 my-auto inline-flex size-11 items-center justify-center rounded-control text-cocoa transition-colors duration-150 ease-brand hover:text-espresso"
         >
           <X aria-hidden="true" className="size-4" />
         </button>

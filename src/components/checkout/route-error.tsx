@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { RotateCw, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
 import { StatusPage } from "@/components/checkout/status-hero";
+import { PillButton, PillLink } from "@/components/noir/pill-button";
 
 /**
  * What an `error.tsx` boundary shows on the purchase, tracking and custom order pages: the page's
@@ -32,18 +31,15 @@ export function RouteError({
       title={title}
       actions={
         <>
-          <Button onClick={reset} size="lg">
-            <RotateCw aria-hidden />
-            Try again
-          </Button>
-          <Button asChild variant="secondary" size="lg">
-            <Link href="/contact">Contact us</Link>
-          </Button>
+          <PillButton onClick={reset}>Try again</PillButton>
+          <PillLink href="/contact" variant="outline">
+            Contact us
+          </PillLink>
         </>
       }
     >
       <p>{description}</p>
-      {error.digest ? <p className="mt-2 text-sm text-muted">Reference: {error.digest}</p> : null}
+      {error.digest ? <p className="mt-2 text-sm break-anywhere text-fg-60">Reference: {error.digest}</p> : null}
     </StatusPage>
   );
 }

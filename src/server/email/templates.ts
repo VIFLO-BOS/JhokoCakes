@@ -21,7 +21,7 @@ export type EmailOrder = {
   amountPaid: number;
   /** "Delivery to 12 Example Road, Ikeja" or "Pickup at Jhoko Cakes Studio". */
   fulfilment: string;
-  /** "Saturday, 24 December 2026, 9:00 AM – 12:00 PM". */
+  /** "Saturday, 24 December 2026, 9:00 AM to 12:00 PM". */
   scheduled: string;
   trackUrl: string;
   payUrl: string;
@@ -216,9 +216,9 @@ export const templates: { [K in TemplateName]: (data: TemplateData[K]) => EmailC
   "review-request": ({ name, orderNumber, items, url }) => ({
     subject: "How was your order?",
     preheader: "A minute of your time helps other customers choose.",
-    heading: "We hope it was delicious",
+    heading: "Tell us about your order",
     blocks: [
-      { type: "text", text: `Hello ${firstName(name)}, thank you for order ${orderNumber}. We would love to know what you thought of:\n\n${items.map((item) => `• ${item}`).join("\n")}` },
+      { type: "text", text: `Hello ${firstName(name)}, thank you for order ${orderNumber}. Please tell us what you thought of:\n\n${items.map((item) => `• ${item}`).join("\n")}` },
       { type: "button", label: "Leave a review", url },
     ],
   }),
@@ -226,9 +226,9 @@ export const templates: { [K in TemplateName]: (data: TemplateData[K]) => EmailC
   "inquiry-received": ({ name, reference, eventDate, url }) => ({
     subject: `We have your custom cake request (${reference})`,
     preheader: "We will reply with questions or a quotation shortly.",
-    heading: "Your request is with our cake artists",
+    heading: "We have your request",
     blocks: [
-      { type: "text", text: `Hello ${firstName(name)}, thank you for telling us about your celebration on ${eventDate}. We will review your request and reply with any questions or a quotation.` },
+      { type: "text", text: `Hello ${firstName(name)}, thank you for telling us about your event on ${eventDate}. We will review your request and reply with any questions or a quotation.` },
       { type: "facts", rows: [{ label: "Reference", value: reference }] },
       { type: "button", label: "View your request", url },
       { type: "note", text: "Keep this link private: it opens your request without signing in." },
@@ -295,7 +295,7 @@ export const templates: { [K in TemplateName]: (data: TemplateData[K]) => EmailC
   }),
 
   "staff-new-order": ({ order, adminUrl }) => ({
-    subject: `New order ${order.orderNumber} — ${formatMoney(order.total)}`,
+    subject: `New order ${order.orderNumber}: ${formatMoney(order.total)}`,
     preheader: `${order.customerName} · ${order.scheduled}`,
     heading: "New paid order",
     blocks: [{ type: "facts", rows: [{ label: "Customer", value: order.customerName }] }, ...orderBlocks(order), { type: "button", label: "Open in dashboard", url: adminUrl }],

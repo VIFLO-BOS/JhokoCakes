@@ -49,7 +49,8 @@ export function VariantEditor({ form }: { form: ProductForm }) {
         {fields.map((field, index) => {
           const variant = variants[index];
           const label = variant?.label?.trim() || `Size ${index + 1}`;
-          const radioId = `variant-default-${field._key}`;
+          // From the position, not the row key: the row key is random, so the server and the browser would disagree.
+          const radioId = `variant-default-${index}`;
           return (
             <fieldset key={field._key} className="@container min-w-0 rounded-panel border border-line bg-ivory/60 p-3 sm:p-4">
               <legend className="sr-only">{label}</legend>

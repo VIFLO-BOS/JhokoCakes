@@ -4,6 +4,7 @@ import { readParam, type SearchParams } from "@/modules/analytics/params";
 import { loadConfirmation } from "@/modules/account/order-pages";
 import { OrderConfirmation } from "@/components/checkout/order-confirmation";
 import { OrderLinkProblem } from "@/components/checkout/order-link-problem";
+import { FLOW_PAGE } from "@/components/checkout/styles";
 
 export const metadata: Metadata = { title: "Order confirmation", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -29,7 +30,7 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
   }
 
   return (
-    <div className="container-page py-8 sm:py-12">
+    <div className={FLOW_PAGE}>
       <OrderConfirmation order={data.order} attempt={data.attempt} signedIn={Boolean(user)} ownsOrder={Boolean(user && data.order.userId === user.id)} />
     </div>
   );

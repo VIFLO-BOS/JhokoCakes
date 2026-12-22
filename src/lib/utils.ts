@@ -8,7 +8,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
-      "font-size": [{ text: ["display", "h1", "h2", "h3", "title", "body-lg", "eyebrow"] }],
+      "font-size": [{ text: ["display", "h1", "h2", "h3", "title", "body-lg", "eyebrow", "hero", "section", "panel", "card-title", "card-title-lg", "item-title", "lead", "numeral"] }],
     },
   },
 });
@@ -18,7 +18,7 @@ export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs));
 }
 
-/** "Red Velvet — Celebration Cake!" → "red-velvet-celebration-cake" */
+/** "Red Velvet: Celebration Cake!" → "red-velvet-celebration-cake" */
 export function slugify(text: string): string {
   return text
     .normalize("NFKD")
@@ -30,8 +30,22 @@ export function slugify(text: string): string {
     .slice(0, 80);
 }
 
+/**
+ * Shortens text to at most `max` characters, ending with an ellipsis. The cut falls between words,
+ * never inside one, and a comma, colon, "and" or "or" left hanging at the end is dropped. Only a
+ * single word too long to fit (a reference, a link) is cut where the limit falls.
+ */
 export function truncate(text: string, max: number): string {
-  return text.length <= max ? text : `${text.slice(0, Math.max(0, max - 1)).trimEnd()}…`;
+  if (text.length <= max) return text;
+  const room = Math.max(0, max - 1);
+  let cut = text.slice(0, room);
+  // The limit fell inside a word unless the next character is a space: go back to the last space.
+  if (!/\s/.test(text.charAt(room))) {
+    const space = cut.search(/\s+\S*$/);
+    if (space > 0) cut = cut.slice(0, space);
+  }
+  // "delivery and…" reads as cut off mid-thought; "delivery…" does not.
+  return `${cut.replace(/\s+(?:and|or)$/i, "").replace(/[\s,;:([{&/-]+$/, "")}…`;
 }
 
 export function pluralise(count: number, singular: string, plural = `${singular}s`): string {

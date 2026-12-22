@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { SearchParams } from "@/modules/analytics/params";
 import { AuthHeading } from "@/components/auth/auth-heading";
+import { AuthFooter, AuthLink } from "@/components/auth/auth-parts";
 import { ExpiredLink, ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { readParam } from "../destination";
 
@@ -25,11 +25,11 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
         {usable ? <p>{invite ? "Choose the password you will use to sign in to the Jhoko Cakes dashboard." : "Choose a new password for your account. You will then be signed out everywhere and can sign in again."}</p> : null}
       </AuthHeading>
       {usable ? <ResetPasswordForm token={token} invite={invite} /> : <ExpiredLink invite={invite} />}
-      <p className="mt-8 border-t border-line pt-6 text-sm text-cocoa">
-        <Link href="/login" className="font-semibold text-espresso underline underline-offset-4">
-          Back to sign in
-        </Link>
-      </p>
+      <AuthFooter>
+        <p>
+          <AuthLink href="/login">Back to sign in</AuthLink>
+        </p>
+      </AuthFooter>
     </>
   );
 }

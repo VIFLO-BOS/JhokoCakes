@@ -26,8 +26,15 @@ function pageWindow(page: number, pageCount: number): (number | "gap")[] {
   return items;
 }
 
-/** Icon-only below 480px so both steps and "Page 2 of 9" fit a 250px screen. */
-const stepClasses = cn(buttonVariants({ variant: "secondary" }), "w-11 px-0 xs:w-auto xs:px-5");
+/**
+ * Icon-only below 480px so both steps and "Page 2 of 9" fit a 250px screen.
+ * Noir: ghost pills. The edge is a hairline that turns gold on hover (the button's own noir edge is gold).
+ */
+const stepClasses = cn(
+  buttonVariants({ variant: "secondary" }),
+  "w-11 px-0 xs:w-auto xs:px-5",
+  "[html:has([data-theme=noir])_&]:[--btn-edge:var(--color-hair-16)] [html:has([data-theme=noir])_&]:hover:[--btn-edge:var(--color-gold-shade)]",
+);
 
 function Step({ href, direction }: { href: string | null; direction: "previous" | "next" }) {
   const content =
@@ -82,7 +89,11 @@ export function Pagination({ page, pageCount, makeHref, className }: PaginationP
                 href={makeHref(item)}
                 aria-label={`Page ${item}`}
                 aria-current={item === current ? "page" : undefined}
-                className="inline-flex size-11 items-center justify-center rounded-full text-sm font-medium text-cocoa tabular-nums transition-colors duration-150 ease-brand hover:bg-ivory-deep aria-[current=page]:bg-deep aria-[current=page]:text-ivory"
+                className={cn(
+                  "inline-flex size-11 items-center justify-center rounded-full text-sm font-medium text-cocoa tabular-nums transition-colors duration-150 ease-brand hover:bg-ivory-deep aria-[current=page]:bg-deep aria-[current=page]:text-ivory",
+                  // Noir: the current page is a dark tile with a gold hairline, not a pale disc.
+                  "[html:has([data-theme=noir])_&]:aria-[current=page]:bg-noir-tile [html:has([data-theme=noir])_&]:aria-[current=page]:text-fg [html:has([data-theme=noir])_&]:aria-[current=page]:shadow-[inset_0_0_0_1px_var(--color-hair-gold)]",
+                )}
               >
                 {item}
               </Link>

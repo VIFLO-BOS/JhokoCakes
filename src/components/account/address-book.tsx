@@ -1,10 +1,11 @@
 "use client";
 
-import { MapPin, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { Check, MapPin, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { ActionFail } from "@/lib/result";
 import { formatPhone } from "@/lib/phone";
+import { cn } from "@/lib/utils";
 import { deleteMyAddress, makeDefaultAddress, saveMyAddress } from "@/modules/customers/actions";
 import { addressInputSchema, type Address } from "@/modules/customers/types";
 import { CheckboxField, FormGrid, TextField, TextareaField } from "@/components/forms/field";
@@ -12,6 +13,7 @@ import { FormRootError, applyActionErrors, useZodForm } from "@/components/forms
 import { SubmitButton } from "@/components/forms/submit-button";
 import { ConfirmDialog } from "@/components/data/confirm-dialog";
 import { EmptyState } from "@/components/data/empty-state";
+import { ACCOUNT_NOTE, ACCOUNT_PANEL } from "@/components/account/account-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -72,9 +74,9 @@ function AddressForm({ editing, isFirst, onDone }: { editing: Exclude<Editing, n
         <TextareaField form={form} name="instructions" label="Delivery instructions" optional rows={3} maxLength={400} placeholder="Gate code, which door, who to ask for" className="sm:col-span-2" />
       </FormGrid>
       {existing?.isDefault ? (
-        <p className="text-sm text-muted">This is your default address.</p>
+        <p className={ACCOUNT_NOTE}>This is your default address.</p>
       ) : isFirst ? (
-        <p className="text-sm text-muted">Your first address becomes your default.</p>
+        <p className={ACCOUNT_NOTE}>Your first address becomes your default.</p>
       ) : (
         <CheckboxField form={form} name="isDefault" label="Make this my default address" hint="Checkout fills it in for you." />
       )}
@@ -117,17 +119,18 @@ function AddressCard({ address, onEdit }: { address: Address; onEdit: () => void
   };
 
   return (
-    <li className="flex min-w-0 flex-col rounded-card bg-white p-4 shadow-card 2xs:p-5">
+    <li className={cn(ACCOUNT_PANEL, "flex flex-col sm:p-6")}>
       <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <h2 className="text-title min-w-0 break-anywhere">{address.label || "Address"}</h2>
+        <h2 className="text-item-title min-w-0 break-anywhere text-fg">{address.label || "Address"}</h2>
         {address.isDefault ? (
-          <Badge tone="blush" size="sm">
+          <Badge tone="champagne" size="sm">
+            <Check aria-hidden="true" />
             Default
           </Badge>
         ) : null}
       </div>
-      <address className="mt-3 flex-1 text-sm not-italic leading-relaxed text-cocoa">
-        <span className="block font-medium break-anywhere text-espresso">{address.recipientName}</span>
+      <address className="mt-3 flex-1 leading-relaxed not-italic text-fg-80">
+        <span className="block font-medium break-anywhere text-fg">{address.recipientName}</span>
         <span className="block whitespace-nowrap">{formatPhone(address.recipientPhone)}</span>
         {lines.map((line) => (
           <span key={line} className="block break-anywhere">
@@ -135,15 +138,15 @@ function AddressCard({ address, onEdit }: { address: Address; onEdit: () => void
           </span>
         ))}
         {address.landmark ? <span className="block break-anywhere">Near {address.landmark}</span> : null}
-        {address.instructions ? <span className="mt-2 block break-anywhere text-muted">“{address.instructions}”</span> : null}
+        {address.instructions ? <span className="mt-2 block break-anywhere text-fg-60">“{address.instructions}”</span> : null}
       </address>
-      <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4 2xs:flex-row 2xs:flex-wrap">
+      <div className="mt-5 flex flex-col gap-2 border-t border-hair-10 pt-4 2xs:flex-row 2xs:flex-wrap">
         <Button variant="secondary" size="sm" className="min-h-11" onClick={onEdit} aria-label={`Edit ${address.label || "address"}`}>
           <Pencil aria-hidden />
           Edit
         </Button>
         {!address.isDefault ? (
-          <Button variant="ghost" size="sm" className="min-h-11" onClick={makeDefault} loading={pending}>
+          <Button variant="soft" size="sm" className="min-h-11" onClick={makeDefault} loading={pending}>
             <Star aria-hidden />
             Make default
           </Button>
@@ -180,7 +183,7 @@ export function AddressBook({ addresses, max }: { addresses: Address[]; max: num
   return (
     <div className="min-w-0">
       <div className="mb-5 flex min-w-0 flex-col gap-3 2xs:flex-row 2xs:flex-wrap 2xs:items-center 2xs:justify-between">
-        <p className="text-sm text-muted" aria-live="polite">
+        <p className={ACCOUNT_NOTE} aria-live="polite">
           {addresses.length} of {max} addresses saved
           {full ? ". Delete one to add another." : ""}
         </p>
@@ -188,7 +191,7 @@ export function AddressBook({ addresses, max }: { addresses: Address[]; max: num
       </div>
 
       {addresses.length ? (
-        <ul className="grid min-w-0 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+        <ul className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {addresses.map((address) => (
             <AddressCard key={address.id} address={address} onEdit={() => setEditing({ mode: "edit", address })} />
           ))}

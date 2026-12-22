@@ -6,11 +6,11 @@ import { getCurrentUserFresh, requireUser } from "@/server/auth/session";
 import { isStaffRole } from "@/server/auth/permissions";
 import { countOpenOrders } from "@/modules/account/queries";
 import { getProfile } from "@/modules/customers";
+import { ACCOUNT_NOTE, ACCOUNT_TEXT_LINK, AccountHeader } from "@/components/account/account-header";
 import { DeleteAccount } from "@/components/account/delete-account";
 import { PasswordForm, ProfileForm } from "@/components/account/profile-forms";
 import { ResendVerificationButton } from "@/components/account/resend-verification";
 import { OrderPanel } from "@/components/checkout/order-details";
-import { PageHeader } from "@/components/data/page-header";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 
@@ -29,7 +29,7 @@ export default async function AccountProfilePage() {
 
   return (
     <div className="min-w-0">
-      <PageHeader title="Profile" description="Your details, sign-in and email preferences." />
+      <AccountHeader title="Profile" lead="Your details, your password and the emails we send you." />
 
       <div className="grid min-w-0 gap-6">
         <OrderPanel title="Your details" id="details">
@@ -38,7 +38,7 @@ export default async function AccountProfilePage() {
 
         <OrderPanel title="Email address" id="email">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-            <p className="min-w-0 font-medium break-anywhere text-espresso">{user.email}</p>
+            <p className="min-w-0 font-medium break-anywhere text-fg">{user.email}</p>
             {user.emailVerified ? (
               <Badge tone="success" size="sm">
                 <BadgeCheck aria-hidden />
@@ -52,16 +52,16 @@ export default async function AccountProfilePage() {
             )}
           </div>
           {user.emailVerified ? (
-            <p className="mt-2 text-sm text-cocoa">We send order confirmations, delivery updates and password resets here.</p>
+            <p className="mt-2 text-fg-80">We send order confirmations, delivery updates and password resets here.</p>
           ) : (
             <div className="mt-2 grid gap-3">
-              <p className="text-sm text-cocoa">Open the link we emailed you to confirm this address. Confirming keeps your account secure and adds any orders you placed as a guest with this email.</p>
+              <p className="text-fg-80">Open the link we emailed you to confirm this address. Confirming keeps your account secure and adds any orders you placed as a guest with this email.</p>
               <ResendVerificationButton email={user.email} />
             </div>
           )}
-          <p className="mt-3 text-sm text-muted">
+          <p className={`${ACCOUNT_NOTE} mt-3`}>
             To use a different email address,{" "}
-            <Link href="/contact" className="font-medium text-espresso underline underline-offset-4">
+            <Link href="/contact" className={ACCOUNT_TEXT_LINK}>
               contact us
             </Link>{" "}
             and we will change it for you.
@@ -71,9 +71,9 @@ export default async function AccountProfilePage() {
         <OrderPanel title="Password" id="password">
           <PasswordForm />
           {staff ? (
-            <p className="mt-4 text-sm text-muted">
+            <p className={`${ACCOUNT_NOTE} mt-4`}>
               Two-step verification for your staff account is managed on the{" "}
-              <Link href="/admin/security" className="font-medium text-espresso underline underline-offset-4">
+              <Link href="/admin/security" className={ACCOUNT_TEXT_LINK}>
                 dashboard security page
               </Link>
               .
@@ -83,12 +83,12 @@ export default async function AccountProfilePage() {
 
         <OrderPanel title="Delete your account" id="delete">
           {staff ? (
-            <p className="text-sm text-cocoa">Staff accounts are managed by an administrator. Ask the owner to remove your account.</p>
+            <p className="text-fg-80">Staff accounts are managed by an administrator. Ask the owner to remove your account.</p>
           ) : (
             <div className="grid min-w-0 gap-4">
-              <div className="grid gap-2 text-sm text-cocoa">
+              <div className="grid max-w-[68ch] gap-2 text-fg-80">
                 <p>If you delete your account:</p>
-                <ul className="list-disc space-y-1 pl-5">
+                <ul className="list-disc space-y-1.5 pl-5 marker:text-gold-bright">
                   <li>Your profile, saved addresses, wishlist, cart and notifications are removed, and you are signed out everywhere.</li>
                   <li>Orders and payments are kept as financial records, as the law requires, but are no longer linked to you. Order emails you already have keep working.</li>
                   <li>Reviews you wrote stay on the site, shown as “Former customer”.</li>
@@ -99,7 +99,7 @@ export default async function AccountProfilePage() {
               {openOrders > 0 ? (
                 <Alert tone="warning" title={openOrders === 1 ? "You have an order that is unpaid or in progress" : `You have ${openOrders} orders that are unpaid or in progress`}>
                   You can delete your account once {openOrders === 1 ? "it is" : "they are"} completed or cancelled.{" "}
-                  <Link href="/account/orders" className="font-medium underline underline-offset-4">
+                  <Link href="/account/orders" className={ACCOUNT_TEXT_LINK}>
                     See your orders
                   </Link>
                 </Alert>

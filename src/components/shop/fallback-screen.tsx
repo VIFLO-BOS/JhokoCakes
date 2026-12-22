@@ -2,12 +2,14 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { SITE_NAME } from "@/lib/site";
 import { LogoLink } from "@/components/brand/logo";
+import { TagPill } from "@/components/noir/tag-pill";
 
 /**
  * The page used when no route layout is available: the root "not found", error and global error
  * screens. It carries its own slim header and footer because the site navigation lives in the
- * (site) layout, which is not rendered here. No hooks, so it works on the server and in error
- * boundaries alike.
+ * (site) layout, which is not rendered here, and its own `data-theme="noir"` wrapper for the same
+ * reason: a customer who lands here stays on the dark site. No hooks, so it works on the server
+ * and in error boundaries alike.
  */
 
 const PLACES = [
@@ -21,6 +23,7 @@ const PLACES = [
 ];
 
 type Props = {
+  /** The label in the tag pill above the title. */
   eyebrow: string;
   title: string;
   description: string;
@@ -34,27 +37,31 @@ type Props = {
 
 export function FallbackScreen({ eyebrow, title, description, children, reference, places = true }: Props) {
   return (
-    <div className="flex min-h-dvh flex-col bg-ivory">
-      <header className="container-page py-3">
-        <LogoLink logoClassName="h-14 2xs:h-16" />
+    <div data-theme="noir" className="relative flex min-h-dvh flex-col">
+      {/* One soft light behind the title; it fades out before every edge of its box. */}
+      <div aria-hidden="true" className="pointer-events-none absolute top-[12%] left-1/2 h-[26rem] w-[min(100%,64rem)] -translate-x-1/2 bg-[image:radial-gradient(closest-side,rgb(var(--glow)/0.14),rgb(var(--glow)/0.05)_55%,transparent)]" />
+
+      <header className="relative container-site py-4">
+        <LogoLink size="md" tone="light" className="rounded-full" />
       </header>
 
-      <main id="main" className="container-narrow flex flex-1 flex-col items-center justify-center py-12 text-center sm:py-20">
-        <p className="text-eyebrow text-champagne-ink">{eyebrow}</p>
-        <h1 className="text-h1 mt-4 text-espresso">{title}</h1>
-        <p className="text-body-lg mt-5 max-w-[48ch] text-cocoa">{description}</p>
-        {children ? <div className="mt-8 flex w-full flex-col items-center gap-6">{children}</div> : null}
+      <main id="main" className="relative container-site-narrow flex flex-1 flex-col items-center justify-center py-12 text-center sm:py-20">
+        <TagPill className="mb-8">{eyebrow}</TagPill>
+        <h1 className="max-w-full text-section text-fg lg:max-w-[55.5rem]">{title}</h1>
+        <p className="mt-10 max-w-[42rem] text-lead text-fg-60">{description}</p>
+        {children ? <div className="mt-10 flex w-full flex-col items-center gap-6">{children}</div> : null}
         {reference ? (
-          <p className="mt-6 text-sm text-muted break-anywhere">
-            If you contact us about this, quote reference <span className="font-mono text-cocoa">{reference}</span>.
+          <p className="mt-8 text-sm text-fg-60 break-anywhere">
+            If you contact us about this, quote reference <span className="font-mono text-fg-80">{reference}</span>.
           </p>
         ) : null}
         {places ? (
-          <nav aria-label="Useful pages" className="mt-12 w-full border-t border-line pt-8">
-            <ul className="flex flex-wrap justify-center gap-x-2 gap-y-1">
+          <nav aria-label="Useful pages" className="mt-14 w-full">
+            <div aria-hidden="true" className="rule-fade" />
+            <ul className="flex flex-wrap justify-center gap-2 pt-8">
               {PLACES.map((place) => (
                 <li key={place.href}>
-                  <Link href={place.href} className="inline-flex min-h-11 items-center rounded-full px-3 text-[0.9375rem] font-medium text-cocoa transition-colors duration-150 ease-brand hover:bg-ivory-deep hover:text-espresso">
+                  <Link href={place.href} className="inline-flex min-h-11 items-center rounded-full border border-hair-16 bg-hair-05 px-4 text-fg-80 transition-colors duration-200 hover:border-gold-shade hover:text-fg">
                     {place.label}
                   </Link>
                 </li>
@@ -64,9 +71,7 @@ export function FallbackScreen({ eyebrow, title, description, children, referenc
         ) : null}
       </main>
 
-      <footer className="container-page py-6 text-center text-sm text-muted">
-        © {SITE_NAME}
-      </footer>
+      <footer className="relative container-site py-6 text-center text-sm text-fg-60">© {SITE_NAME}</footer>
     </div>
   );
 }

@@ -7,8 +7,8 @@ import { saveProfile } from "@/modules/customers/actions";
 import { ControlledField, TextField } from "@/components/forms/field";
 import { FormRootError, useZodForm } from "@/components/forms/form";
 import { PasswordInput } from "@/components/forms/password-input";
-import { Button } from "@/components/ui/button";
 import { authErrorMessage, NETWORK_ERROR } from "@/components/auth/auth-errors";
+import { AuthButton } from "@/components/auth/auth-parts";
 import { PASSWORD_MIN, registerSchema } from "@/components/auth/schemas";
 
 /**
@@ -68,9 +68,9 @@ export function RegisterForm({ next, defaultEmail = "" }: { next: string | null;
       </ControlledField>
       <TextField form={form} name="phone" label="Phone number" optional type="tel" autoComplete="tel" inputMode="tel" maxLength={20} hint="For updates about your orders. You can add it later." />
       <FormRootError form={form} />
-      <Button type="submit" size="lg" fullWidth loading={pending || leaving}>
+      <AuthButton type="submit" loading={pending || leaving}>
         Create account
-      </Button>
+      </AuthButton>
     </form>
   );
 }

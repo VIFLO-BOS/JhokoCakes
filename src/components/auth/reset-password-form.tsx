@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
 import { ControlledField } from "@/components/forms/field";
 import { FormRootError, useZodForm } from "@/components/forms/form";
 import { PasswordInput } from "@/components/forms/password-input";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { PillLink } from "@/components/noir/pill-button";
 import { authErrorMessage, NETWORK_ERROR } from "@/components/auth/auth-errors";
+import { AuthButton } from "@/components/auth/auth-parts";
 import { PASSWORD_MIN, resetPasswordSchema } from "@/components/auth/schemas";
 
 /**
@@ -61,9 +61,9 @@ export function ResetPasswordForm({ token, invite }: { token: string; invite: bo
         {({ field, id, aria }) => <PasswordInput id={id} autoComplete="new-password" maxLength={128} {...aria} name={field.name} ref={field.ref} value={field.value ?? ""} onChange={field.onChange} onBlur={field.onBlur} />}
       </ControlledField>
       <FormRootError form={form} />
-      <Button type="submit" size="lg" fullWidth loading={pending || leaving}>
+      <AuthButton type="submit" loading={pending || leaving}>
         {invite ? "Set my password" : "Change password"}
-      </Button>
+      </AuthButton>
     </form>
   );
 }
@@ -75,11 +75,7 @@ export function ExpiredLink({ invite }: { invite: boolean }) {
       tone="warning"
       role="alert"
       title="This link has expired or has already been used"
-      action={
-        <Button asChild>
-          <Link href="/forgot-password">Send me a new link</Link>
-        </Button>
-      }
+      action={<PillLink href="/forgot-password">Send me a new link</PillLink>}
     >
       {invite
         ? "Invitation links work for one hour and only once. Ask the owner to send a new one from the team screen, or ask for a new link yourself with the email address you were invited at."

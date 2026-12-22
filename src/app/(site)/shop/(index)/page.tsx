@@ -10,8 +10,8 @@ import { ShopView, type ShopResultsData } from "@/components/shop/shop-view";
  * the URL; the catalogue reads behind it are cached and invalidated when products change.
  */
 
-/** Products shown per category when browsing by section. */
-const SECTION_SIZE = 6;
+/** Products shown per category when browsing by section: two full rows of the four-across grid. */
+const SECTION_SIZE = 8;
 
 type Props = { searchParams: Promise<SearchParams> };
 
@@ -19,7 +19,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const params = readShopParams(await searchParams);
   return pageMetadata({
     title: "Shop",
-    description: "Order celebration cakes, small chops and exotic drinks online. Browse the full menu, search, filter by price, and choose delivery or pickup.",
+    description: "Order cakes, small chops and drinks online. Browse the full menu, search, filter by price, and choose delivery or pickup.",
     path: "/shop",
     // Filtered, sorted and searched views point at /shop and stay out of the index (ARCHITECTURE §18).
     index: !isFiltered(params) && params.page === 1,

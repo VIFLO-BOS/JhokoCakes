@@ -5,10 +5,13 @@ import { pageMetadata } from "@/lib/seo";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { GALLERY_TAGS, GALLERY_TAG_LABELS, listGallery, type GalleryTag } from "@/modules/content";
+import { CtaBand } from "@/components/content/cta-band";
 import { GalleryView, type GalleryPhoto } from "@/components/content/gallery-view";
 import { PageIntro, pageCrumbs } from "@/components/content/page-intro";
-import { EmptyState } from "@/components/data/empty-state";
-import { Button } from "@/components/ui/button";
+import { EmptyNote } from "@/components/content/parts";
+import { MotionRoot } from "@/components/motion/reveal";
+import { PillLink } from "@/components/noir/pill-button";
+import { GoldDot } from "@/components/noir/surface";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -34,30 +37,26 @@ export default async function GalleryPage({ searchParams }: { searchParams: Sear
   const intro = items.length === 0 ? DESCRIPTION : present.length > 1 ? "Browse by occasion, and open any photo for a closer look." : "Open any photo for a closer look.";
 
   return (
-    <>
-      <PageIntro crumbs={pageCrumbs("Gallery", "/gallery")} eyebrow="Gallery" title="Cakes, tables and celebrations" intro={intro} />
-
-      <section aria-labelledby="gallery-photos" className="container-page section-y-sm">
-        <h2 id="gallery-photos" className="sr-only">
-          {active ? `${GALLERY_TAG_LABELS[active]} photos` : "Photos"}
-        </h2>
-
+    <MotionRoot>
+      <PageIntro crumbs={pageCrumbs("Gallery", "/gallery")} tag="Gallery" title="Photos of our cakes, small chops and drinks" intro={intro}>
         {present.length > 1 ? (
-          <nav aria-label="Filter photos" className="mb-8 sm:mb-10">
-            <ul className="flex flex-wrap gap-2">
+          <nav aria-label="Filter photos" className="mt-10 w-full">
+            <ul className="flex flex-wrap justify-center gap-2.5">
               {[null, ...present].map((tag) => {
                 const current = tag === active;
                 return (
-                  <li key={tag ?? "all"}>
+                  <li key={tag ?? "all"} className="max-w-full">
+                    {/* The chosen filter has a gold rim, a lighter fill and a gold dot, so it does not rely on colour alone. */}
                     <Link
                       href={tag ? `/gallery?tag=${tag}` : "/gallery"}
                       scroll={false}
                       aria-current={current ? "page" : undefined}
                       className={cn(
-                        "inline-flex min-h-11 items-center rounded-full border px-4 text-[0.9375rem] font-medium transition-colors duration-150 ease-brand",
-                        current ? "border-deep bg-deep text-ivory" : "border-line-strong bg-white text-espresso hover:border-espresso",
+                        "inline-flex min-h-12 max-w-full items-center gap-2 rounded-full border px-5 py-2 font-medium tracking-[-0.04em] break-anywhere transition-colors duration-200",
+                        current ? "border-hair-gold-strong bg-noir-tile text-fg" : "border-hair-16 bg-fg/5 text-fg-80 hover:border-gold-shade",
                       )}
                     >
+                      {current ? <GoldDot /> : null}
                       {tag ? GALLERY_TAG_LABELS[tag] : "All photos"}
                     </Link>
                   </li>
@@ -66,27 +65,42 @@ export default async function GalleryPage({ searchParams }: { searchParams: Sear
             </ul>
           </nav>
         ) : null}
+      </PageIntro>
+
+      <section aria-labelledby="gallery-photos" className="container-site pt-14 min-[50.625rem]:pt-20">
+        <h2 id="gallery-photos" className="sr-only">
+          {active ? `${GALLERY_TAG_LABELS[active]} photos` : "Photos"}
+        </h2>
 
         {shown.length > 0 ? (
           <GalleryView key={active ?? "all"} items={shown} />
         ) : (
-          <EmptyState
+          <EmptyNote
+            className="mx-auto max-w-[48rem]"
             icon={<Images />}
             title="No photos yet"
             description="We are putting the gallery together. In the meantime, every product page has photos of what we make."
             action={
               <>
-                <Button asChild variant="secondary">
-                  <Link href="/shop">Browse the menu</Link>
-                </Button>
-                <Button asChild variant="secondary">
-                  <Link href="/custom-order">Request a custom order</Link>
-                </Button>
+                <PillLink href="/shop">Browse the menu</PillLink>
+                <PillLink href="/custom-order" variant="outline">
+                  Request a custom cake
+                </PillLink>
               </>
             }
           />
         )}
       </section>
-    </>
+
+      {shown.length > 0 ? (
+        <CtaBand
+          id="gallery-next"
+          heading="Ask for a cake like one of these"
+          body="Find a style you like and mention it when you send us your idea."
+          primary={{ href: "/custom-order", label: "Request a custom cake" }}
+          secondary={[{ href: "/shop", label: "Shop the menu" }]}
+        />
+      ) : null}
+    </MotionRoot>
   );
 }

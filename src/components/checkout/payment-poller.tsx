@@ -1,9 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { RotateCw } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/noir/pill-button";
 import { Spinner } from "@/components/ui/spinner";
 
 const INTERVAL_MS = 5000;
@@ -34,15 +33,15 @@ export function PaymentPoller({ auto }: { auto: boolean }) {
   };
 
   const button = (
-    <Button variant="secondary" onClick={checkNow} loading={pending}>
-      <RotateCw aria-hidden />I have paid, check again
-    </Button>
+    <PillButton variant="ghost" onClick={checkNow} disabled={pending} aria-busy={pending || undefined}>
+      {pending ? "Checking…" : "I have paid, check again"}
+    </PillButton>
   );
   if (!auto) return button;
 
   return (
-    <div className="flex flex-col items-start gap-3">
-      <p role="status" className="flex items-center gap-2 text-sm text-cocoa">
+    <div className="flex flex-col items-stretch gap-3 xs:items-start">
+      <p role="status" className="flex items-center gap-2 text-[0.9375rem] text-fg-80">
         {pending ? (
           <>
             <Spinner className="size-4" label="Checking" />

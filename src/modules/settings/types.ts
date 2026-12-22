@@ -8,7 +8,7 @@ import { z } from "zod";
 
 export const businessSettingsSchema = z.object({
   name: z.string().trim().min(1).max(80).default("Jhoko Cakes"),
-  tagline: z.string().trim().max(120).default("Made to Delight. Crafted to Celebrate."),
+  tagline: z.string().trim().max(120).default("Cakes, small chops and drinks, made fresh to order"),
   email: z.string().trim().max(120).default(""),
   /** E.164, e.g. +2348031234567. */
   phone: z.string().trim().max(20).default(""),

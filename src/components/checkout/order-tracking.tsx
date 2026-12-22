@@ -1,17 +1,15 @@
-import Link from "next/link";
 import { Ban, CakeSlice, CircleCheck, Clock, PackageCheck, Truck } from "lucide-react";
 import type { ReactNode } from "react";
 import { formatInstant } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
 import { customerMessage } from "@/modules/orders/state";
 import type { OrderView } from "@/modules/orders/types";
-import { ArrowLink } from "@/components/brand/arrow-button";
 import { FulfilmentDetails, OrderPanel, OrderPayments } from "@/components/checkout/order-details";
 import { StatusHero, type StatusTone } from "@/components/checkout/status-hero";
 import { StatusBadge } from "@/components/data/status-badge";
+import { PillLink } from "@/components/noir/pill-button";
 import { OrderHistory, OrderItems, OrderProgress, OrderTotals } from "@/components/orders/order-parts";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 
 /**
  * One order as its customer follows it: where it stands, what happens next, what was ordered,
@@ -53,7 +51,7 @@ export function OrderTracking({ order, accountHref }: { order: OrderView; accoun
           <p>{sentence(customerMessage(order.status, order.fulfilmentMethod))}</p>
           {!closed ? (
             <p className="mt-2">
-              {order.fulfilmentMethod === "DELIVERY" ? "Delivery" : "Pickup"}: <span className="font-medium text-espresso">{order.scheduledLabel}</span>
+              {order.fulfilmentMethod === "DELIVERY" ? "Delivery" : "Pickup"}: <span className="font-medium text-fg">{order.scheduledLabel}</span>
             </p>
           ) : null}
           {order.status === "CANCELLED" && order.cancelReason ? <p className="mt-2 break-anywhere">Reason: {order.cancelReason}</p> : null}
@@ -65,14 +63,14 @@ export function OrderTracking({ order, accountHref }: { order: OrderView; accoun
       </div>
 
       {awaitingPayment ? (
-        <Alert tone="warning" title={`${formatMoney(order.amountDueNow)} to pay`} action={<ArrowLink href={order.payPath}>Pay now</ArrowLink>}>
+        <Alert tone="warning" title={`${formatMoney(order.amountDueNow)} to pay`} action={<PillLink href={order.payPath}>Pay now</PillLink>}>
           We start on your order once payment arrives.
           {order.expiresAt ? <> We hold it until {formatInstant(order.expiresAt)}.</> : null}
           {reviewNote}
         </Alert>
       ) : null}
       {balanceDue ? (
-        <Alert tone="info" title={`Balance of ${formatMoney(order.amountDueNow)} to pay`} action={<ArrowLink href={order.payPath}>Pay now</ArrowLink>}>
+        <Alert tone="info" title={`Balance of ${formatMoney(order.amountDueNow)} to pay`} action={<PillLink href={order.payPath}>Pay now</PillLink>}>
           Your order is confirmed. Pay the rest whenever you are ready.
           {reviewNote}
         </Alert>
@@ -84,12 +82,12 @@ export function OrderTracking({ order, accountHref }: { order: OrderView; accoun
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <div className="flex min-w-0 flex-col gap-6">
-          <OrderPanel title="What you ordered">
+          <OrderPanel title="What you ordered" glow>
             <OrderItems items={order.items} />
-            <OrderTotals order={order} className="mt-5 border-t border-line pt-5" />
+            <OrderTotals order={order} className="mt-5 border-t border-hair-10 pt-5" />
           </OrderPanel>
           <OrderPanel title="History">
-            {order.events.length ? <OrderHistory events={order.events} /> : <p className="text-sm text-muted">Nothing has happened yet.</p>}
+            {order.events.length ? <OrderHistory events={order.events} /> : <p className="text-[0.9375rem] text-fg-60">Nothing has happened yet.</p>}
           </OrderPanel>
         </div>
         <div className="flex min-w-0 flex-col gap-6">
@@ -99,17 +97,17 @@ export function OrderTracking({ order, accountHref }: { order: OrderView; accoun
           <OrderPanel title="Payments">
             <OrderPayments payments={order.payments} refunds={order.refunds} />
           </OrderPanel>
-          <OrderPanel title="Need help?">
-            <p className="text-sm text-cocoa">Questions about this order? Quote the order number and we will help.</p>
-            <div className="mt-4 flex flex-col gap-2">
+          <OrderPanel title="Help with this order" className="no-print">
+            <p className="text-[0.9375rem] text-fg-80">If you have a question about this order, give us the order number when you contact us.</p>
+            <div className="mt-4 flex flex-col gap-3">
               {accountHref ? (
-                <Button asChild variant="secondary" fullWidth>
-                  <Link href={accountHref}>View in your account</Link>
-                </Button>
+                <PillLink href={accountHref} variant="outline" full="always">
+                  View in your account
+                </PillLink>
               ) : null}
-              <Button asChild variant="ghost" fullWidth>
-                <Link href="/contact">Contact us</Link>
-              </Button>
+              <PillLink href="/contact" variant="ghost" full="always">
+                Contact us
+              </PillLink>
             </div>
           </OrderPanel>
         </div>

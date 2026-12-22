@@ -111,7 +111,7 @@ export type Inquiry = z.infer<typeof inquirySchema>;
 
 const budget = z.number().int().min(0).max(MAX_AMOUNT_KOBO).nullable().default(null);
 
-/** What the Custom Order Studio form submits. */
+/** What the custom order form submits. */
 export const inquiryInputSchema = z
   .object({
     name: z.string().trim().min(2, "Enter your name").max(80),
@@ -151,7 +151,7 @@ export const inquiryInputSchema = z
   });
 export type InquiryInput = z.infer<typeof inquiryInputSchema>;
 
-// ── Quotations (PostgreSQL) — input shapes ──────────────────────────────────
+// ── Quotations (PostgreSQL): input shapes ───────────────────────────────────
 
 export const quotationItemInputSchema = z.object({
   description: z.string().trim().min(2, "Describe this line").max(300),

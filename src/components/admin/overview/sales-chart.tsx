@@ -31,7 +31,7 @@ function bucketise(days: readonly DaySales[]): { unit: Unit; buckets: Bucket[] }
       const last = chunk[chunk.length - 1]!;
       buckets.push({
         key: first.date,
-        label: `${formatDateKey(first.date, "medium")} – ${formatDateKey(last.date, "medium")}`,
+        label: `${formatDateKey(first.date, "medium")} to ${formatDateKey(last.date, "medium")}`,
         short: shortDay(first.date),
         gross: chunk.reduce((total, day) => total + day.gross, 0),
         orders: chunk.reduce((total, day) => total + day.orders, 0),

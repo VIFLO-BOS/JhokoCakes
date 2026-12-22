@@ -11,7 +11,7 @@ import { Spinner } from "@/components/ui/spinner";
 /**
  * Uploads images straight to storage (Cloudinary, or the local store in development) using a
  * short-lived ticket from the server, then asks the server to verify each result
- * (ARCHITECTURE §13). Used for product photos, content images, and customers' inspiration photos.
+ * (ARCHITECTURE §13). Used for product photos, content images, and customers' reference photos.
  *
  * `value` holds verified image references; the parent form owns it.
  * Private purposes ("inquiry", "cart-reference") cannot be shown through the public image
@@ -113,7 +113,7 @@ export function ImageUploader<T extends UploaderImage>({ purpose, value, onChang
   return (
     <div className={className}>
       {label ? (
-        <p id={`${id}-label`} className="text-sm font-medium text-espresso">
+        <p id={`${id}-label`} className="text-sm font-medium text-espresso [html:has([data-theme=noir])_&]:text-fg-80">
           {label}
         </p>
       ) : null}
@@ -127,32 +127,33 @@ export function ImageUploader<T extends UploaderImage>({ purpose, value, onChang
                 previews[image.publicId] ? (
                   <img src={previews[image.publicId]} alt="" className="absolute inset-0 size-full object-cover" />
                 ) : (
-                  <div className="absolute inset-0 grid place-items-center p-2 text-center text-xs text-cocoa">Image attached</div>
+                  <div className="absolute inset-0 grid place-items-center p-2 text-center text-xs text-cocoa [html:has([data-theme=noir])_&]:text-sm">Image attached</div>
                 )
               ) : (
                 <MediaImg image={{ ...image, alt: image.alt ?? "" }} sizes="200px" fill alt="" />
               )}
-              {sortable && index === 0 ? <span className="absolute left-1.5 top-1.5 rounded-full bg-deep/80 px-2 py-0.5 text-[0.6875rem] font-medium text-ivory">Main</span> : null}
+              {sortable && index === 0 ? <span className="absolute left-1.5 top-1.5 rounded-full bg-deep/80 px-2 py-0.5 text-[0.6875rem] font-medium text-ivory [html:has([data-theme=noir])_&]:bg-noir/80 [html:has([data-theme=noir])_&]:text-sm [html:has([data-theme=noir])_&]:text-fg">Main</span> : null}
+              {/* Noir: the round buttons carry a hairline, as a dark disc on the dark tile has no edge there. */}
               <div className="absolute inset-x-1.5 bottom-1.5 flex items-center justify-between gap-1">
                 {sortable ? (
                   <span className="flex gap-1">
-                    <button type="button" onClick={() => move(index, -1)} disabled={disabled || index === 0} aria-label="Move earlier" className="grid size-8 place-items-center rounded-full bg-white/95 text-espresso shadow-card disabled:opacity-40">
+                    <button type="button" onClick={() => move(index, -1)} disabled={disabled || index === 0} aria-label="Move earlier" className="grid size-8 place-items-center rounded-full bg-white/95 text-espresso shadow-card disabled:opacity-40 [html:has([data-theme=noir])_&]:shadow-[inset_0_0_0_1px_var(--color-hair-16)]">
                       <ArrowLeft className="size-3.5" />
                     </button>
-                    <button type="button" onClick={() => move(index, 1)} disabled={disabled || index === value.length - 1} aria-label="Move later" className="grid size-8 place-items-center rounded-full bg-white/95 text-espresso shadow-card disabled:opacity-40">
+                    <button type="button" onClick={() => move(index, 1)} disabled={disabled || index === value.length - 1} aria-label="Move later" className="grid size-8 place-items-center rounded-full bg-white/95 text-espresso shadow-card disabled:opacity-40 [html:has([data-theme=noir])_&]:shadow-[inset_0_0_0_1px_var(--color-hair-16)]">
                       <ArrowRight className="size-3.5" />
                     </button>
                   </span>
                 ) : (
                   <span />
                 )}
-                <button type="button" onClick={() => onChange(value.filter((_, position) => position !== index))} disabled={disabled} aria-label={`Remove image ${index + 1}`} className="grid size-8 place-items-center rounded-full bg-white/95 text-danger shadow-card">
+                <button type="button" onClick={() => onChange(value.filter((_, position) => position !== index))} disabled={disabled} aria-label={`Remove image ${index + 1}`} className="relative grid size-8 place-items-center rounded-full bg-white/95 text-danger shadow-card after:absolute after:-inset-1.5 [html:has([data-theme=noir])_&]:shadow-[inset_0_0_0_1px_var(--color-hair-16)]">
                   <Trash2 className="size-3.5" />
                 </button>
               </div>
             </div>
             {withAlt ? (
-              <label className="flex flex-col gap-1 text-xs font-medium text-cocoa">
+              <label className="flex flex-col gap-1 text-xs font-medium text-cocoa [html:has([data-theme=noir])_&]:text-sm">
                 Describe this photo
                 <input
                   type="text"
@@ -161,14 +162,14 @@ export function ImageUploader<T extends UploaderImage>({ purpose, value, onChang
                   disabled={disabled}
                   onChange={(event) => patch(index, { alt: event.target.value })}
                   placeholder="What does it show?"
-                  className="min-h-10 rounded-control border border-line-strong bg-white px-3 text-base font-normal text-espresso"
+                  className="min-h-10 rounded-control border border-line-strong bg-white px-3 text-base font-normal text-espresso [html:has([data-theme=noir])_&]:min-h-12 [html:has([data-theme=noir])_&]:bg-noir-sunken [html:has([data-theme=noir])_&]:bg-clip-padding"
                 />
               </label>
             ) : null}
             {withFocus ? (
-              <label className="flex flex-col gap-1 text-xs font-medium text-cocoa">
+              <label className="flex flex-col gap-1 text-xs font-medium text-cocoa [html:has([data-theme=noir])_&]:text-sm">
                 Crop focus: {image.focusY === undefined || image.focusY === 50 ? "centre" : image.focusY < 50 ? "towards top" : "towards bottom"}
-                <input type="range" min={0} max={100} step={5} value={image.focusY ?? 50} disabled={disabled} onChange={(event) => patch(index, { focusY: Number(event.target.value) })} className="accent-[var(--color-espresso)]" />
+                <input type="range" min={0} max={100} step={5} value={image.focusY ?? 50} disabled={disabled} onChange={(event) => patch(index, { focusY: Number(event.target.value) })} className="accent-[var(--color-espresso)] [html:has([data-theme=noir])_&]:accent-gold-bright" />
               </label>
             ) : null}
           </li>
@@ -181,6 +182,8 @@ export function ImageUploader<T extends UploaderImage>({ purpose, value, onChang
               className={cn(
                 "flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-control border border-dashed border-line-strong bg-white p-2 text-center text-sm font-medium text-cocoa transition-colors hover:border-espresso hover:text-espresso",
                 "focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-champagne-ink",
+                // Noir: the sunken fill of the other form controls.
+                "[html:has([data-theme=noir])_&]:bg-noir-sunken [html:has([data-theme=noir])_&]:bg-clip-padding",
                 (disabled || uploading > 0) && "pointer-events-none opacity-60",
               )}
             >

@@ -11,6 +11,7 @@ import { useCart } from "@/components/cart/cart-context";
 import { EmptyState } from "@/components/data/empty-state";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toaster";
+import { GoldDot } from "@/components/noir/surface";
 
 /** A notification as the page passes it: plain data, dates as ISO strings. */
 export type NotificationItem = { id: string; type: NotificationType; title: string; body: string; href: string | null; read: boolean; createdAt: string };
@@ -86,22 +87,27 @@ function Row({ item }: { item: NotificationItem }) {
     });
 
   return (
-    <li className={cn("flex min-w-0 gap-3 rounded-panel border p-3.5 2xs:gap-4 2xs:p-4", read ? "border-line bg-white" : "border-blush bg-blush-soft")}>
-      <span aria-hidden className={cn("hidden size-10 shrink-0 place-items-center rounded-full 2xs:grid", read ? "bg-ivory-deep text-cocoa" : "bg-blush text-espresso")}>
-        <Icon className="size-[1.125rem]" />
+    <li className={cn("flex min-w-0 gap-3 rounded-2xl border bg-noir-raised p-4 2xs:gap-4 sm:p-5", read ? "border-hair-10" : "border-hair-gold-soft")}>
+      <span aria-hidden className={cn("hidden size-10 shrink-0 place-items-center rounded-full border 2xs:grid", read ? "border-hair-10 bg-noir-sunken text-fg-60" : "border-hair-gold-soft bg-noir-tile text-gold-bright")}>
+        <Icon className="size-[1.125rem]" strokeWidth={1.75} />
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-          <p className={cn("min-w-0 break-anywhere text-espresso", read ? "font-medium" : "font-semibold")}>
-            {read ? null : <span className="sr-only">Unread: </span>}
+          <p className={cn("min-w-0 break-anywhere", read ? "text-fg-80" : "font-medium text-fg")}>
+            {read ? null : (
+              <>
+                <GoldDot className="mr-2 align-middle" />
+                <span className="sr-only">Unread: </span>
+              </>
+            )}
             {item.title}
           </p>
-          <time dateTime={item.createdAt} className="shrink-0 text-xs text-muted">
+          <time dateTime={item.createdAt} className="shrink-0 text-sm text-fg-60">
             {formatInstant(item.createdAt)}
           </time>
         </div>
-        {item.body ? <p className="mt-0.5 text-sm break-anywhere text-cocoa">{item.body}</p> : null}
-        <div className="mt-2 flex flex-col gap-1 2xs:flex-row 2xs:flex-wrap 2xs:gap-2">
+        {item.body ? <p className="mt-1 break-anywhere text-fg-60">{item.body}</p> : null}
+        <div className="mt-3 flex flex-col gap-2 2xs:flex-row 2xs:flex-wrap">
           {href ? (
             <Button variant="secondary" size="sm" className="min-h-11" onClick={open} loading={pending}>
               View
@@ -109,7 +115,7 @@ function Row({ item }: { item: NotificationItem }) {
           ) : null}
           {!read ? (
             <Button
-              variant="ghost"
+              variant="soft"
               size="sm"
               className="min-h-11"
               disabled={pending}

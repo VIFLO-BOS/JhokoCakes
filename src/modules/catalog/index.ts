@@ -420,6 +420,20 @@ export function getPriceRange(categorySlug?: string): Promise<{ min: number; max
   return readPriceRangeCached(categorySlug ?? null);
 }
 
+export type MenuFacts = { productCount: number; shortestLeadTimeHours: number | null };
+
+async function readMenuFacts(): Promise<MenuFacts> {
+  const [row] = await (await col("products")).aggregate<{ count: number; lead: number | null }>([{ $match: await listedFilter() }, { $group: { _id: null, count: { $sum: 1 }, lead: { $min: "$availability.leadTimeHours" } } }]).toArray();
+  return { productCount: row?.count ?? 0, shortestLeadTimeHours: typeof row?.lead === "number" ? row.lead : null };
+}
+
+const readMenuFactsCached = cached(readMenuFacts, ["products:menu-facts"], { tags: [tags.products] });
+
+/** How many products are listed, and the least notice any of them needs (null with no products). For the figures on the home page. */
+export function getMenuFacts(): Promise<MenuFacts> {
+  return readMenuFactsCached();
+}
+
 /** Every listed product's slug and last change, for the sitemap. */
 export async function listProductSlugs(): Promise<{ slug: string; updatedAt: Date }[]> {
   const docs = await (await col("products")).find(await listedFilter(), { projection: { slug: 1, updatedAt: 1 } }).toArray();

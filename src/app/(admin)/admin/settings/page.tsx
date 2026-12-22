@@ -49,7 +49,7 @@ const PATH = "/admin/settings";
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
   const tab = readEnum(await searchParams, "tab", TAB_KEYS) ?? "business";
   const label = TABS.find((entry) => entry.key === tab)?.label ?? "Business";
-  return { title: `${label} · Settings` };
+  return { title: `${label} | Settings` };
 }
 
 function changeView(change: SettingsChange): SettingsChangeView {

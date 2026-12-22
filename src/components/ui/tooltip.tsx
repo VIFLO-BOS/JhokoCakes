@@ -25,6 +25,8 @@ export function TooltipContent({ className, sideOffset = 6, ...props }: TooltipC
         className={cn(
           "z-50 max-w-[min(15rem,calc(100vw-1.5rem))] rounded-control bg-deep px-3 py-2 text-xs leading-snug text-ivory shadow-overlay",
           "animate-in duration-150 ease-brand fade-in data-[state=closed]:animate-out data-[state=closed]:fade-out",
+          // Noir: a dark tile with pale 14px text (the overlay shadow adds its hairline), not a pale box.
+          "[html:has([data-theme=noir])_&]:bg-noir-tile [html:has([data-theme=noir])_&]:text-sm [html:has([data-theme=noir])_&]:text-fg",
           className,
         )}
         {...props}

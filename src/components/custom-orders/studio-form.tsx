@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, CircleAlert, Store, Truck } from "lucide-react";
+import { Check, CircleAlert, Store, Truck } from "lucide-react";
 import { useCallback, useId, useMemo, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { Controller, useForm, useWatch, type FieldErrors, type Resolver, type UseFormReturn } from "react-hook-form";
 import { formatDateKey } from "@/lib/dates";
@@ -11,9 +11,7 @@ import { zodResolver } from "@/lib/zod-resolver";
 import { submitInquiry } from "@/modules/custom-orders/actions";
 import { CAKE_TYPES, CAKE_TYPE_LABELS, EVENT_TYPES, EVENT_TYPE_LABELS, type CakeType } from "@/modules/custom-orders/types";
 import type { BakeryContact } from "@/modules/custom-orders";
-import { FitLabel } from "@/components/checkout/fit-label";
-import { ArrowButton, ArrowLink } from "@/components/brand/arrow-button";
-import { ChoiceCard } from "@/components/checkout/choice-card";
+import { StepDisc, inlineLink } from "@/components/content/parts";
 import { BakeryContactLinks } from "@/components/custom-orders/contact-links";
 import { PREFERRED_CONTACT_LABELS } from "@/components/custom-orders/format";
 import { StudioReview } from "@/components/custom-orders/studio-review";
@@ -23,13 +21,13 @@ import { FormRootError, applyActionErrors } from "@/components/forms/form";
 import { MoneyField } from "@/components/forms/money-input";
 import { TagInput } from "@/components/forms/tag-input";
 import { ImageUploader } from "@/components/media/image-uploader";
+import { PillButton, PillLink } from "@/components/noir/pill-button";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { RadioGroup } from "@/components/ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "@/components/ui/toaster";
 
 /**
- * The Custom Order Studio (ARCHITECTURE §11.1 step 1): one form in six steps. Every step keeps
+ * The custom order form (ARCHITECTURE §11.1 step 1): one form in six steps. Every step keeps
  * what was typed when the customer goes back, each step is checked before the next opens, and a
  * problem the server finds sends the customer to the step that holds it.
  */
@@ -82,6 +80,27 @@ function stepsWithErrors(errors: FieldErrors<StudioValues>): Set<number> {
   return new Set(Object.keys(errors).filter((key) => key !== "root").map(stepOfPath));
 }
 
+/**
+ * One option of a radio group drawn as a card: the whole card is the label, so it is easy to tap.
+ * The chosen card has a gold rim and a lighter fill, and also a filled radio dot and a tick, so
+ * the choice never rests on colour alone.
+ */
+function ChoiceCard({ id, value, checked, children }: { id: string; value: string; checked: boolean; children: ReactNode }) {
+  return (
+    <label
+      htmlFor={id}
+      className={cn(
+        "relative flex min-h-12 min-w-0 cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors duration-200",
+        checked ? "border-hair-gold-strong bg-noir-tile" : "border-hair-16 bg-noir-sunken hover:border-hair-35",
+      )}
+    >
+      <RadioGroupItem id={id} value={value} className="mt-0.5 border-hair-35 bg-noir-sunken data-[state=checked]:border-gold-bright [&>span]:bg-gold-bright" />
+      <span className="min-w-0 flex-1">{children}</span>
+      {checked ? <Check aria-hidden="true" strokeWidth={2} className="mt-0.5 size-5 shrink-0 text-gold-bright" /> : null}
+    </label>
+  );
+}
+
 /** A set of choice cards under one legend, bound to the form. */
 function ChoiceField({
   form,
@@ -105,14 +124,14 @@ function ChoiceField({
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
   return (
     <fieldset className="min-w-0">
-      <legend id={`${id}-legend`} className="max-w-full font-semibold break-anywhere text-espresso">
+      <legend id={`${id}-legend`} className="max-w-full font-medium break-anywhere text-fg">
         {legend}
         <span aria-hidden="true" className="text-danger">
           {" *"}
         </span>
       </legend>
       {hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-sm text-muted">
+        <p id={`${id}-hint`} className="mt-1 text-sm text-fg-60">
           {hint}
         </p>
       ) : null}
@@ -278,46 +297,42 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
 
   if (sent) {
     return (
-      <div ref={topRef} className="min-w-0 scroll-mt-24">
-        <section aria-labelledby={`${uid}-sent-title`} className="rounded-card bg-white p-4 shadow-card 2xs:p-5 sm:p-8">
-          <span aria-hidden className="grid size-14 place-items-center rounded-full bg-success-soft text-success">
+      <div ref={topRef} className="min-w-0 scroll-mt-4">
+        <section aria-labelledby={`${uid}-sent-title`} className="card-noir glow-foot p-4 2xs:p-6 min-[50.625rem]:p-8">
+          <span aria-hidden="true" className="grid size-14 place-items-center rounded-full border border-success/25 bg-success-soft text-success">
             <Check className="size-7" />
           </span>
-          <h2 id={`${uid}-sent-title`} tabIndex={-1} className="text-h2 mt-4 outline-none">
+          <h2 id={`${uid}-sent-title`} tabIndex={-1} className="text-card-title mt-6 text-fg outline-none">
             Your request is with us
           </h2>
-          <p className="text-body-lg mt-3 text-cocoa">
-            Your reference is <span className="font-semibold break-anywhere text-espresso">{sent.reference}</span>. Keep it handy if you contact us.
+          <p className="mt-4 text-lead text-fg-80">
+            Your reference is <span className="font-medium break-anywhere text-fg">{sent.reference}</span>. Keep it handy if you contact us.
           </p>
-          <h3 className="text-title mt-8">What happens next</h3>
-          <ol className="mt-3 flex flex-col gap-3 text-[0.9375rem] text-cocoa">
+          <h3 className="text-item-title mt-10 text-fg">What happens next</h3>
+          <ol className="mt-5 flex flex-col gap-4 text-fg-80">
             {[
               <>
-                We have emailed a copy to <span className="font-medium break-anywhere text-espresso">{sent.email}</span>, with a private link to your request.
+                We have emailed a copy to <span className="font-medium break-anywhere text-fg">{sent.email}</span>, with a private link to your request.
               </>,
-              <>Our cake artists read your brief and reply on your request page with any questions or ideas.</>,
-              <>When everything is clear, we send a quotation. Accept it and pay the deposit to secure your date.</>,
+              <>We read your request and reply on your request page with any questions or ideas.</>,
+              <>When everything is clear, we send a quotation. Accept it and pay the deposit to book your date.</>,
             ].map((text, index) => (
               <li key={index} className="flex gap-3">
-                <span aria-hidden className="grid size-7 shrink-0 place-items-center rounded-full bg-blush text-sm font-semibold text-espresso">
-                  {index + 1}
-                </span>
+                <StepDisc>{index + 1}</StepDisc>
                 <span className="min-w-0 pt-0.5">{text}</span>
               </li>
             ))}
           </ol>
-          <div className="mt-8 flex flex-col gap-2 2xs:flex-row 2xs:flex-wrap">
-            <ArrowLink href={sent.path} size="lg">
-              <FitLabel short="View request" full="View your request" />
-            </ArrowLink>
+          <div className="mt-10 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
+            <PillLink href={sent.path}>View your request</PillLink>
             {sent.accountPath ? (
-              <Button asChild variant="secondary" size="lg">
-                <Link href={sent.accountPath}>See it in your account</Link>
-              </Button>
+              <PillLink href={sent.accountPath} variant="outline">
+                See it in your account
+              </PillLink>
             ) : null}
-            <Button variant="ghost" size="lg" onClick={startAgain}>
+            <PillButton variant="ghost" onClick={startAgain}>
               Start another request
-            </Button>
+            </PillButton>
           </div>
         </section>
       </div>
@@ -327,32 +342,37 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
   const current = STUDIO_STEPS[step]!;
 
   return (
-    <div ref={topRef} className="min-w-0 scroll-mt-24">
-      <nav aria-label="Request steps" className="mb-5">
-        <p className="text-sm font-medium text-cocoa">
+    <div ref={topRef} className="min-w-0 scroll-mt-4">
+      <nav aria-label="Request steps" className="mb-6">
+        <p className="font-medium text-fg-80">
           Step {step + 1} of {STUDIO_STEPS.length}
           <span className="sm:hidden">: {current.title}</span>
         </p>
-        <div aria-hidden className="mt-2 grid gap-1" style={{ gridTemplateColumns: `repeat(${STUDIO_STEPS.length}, minmax(0, 1fr))` }}>
+        {/* Thin gold bars: the steps reached so far. */}
+        <div aria-hidden="true" className="mt-3 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${STUDIO_STEPS.length}, minmax(0, 1fr))` }}>
           {STUDIO_STEPS.map((item, index) => (
-            <span key={item.key} className={cn("h-1.5 rounded-full", index <= step ? "bg-deep" : "bg-line-strong")} />
+            <span key={item.key} className={cn("h-1 rounded-full", index <= step ? "bg-gold-bright" : "bg-hair-16")} />
           ))}
         </div>
-        <ol className="mt-4 hidden gap-2 sm:grid sm:grid-cols-3 xl:grid-cols-6">
+        <ol className="mt-4 hidden gap-x-2 gap-y-1 sm:grid sm:grid-cols-3 xl:grid-cols-6">
           {STUDIO_STEPS.map((item, index) => {
             const reachable = index <= furthest && index !== step;
             const hasProblem = problemSteps.has(index);
             const content = (
               <>
-                <span
-                  aria-hidden
-                  className={cn(
-                    "grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold",
-                    index === step ? "bg-deep text-ivory" : hasProblem ? "bg-danger text-white" : index <= furthest ? "bg-blush text-espresso" : "border border-line-strong text-muted",
-                  )}
-                >
-                  {hasProblem && index !== step ? "!" : index + 1}
-                </span>
+                {index === step ? (
+                  <StepDisc>{index + 1}</StepDisc>
+                ) : (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "grid size-7 shrink-0 place-items-center rounded-full border font-display text-sm leading-none font-medium",
+                      hasProblem ? "border-danger bg-danger-soft text-danger" : index <= furthest ? "border-hair-gold bg-noir-tile text-fg" : "border-hair-16 text-fg-60",
+                    )}
+                  >
+                    {hasProblem ? "!" : index + 1}
+                  </span>
+                )}
                 <span className="min-w-0 break-anywhere">{item.title}</span>
                 {hasProblem ? <span className="sr-only"> (needs attention)</span> : null}
               </>
@@ -360,11 +380,11 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
             return (
               <li key={item.key} className="min-w-0">
                 {reachable ? (
-                  <button type="button" onClick={() => show(index, hasProblem ? "problem" : "heading")} className="flex min-h-11 w-full items-center gap-2 rounded-control px-2 text-left text-sm font-medium text-espresso hover:bg-ivory-deep">
+                  <button type="button" onClick={() => show(index, hasProblem ? "problem" : "heading")} className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left text-sm font-medium text-fg-80 transition-colors duration-200 hover:bg-fg/5 hover:text-fg">
                     {content}
                   </button>
                 ) : (
-                  <span aria-current={index === step ? "step" : undefined} aria-disabled={index > furthest || undefined} className={cn("flex min-h-11 items-center gap-2 px-2 text-sm", index === step ? "font-semibold text-espresso" : "text-muted")}>
+                  <span aria-current={index === step ? "step" : undefined} aria-disabled={index > furthest || undefined} className={cn("flex min-h-11 items-center gap-2.5 px-2 text-sm", index === step ? "font-medium text-fg" : "text-fg-60")}>
                     {content}
                   </span>
                 )}
@@ -375,23 +395,23 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
       </nav>
 
       <form onSubmit={onSubmit} noValidate aria-labelledby={`${uid}-step-title`} className="min-w-0">
-        <section className="min-w-0 rounded-card bg-white p-4 shadow-card 2xs:p-5 sm:p-8">
-          <h2 id={`${uid}-step-title`} tabIndex={-1} className="text-h3 outline-none">
+        <section className="card-noir glow-foot min-w-0 p-4 2xs:p-6 min-[50.625rem]:p-8">
+          <h2 id={`${uid}-step-title`} tabIndex={-1} className="text-card-title text-fg outline-none">
             <span className="sr-only">
               Step {step + 1} of {STUDIO_STEPS.length}:{" "}
             </span>
             {current.title}
           </h2>
-          <p className="mt-1 text-sm text-cocoa">{current.description}</p>
+          <p className="mt-2 text-fg-60">{current.description}</p>
 
           <div className="mt-6 grid min-w-0 gap-6">
             {step === 0 ? (
               <>
-                <ChoiceField form={form} name="eventType" legend="What are you celebrating?" className="xs:grid-cols-2">
+                <ChoiceField form={form} name="eventType" legend="What is the occasion?" className="xs:grid-cols-2">
                   {(selected) =>
                     EVENT_TYPES.map((type) => (
                       <ChoiceCard key={type} id={`${uid}-event-${type}`} value={type} checked={selected === type}>
-                        <span className="block font-medium break-anywhere text-espresso">{EVENT_TYPE_LABELS[type]}</span>
+                        <span className="block font-medium break-anywhere text-fg">{EVENT_TYPE_LABELS[type]}</span>
                       </ChoiceCard>
                     ))
                   }
@@ -410,9 +430,9 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
                   <TextField form={form} name="eventTime" label="Time" type="time" optional hint="When the cake should be ready or arrive." />
                 </FormGrid>
                 {eventDateError ? (
-                  <Alert tone="info" title="Celebrating sooner?">
+                  <Alert tone="info" title="If your date is sooner">
                     Contact us directly and we will do our best to help.
-                    <BakeryContactLinks contact={setup.contact} className="mt-3" />
+                    <BakeryContactLinks contact={setup.contact} tone="noir" className="mt-3" />
                   </Alert>
                 ) : null}
               </>
@@ -432,8 +452,8 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
                   {(selected) =>
                     CAKE_TYPES.map((type) => (
                       <ChoiceCard key={type} id={`${uid}-cake-${type}`} value={type} checked={selected === type}>
-                        <span className="block font-medium text-espresso">{CAKE_TYPE_LABELS[type]}</span>
-                        <span className="mt-0.5 block text-sm text-cocoa">{CAKE_TYPE_HINTS[type]}</span>
+                        <span className="block font-medium text-fg">{CAKE_TYPE_LABELS[type]}</span>
+                        <span className="mt-0.5 block text-sm text-fg-60">{CAKE_TYPE_HINTS[type]}</span>
                       </ChoiceCard>
                     ))
                   }
@@ -452,7 +472,7 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
                   </ControlledField>
                   {setup.flavourSuggestions.length ? (
                     <div className="mt-3">
-                      <p id={`${uid}-flavour-ideas`} className="text-sm text-muted">
+                      <p id={`${uid}-flavour-ideas`} className="text-sm text-fg-60">
                         Our usual flavours
                       </p>
                       <ul aria-labelledby={`${uid}-flavour-ideas`} className="mt-2 flex flex-wrap gap-2">
@@ -467,12 +487,13 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
                                 onClick={() =>
                                   form.setValue("flavours", chosen ? flavours.filter((item) => item.toLowerCase() !== flavour.toLowerCase()) : [...flavours, flavour], { shouldDirty: true, shouldValidate: true })
                                 }
+                                // A chosen flavour has a gold rim, a lighter fill and a tick.
                                 className={cn(
-                                  "inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors duration-150 ease-brand disabled:opacity-50",
-                                  chosen ? "border-deep bg-deep text-ivory" : "border-line-strong bg-white text-espresso not-disabled:hover:border-espresso",
+                                  "inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-4 font-medium tracking-[-0.04em] transition-colors duration-200 disabled:opacity-50",
+                                  chosen ? "border-hair-gold-strong bg-noir-tile text-fg" : "border-hair-16 bg-fg/5 text-fg-80 not-disabled:hover:border-gold-shade",
                                 )}
                               >
-                                {chosen ? <Check className="size-3.5 shrink-0" aria-hidden /> : null}
+                                {chosen ? <Check className="size-4 shrink-0 text-gold-bright" aria-hidden="true" /> : null}
                                 <span className="min-w-0 break-anywhere">{flavour}</span>
                               </button>
                             </li>
@@ -494,7 +515,7 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
                   required
                   rows={6}
                   maxLength={3000}
-                  hint="The theme, shape, style and decorations. Anything you have seen and loved."
+                  hint="The theme, shape, style and decorations. Mention anything you have seen and liked."
                   placeholder="For example: a two-tier white cake with fresh pink roses cascading down one side, and a gold topper."
                 />
                 <ControlledField form={form} name="colours" label="Colours" optional hint="Press Enter after each colour.">
@@ -513,7 +534,7 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
                         value={field.value}
                         onChange={field.onChange}
                         max={5}
-                        label="Inspiration photos (optional)"
+                        label="Reference photos (optional)"
                         hint="Up to five photos: JPEG, PNG, WebP or HEIC, 8 MB each. Only you and our team can see them."
                       />
                     )}
@@ -530,8 +551,8 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
             {step === 3 ? (
               <>
                 <fieldset className="min-w-0">
-                  <legend className="font-semibold text-espresso">Your budget</legend>
-                  <p className="mt-1 text-sm text-muted">Optional. A range helps us suggest what is possible; leave it blank if you would rather we advise.</p>
+                  <legend className="font-medium text-fg">Your budget</legend>
+                  <p className="mt-1 text-sm text-fg-60">Optional. A range helps us suggest what is possible; leave it blank if you would rather we advise.</p>
                   <FormGrid className="mt-4">
                     <MoneyField form={form} name="budgetMin" label="From" optional placeholder="50,000" />
                     <MoneyField form={form} name="budgetMax" label="Up to" optional placeholder="80,000" />
@@ -541,18 +562,18 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
                   {(selected) => (
                     <>
                       <ChoiceCard id={`${uid}-pickup`} value="PICKUP" checked={selected === "PICKUP"}>
-                        <span className="flex items-center gap-2 font-medium text-espresso">
-                          <Store className="size-[1.125rem] shrink-0" aria-hidden />
+                        <span className="flex items-center gap-2 font-medium text-fg">
+                          <Store className="size-[1.125rem] shrink-0 text-gold-bright" strokeWidth={1.5} aria-hidden="true" />
                           Pickup
                         </span>
-                        <span className="mt-0.5 block text-sm text-cocoa">Collect it from our studio</span>
+                        <span className="mt-0.5 block text-sm text-fg-60">Collect it from our kitchen</span>
                       </ChoiceCard>
                       <ChoiceCard id={`${uid}-delivery`} value="DELIVERY" checked={selected === "DELIVERY"}>
-                        <span className="flex items-center gap-2 font-medium text-espresso">
-                          <Truck className="size-[1.125rem] shrink-0" aria-hidden />
+                        <span className="flex items-center gap-2 font-medium text-fg">
+                          <Truck className="size-[1.125rem] shrink-0 text-gold-bright" strokeWidth={1.5} aria-hidden="true" />
                           Delivery
                         </span>
-                        <span className="mt-0.5 block text-sm text-cocoa">We bring it to your venue; the fee is in your quotation</span>
+                        <span className="mt-0.5 block text-sm text-fg-60">We bring it to your venue; the fee is in your quotation</span>
                       </ChoiceCard>
                     </>
                   )}
@@ -575,12 +596,12 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
             {step === 4 ? (
               <>
                 {signedIn ? (
-                  <p className="text-sm text-cocoa">We have filled in your account details. Change them if this request is for someone else.</p>
+                  <p className="text-fg-80">We have filled in your account details. Change them if this request is for someone else.</p>
                 ) : (
-                  <p className="text-sm text-cocoa">
-                    No account needed. Already have one?{" "}
-                    <Link href="/login?next=%2Fcustom-order" className="font-medium text-espresso underline underline-offset-4">
-                      Sign in
+                  <p className="text-fg-80">
+                    You do not need an account. If you have one,{" "}
+                    <Link href="/login?next=%2Fcustom-order" className={inlineLink}>
+                      sign in
                     </Link>{" "}
                     to keep your requests together. What you have entered here is not saved if you leave.
                   </p>
@@ -594,8 +615,8 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
                   {(selected) =>
                     (["whatsapp", "phone", "email"] as const).map((way) => (
                       <ChoiceCard key={way} id={`${uid}-contact-${way}`} value={way} checked={selected === way}>
-                        <span className="block font-medium text-espresso">{PREFERRED_CONTACT_LABELS[way]}</span>
-                        <span className="mt-0.5 block text-sm text-cocoa">{CONTACT_HINTS[way]}</span>
+                        <span className="block font-medium text-fg">{PREFERRED_CONTACT_LABELS[way]}</span>
+                        <span className="mt-0.5 block text-sm text-fg-60">{CONTACT_HINTS[way]}</span>
                       </ChoiceCard>
                     ))
                   }
@@ -611,7 +632,7 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
               <>
                 <StudioReview values={form.getValues()} onChange={(index) => show(index, "heading")} />
                 {problemSteps.size > 0 && [...problemSteps].some((index) => index < LAST_STEP) ? (
-                  <Alert tone="danger" role="alert" icon={<CircleAlert aria-hidden className="size-5" />}>
+                  <Alert tone="danger" role="alert" icon={<CircleAlert aria-hidden="true" className="size-5" />}>
                     Some details need another look. Use the steps above to fix them.
                   </Alert>
                 ) : null}
@@ -620,22 +641,18 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
             ) : null}
           </div>
 
-          <div className="mt-8 flex flex-col gap-2 border-t border-line pt-6 xs:flex-row-reverse xs:items-center xs:justify-between">
+          <div className="mt-8 flex flex-col gap-3 border-t border-hair-10 pt-6 xs:flex-row-reverse xs:items-center xs:justify-between">
             {step < LAST_STEP ? (
-              <Button type="submit" size="lg" className="w-full xs:w-auto">
-                Continue
-                <ArrowRight aria-hidden />
-              </Button>
+              <PillButton type="submit">Continue</PillButton>
             ) : (
-              <ArrowButton type="submit" size="lg" className="w-full xs:w-auto" disabled={pending} aria-busy={pending || undefined}>
-                {pending ? <FitLabel short="Sending…" full="Sending your request…" /> : <FitLabel short="Send" full="Send my request" />}
-              </ArrowButton>
+              <PillButton type="submit" disabled={pending} aria-busy={pending || undefined}>
+                {pending ? "Sending your request" : "Send my request"}
+              </PillButton>
             )}
             {step > 0 ? (
-              <Button variant="ghost" size="lg" onClick={back} disabled={pending} className="w-full xs:w-auto">
-                <ArrowLeft aria-hidden />
+              <PillButton variant="ghost" onClick={back} disabled={pending}>
                 Back
-              </Button>
+              </PillButton>
             ) : null}
           </div>
         </section>

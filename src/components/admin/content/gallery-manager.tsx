@@ -58,8 +58,9 @@ export function GalleryManager({ items, samplesHidden, homeSectionOn }: GalleryM
 
   const samples = items.filter((item) => item.isSample).length;
   const visible = rows.filter((row) => row.isPublished && !(samplesHidden && row.isSample));
-  // The homepage shows the first six photos visitors can see, and only when there are at least three.
-  const onHomepage = new Set(homeSectionOn && visible.length >= 3 ? visible.slice(0, 6).map((row) => row.id) : []);
+  // The homepage shows the first five photos visitors can see; with fewer than five, the first three.
+  const homeCount = visible.length >= 5 ? 5 : Math.min(visible.length, 3);
+  const onHomepage = new Set(homeSectionOn ? visible.slice(0, homeCount).map((row) => row.id) : []);
 
   return (
     <section aria-labelledby="gallery-heading" className="grid min-w-0 gap-4">
@@ -74,7 +75,7 @@ export function GalleryManager({ items, samplesHidden, homeSectionOn }: GalleryM
               gallery page
             </a>{" "}
             in this order.{" "}
-            {homeSectionOn ? "The homepage shows the first six visible photos, once at least three are visible." : "The homepage’s gallery section is turned off (Homepage tab), so no photos show there."}{" "}
+            {homeSectionOn ? "The homepage shows the first five visible photos, or the first three when fewer than five are visible." : "The homepage’s gallery section is turned off (Homepage tab), so no photos show there."}{" "}
             {pluralise(items.length, "photo")} in all, {visible.length} visible to visitors.
           </p>
         </div>
@@ -179,7 +180,7 @@ function GalleryDialog({ open, onOpenChange, item }: { open: boolean; onOpenChan
       open={open}
       onOpenChange={onOpenChange}
       title={item ? "Edit gallery photo" : "Add a gallery photo"}
-      description="Shown on the gallery page, and on the homepage when it is among the first six."
+      description="Shown on the gallery page, and on the homepage when it is among the first five."
       pending={pending}
       onSubmit={submit}
       submitLabel={item ? "Save photo" : "Add photo"}

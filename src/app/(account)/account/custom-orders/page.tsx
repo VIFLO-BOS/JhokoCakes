@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/server/auth/session";
 import { OPEN_INQUIRY_STATUSES, listInquiriesForCustomer } from "@/modules/custom-orders";
+import { ACCOUNT_NOTE, AccountHeader } from "@/components/account/account-header";
 import { RequestsTable } from "@/components/account/requests-table";
-import { ArrowLink } from "@/components/brand/arrow-button";
-import { PageHeader } from "@/components/data/page-header";
+import { PillLink } from "@/components/noir/pill-button";
 
 export const metadata: Metadata = { title: "Custom orders" };
 
@@ -15,19 +15,19 @@ export default async function AccountCustomOrdersPage() {
 
   return (
     <div className="min-w-0">
-      <PageHeader
+      <AccountHeader
         title="Custom orders"
-        description="Your requests for celebration cakes: the brief you sent, our conversation, quotations and the orders they became."
-        actions={requests.length ? <ArrowLink href="/custom-order">New request</ArrowLink> : undefined}
+        lead="Your custom cake requests: what you sent, our messages, quotations and the orders they became."
+        actions={requests.length ? <PillLink href="/custom-order">New request</PillLink> : undefined}
       />
       {requests.length ? (
-        <p className="mb-4 text-sm text-muted">
+        <p className={`${ACCOUNT_NOTE} mb-4`}>
           {requests.length.toLocaleString("en-NG")} {requests.length === 1 ? "request" : "requests"}
-          {open ? ` · ${open} in progress` : ""}
+          {open ? `, ${open} in progress` : ""}
         </p>
       ) : null}
       <RequestsTable rows={requests} />
-      {requests.length >= 100 ? <p className="mt-4 text-sm text-muted">Showing your 100 most recent requests. Contact us for anything older.</p> : null}
+      {requests.length >= 100 ? <p className={`${ACCOUNT_NOTE} mt-4`}>Showing your 100 most recent requests. Contact us for anything older.</p> : null}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Clock } from "lucide-react";
 import { Badge, type BadgeSize, type BadgeTone } from "@/components/ui/badge";
 import { humanise } from "@/lib/utils";
 
@@ -108,6 +109,8 @@ export function StatusBadge({ kind, status, size, className }: StatusBadgeProps)
   const { label, tone } = styleOf(kind, status);
   return (
     <Badge tone={tone} size={size} className={className}>
+      {/* Noir only: amber sits close to the brand's gold there, so a "waiting" status also carries a clock. Admin does not show it. */}
+      {tone === "warning" ? <Clock aria-hidden="true" className="hidden [html:has([data-theme=noir])_&]:block" /> : null}
       {label}
     </Badge>
   );

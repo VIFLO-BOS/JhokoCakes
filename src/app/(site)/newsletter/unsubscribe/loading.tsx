@@ -1,5 +1,5 @@
-import { FormPageSkeleton } from "@/components/checkout/page-skeleton";
+import { FormSkeleton } from "@/components/content/content-skeleton";
 
 export default function UnsubscribeLoading() {
-  return <FormPageSkeleton label="Loading…" narrow />;
+  return <FormSkeleton label="Loading…" narrow />;
 }

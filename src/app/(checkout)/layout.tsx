@@ -1,49 +1,62 @@
+import type { Viewport } from "next";
 import Link from "next/link";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { paymentsConfigured } from "@/modules/payments";
 import { LogoLink } from "@/components/brand/logo";
 import { CartProvider } from "@/components/cart/cart-context";
+import { MotionRoot } from "@/components/motion/reveal";
 
-/** Purchase flow: logo and a way back, nothing to distract from finishing the order. */
+/** The browser's own chrome (address bar, status bar) matches the dark page. */
+export const viewport: Viewport = { themeColor: "#0A0703" };
+
+const FOOT_LINK = "inline-flex min-h-11 min-w-11 items-center text-fg-60 underline-offset-4 transition-colors duration-200 hover:text-gold-bright hover:underline";
+
+/**
+ * The purchase flow: the brand lockup and a way back to the menu, nothing else to pull the
+ * customer away from finishing the order. Dark like the rest of the storefront, with no full
+ * navigation, no cart drawer and no eased scrolling (forms scroll natively). Printing makes the
+ * page white through the print rules in globals.css; `no-print` drops the chrome.
+ */
 export default function CheckoutLayout({ children }: { children: React.ReactNode }) {
+  // Said only when it is true: with no payment keys configured nothing is processed by Paystack.
+  const paystack = paymentsConfigured();
   return (
     <CartProvider>
-      <header className="border-b border-line bg-white">
-        <div className="container-page flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-          <LogoLink logoClassName="h-14" />
-          <div className="flex items-center gap-4 text-sm text-cocoa">
-            <span className="hidden items-center gap-1.5 xs:inline-flex">
-              <Lock className="size-3.5" aria-hidden />
-              Secure checkout
-            </span>
-            <Link href="/shop" className="inline-flex items-center gap-1.5 font-medium text-espresso hover:underline">
-              <ArrowLeft className="size-4" aria-hidden />
+      <div data-theme="noir" className="flex flex-col">
+        <header className="border-b border-hair-10">
+          <div className="container-site flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+            <LogoLink size="md" />
+            <Link href="/shop" className="no-print inline-flex min-h-11 items-center gap-1.5 rounded-full text-fg-80 transition-colors duration-200 hover:text-gold-bright">
+              <ArrowLeft className="size-4 shrink-0" aria-hidden />
               <span>Keep shopping</span>
             </Link>
           </div>
-        </div>
-      </header>
-      <main id="main" className="min-h-[70vh]">
-        {children}
-      </main>
-      <footer className="border-t border-line">
-        <div className="container-page flex flex-col gap-2 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>Payments are processed securely by Paystack. We never see your card details.</p>
-          <nav aria-label="Policies" className="flex flex-wrap gap-x-4 gap-y-1">
-            <Link href="/delivery" className="hover:text-espresso hover:underline">
-              Delivery
-            </Link>
-            <Link href="/terms" className="hover:text-espresso hover:underline">
-              Terms
-            </Link>
-            <Link href="/privacy" className="hover:text-espresso hover:underline">
-              Privacy
-            </Link>
-            <Link href="/contact" className="hover:text-espresso hover:underline">
-              Help
-            </Link>
-          </nav>
-        </div>
-      </footer>
+        </header>
+        <MotionRoot>
+          <main id="main" className="min-h-[70vh] flex-1">
+            {children}
+          </main>
+        </MotionRoot>
+        <footer className="no-print border-t border-hair-10">
+          <div className="container-site flex flex-col gap-x-8 gap-y-2 py-6 text-sm text-fg-60 md:flex-row md:items-center md:justify-between">
+            {paystack ? <p className="max-w-[60ch]">Payments are processed by Paystack. We never see your card details.</p> : null}
+            <nav aria-label="Policies" className="flex flex-wrap gap-x-4 md:ml-auto">
+              <Link href="/delivery" className={FOOT_LINK}>
+                Delivery
+              </Link>
+              <Link href="/terms" className={FOOT_LINK}>
+                Terms
+              </Link>
+              <Link href="/privacy" className={FOOT_LINK}>
+                Privacy
+              </Link>
+              <Link href="/contact" className={FOOT_LINK}>
+                Help
+              </Link>
+            </nav>
+          </div>
+        </footer>
+      </div>
     </CartProvider>
   );
 }

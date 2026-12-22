@@ -27,7 +27,7 @@ import {
 } from "@/modules/custom-orders/quotations";
 
 /**
- * Custom Order Studio actions (ARCHITECTURE §11). Customers act through their account or a
+ * Custom order actions (ARCHITECTURE §11). Customers act through their account or a
  * private link; staff need `inquiry:manage` for the conversation and `quotation:manage` to price.
  */
 
@@ -48,7 +48,7 @@ function quotationIdOf(token: string): string | undefined {
 // ─────────────────────────────── Customers ───────────────────────────────
 
 /**
- * Sends a request from the Custom Order Studio form. The input is checked in `createInquiry`
+ * Sends a request from the custom order form. The input is checked in `createInquiry`
  * (which also answers bots that fill the hidden field as if they had succeeded).
  */
 export const submitInquiry = action(

@@ -11,19 +11,19 @@ import { cn } from "@/lib/utils";
 import { loadCheckoutOptions, submitOrder } from "@/modules/checkout/actions";
 import { checkoutInputSchema, type CheckoutAddress, type CheckoutOptions, type ScheduleQuery } from "@/modules/checkout/types";
 import type { Address } from "@/modules/customers/types";
-import { ArrowButton } from "@/components/brand/arrow-button";
 import { CheckoutSummary } from "@/components/checkout/checkout-summary";
 import { ChoiceCard } from "@/components/checkout/choice-card";
+import { PANEL, PANEL_TITLE, QUIET_LINK, TEXT_LINK, WELL } from "@/components/checkout/styles";
 import { CheckboxField, FormGrid, SelectField, TextareaField, TextField } from "@/components/forms/field";
 import { FormRootError, applyActionErrors, useZodForm } from "@/components/forms/form";
+import { PillButton, PillLink } from "@/components/noir/pill-button";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { RadioGroup } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toaster";
 
 /**
- * The checkout form (ARCHITECTURE §10.1–10.2). It sends selections only: the fee, the dates, the
+ * The checkout form (ARCHITECTURE §10.1 to 10.2). It sends selections only: the fee, the dates, the
  * time windows and every total shown here come back from the server, and the server prices the
  * order again when it is placed.
  */
@@ -68,17 +68,17 @@ function slotValue(start: number | undefined, end: number | undefined): string {
 
 function Step({ number, id, title, description, children }: { number: number; id: string; title: string; description?: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="min-w-0 scroll-mt-6 rounded-card bg-white p-4 shadow-card 2xs:p-5 sm:p-8">
+    <section id={id} aria-labelledby={`${id}-title`} className={cn(PANEL, "scroll-mt-6 sm:p-8")}>
       <div className="flex items-start gap-3">
-        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-deep text-sm font-semibold text-ivory">
+        <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full border border-hair-gold bg-noir-tile font-display text-[0.9375rem] font-medium text-gold-light">
           {number}
         </span>
         <div className="min-w-0 pt-0.5">
-          <h2 id={`${id}-title`} className="text-h3">
+          <h2 id={`${id}-title`} className={PANEL_TITLE}>
             <span className="sr-only">Step {number}: </span>
             {title}
           </h2>
-          {description ? <p className="mt-1 text-sm text-cocoa">{description}</p> : null}
+          {description ? <p className="mt-1.5 text-[0.9375rem] text-fg-60">{description}</p> : null}
         </div>
       </div>
       <div className="mt-5 min-w-0 sm:mt-6">{children}</div>
@@ -87,7 +87,7 @@ function Step({ number, id, title, description, children }: { number: number; id
 }
 
 function Hint({ children }: { children: ReactNode }) {
-  return <p className="text-sm text-muted">{children}</p>;
+  return <p className="text-sm text-fg-60">{children}</p>;
 }
 
 export function CheckoutForm({
@@ -180,7 +180,7 @@ export function CheckoutForm({
   })();
   const zone = zones.find((candidate) => candidate.id === zoneId) ?? null;
 
-  // ── Server round trips ──────────────────────────────────────────────
+  // Server round trips
 
   const clearSlot = () => {
     form.setValue("slotStart", undefined as unknown as number);
@@ -276,7 +276,7 @@ export function CheckoutForm({
     document.getElementById(id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
 
-  // ── Submitting ──────────────────────────────────────────────────────
+  // Submitting
 
   const onInvalid = (invalid: FieldErrors<FormInput>) => {
     const order: (keyof FormInput)[] = ["name", "email", "phone", "zoneId", "address", "pickupLocationId", "date", "slotStart", "slotEnd", "acceptTerms"];
@@ -333,7 +333,7 @@ export function CheckoutForm({
     });
   }, onInvalid);
 
-  // ── What can be paid ────────────────────────────────────────────────
+  // What can be paid
 
   const total = cart.totals.total;
   const feeKnown = cart.totals.deliveryFee !== null;
@@ -366,7 +366,7 @@ export function CheckoutForm({
         {!paymentsReady && total > 0 ? (
           <Alert tone="warning" role="status" title="Online payment is not available right now">
             We cannot take card or transfer payments on the site at the moment, so orders cannot be placed here.{" "}
-            <Link href="/contact" className="font-medium underline underline-offset-4">
+            <Link href="/contact" className={TEXT_LINK}>
               Contact us
             </Link>{" "}
             and we will take your order directly.
@@ -376,13 +376,13 @@ export function CheckoutForm({
         {/* 1. Contact */}
         <Step number={1} id="checkout-contact" title="Your details" description="We use these to confirm your order and reach you about it.">
           {signedInEmail ? (
-            <p className="mb-4 text-sm text-cocoa">
-              Signed in as <span className="font-medium break-anywhere text-espresso">{signedInEmail}</span>.
+            <p className="mb-4 text-[0.9375rem] text-fg-60">
+              Signed in as <span className="font-medium break-anywhere text-fg">{signedInEmail}</span>.
             </p>
           ) : (
-            <p className="mb-4 text-sm text-cocoa">
+            <p className="mb-4 text-[0.9375rem] text-fg-60">
               Checking out as a guest.{" "}
-              <Link href="/login?next=%2Fcheckout" className="font-medium text-espresso underline underline-offset-4">
+              <Link href="/login?next=%2Fcheckout" className={TEXT_LINK}>
                 Sign in
               </Link>{" "}
               to use saved addresses.
@@ -399,18 +399,18 @@ export function CheckoutForm({
         <Step number={2} id="checkout-fulfilment" title="Delivery or pickup">
           <RadioGroup value={method} onValueChange={(value) => chooseMethod(value as Method)} aria-label="How you will receive your order" className="xs:grid-cols-2">
             <ChoiceCard id={`${uid}-delivery`} value="DELIVERY" checked={method === "DELIVERY"} disabled={Boolean(deliveryBlocked)} reason={deliveryBlocked}>
-              <span className="flex items-center gap-2 font-semibold text-espresso">
+              <span className="flex items-center gap-2 font-medium text-fg">
                 <Truck className="size-[1.125rem] shrink-0" aria-hidden />
                 Delivery
               </span>
-              <span className="mt-0.5 block text-sm text-cocoa">Brought to your door in a time window</span>
+              <span className="mt-0.5 block text-sm text-fg-60">Brought to your door in a time window</span>
             </ChoiceCard>
             <ChoiceCard id={`${uid}-pickup`} value="PICKUP" checked={method === "PICKUP"} disabled={Boolean(pickupBlocked)} reason={pickupBlocked}>
-              <span className="flex items-center gap-2 font-semibold text-espresso">
+              <span className="flex items-center gap-2 font-medium text-fg">
                 <Store className="size-[1.125rem] shrink-0" aria-hidden />
                 Pickup
               </span>
-              <span className="mt-0.5 block text-sm text-cocoa">Collect it yourself, free</span>
+              <span className="mt-0.5 block text-sm text-fg-60">Collect it yourself, free</span>
             </ChoiceCard>
           </RadioGroup>
 
@@ -426,10 +426,10 @@ export function CheckoutForm({
                 registerOptions={{ setValueAs: (value: string) => value || null, onChange: (event: { target: { value: string } }) => chooseZone(event.target.value || null) }}
               />
               {zone ? (
-                <div className="-mt-2 space-y-1 rounded-control bg-ivory p-3.5 text-sm text-cocoa">
+                <div className={cn(WELL, "-mt-2 space-y-1 text-sm text-fg-80")}>
                   {zone.areas.length ? <p className="break-anywhere">Covers {zone.areas.join(", ")}.</p> : null}
                   <p>
-                    Delivery fee {zone.fee > 0 ? <span className="price-figures text-espresso">{formatMoney(zone.fee)}</span> : "free"}
+                    Delivery fee {zone.fee > 0 ? <span className="price-figures text-fg">{formatMoney(zone.fee)}</span> : "free"}
                     {zone.freeDeliveryAbove !== null ? <>, free on orders of {formatMoney(zone.freeDeliveryAbove)} or more</> : null}.
                   </p>
                   {zone.minOrder > 0 ? <p>Minimum order {formatMoney(zone.minOrder)}.</p> : null}
@@ -438,22 +438,22 @@ export function CheckoutForm({
 
               {addresses.length ? (
                 <fieldset className="min-w-0">
-                  <legend className="mb-3 font-semibold text-espresso">Deliver to</legend>
+                  <legend className="mb-3 font-medium text-fg">Deliver to</legend>
                   <RadioGroup value={addressChoice} onValueChange={chooseSavedAddress} className="sm:grid-cols-2">
                     {addresses.map((address) => (
                       <ChoiceCard key={address.id} id={`${uid}-address-${address.id}`} value={address.id} checked={addressChoice === address.id}>
-                        <span className="flex flex-wrap items-center gap-x-2 font-semibold text-espresso">
+                        <span className="flex flex-wrap items-center gap-x-2 font-medium text-fg">
                           <MapPin className="size-4 shrink-0" aria-hidden />
                           <span className="break-anywhere">{address.label}</span>
-                          {address.isDefault ? <span className="text-xs font-medium text-muted">Default</span> : null}
+                          {address.isDefault ? <span className="text-sm font-normal text-fg-60">Default</span> : null}
                         </span>
-                        <span className="mt-1 block text-sm break-anywhere text-cocoa">
+                        <span className="mt-1 block text-sm break-anywhere text-fg-60">
                           {address.recipientName}, {[address.line1, address.line2, address.city].filter(Boolean).join(", ")}
                         </span>
                       </ChoiceCard>
                     ))}
                     <ChoiceCard id={`${uid}-address-new`} value={NEW_ADDRESS} checked={addressChoice === NEW_ADDRESS}>
-                      <span className="font-semibold text-espresso">A new address</span>
+                      <span className="font-medium text-fg">A new address</span>
                     </ChoiceCard>
                   </RadioGroup>
                 </fieldset>
@@ -461,7 +461,7 @@ export function CheckoutForm({
 
               {addressChoice === NEW_ADDRESS ? (
                 <fieldset className="min-w-0">
-                  <legend className="mb-3 font-semibold text-espresso">Delivery address</legend>
+                  <legend className="mb-3 font-medium text-fg">Delivery address</legend>
                   <FormGrid>
                     <TextField form={form} name="address.line1" label="Street address" required autoComplete="address-line1" className="sm:col-span-2" />
                     <TextField form={form} name="address.line2" label="Apartment, floor or estate" optional autoComplete="address-line2" className="sm:col-span-2" />
@@ -479,7 +479,7 @@ export function CheckoutForm({
           ) : (
             <div className="mt-6 min-w-0">
               <fieldset className="min-w-0">
-                <legend className="mb-3 font-semibold text-espresso">Where to collect</legend>
+                <legend className="mb-3 font-medium text-fg">Where to collect</legend>
                 <RadioGroup
                   value={pickupLocationId ?? ""}
                   onValueChange={(value) => form.setValue("pickupLocationId", value, { shouldValidate: validateNow })}
@@ -489,9 +489,9 @@ export function CheckoutForm({
                 >
                   {pickups.map((location) => (
                     <ChoiceCard key={location.id} id={`${uid}-pickup-${location.id}`} value={location.id} checked={pickupLocationId === location.id}>
-                      <span className="block font-semibold break-anywhere text-espresso">{location.name}</span>
-                      <span className="mt-0.5 block text-sm break-anywhere text-cocoa">{location.address}</span>
-                      {location.instructions ? <span className="mt-1 block text-sm break-anywhere text-muted">{location.instructions}</span> : null}
+                      <span className="block font-medium break-anywhere text-fg">{location.name}</span>
+                      <span className="mt-0.5 block text-sm break-anywhere text-fg-80">{location.address}</span>
+                      {location.instructions ? <span className="mt-1 block text-sm break-anywhere text-fg-60">{location.instructions}</span> : null}
                     </ChoiceCard>
                   ))}
                 </RadioGroup>
@@ -521,7 +521,7 @@ export function CheckoutForm({
             {noDates ? (
               <Alert tone="warning" title="No dates available">
                 We cannot fit this order into our schedule online right now.{" "}
-                <Link href="/contact" className="font-medium underline underline-offset-4">
+                <Link href="/contact" className={TEXT_LINK}>
                   Contact us
                 </Link>{" "}
                 and we will try to help.
@@ -529,7 +529,7 @@ export function CheckoutForm({
             ) : (
               <>
                 <fieldset className="min-w-0">
-                  <legend className="mb-3 flex items-center gap-2 font-semibold text-espresso">
+                  <legend className="mb-3 flex items-center gap-2 font-medium text-fg">
                     <CalendarDays className="size-4" aria-hidden />
                     Date
                   </legend>
@@ -542,14 +542,14 @@ export function CheckoutForm({
                   >
                     {visibleDates.map((option) => (
                       <ChoiceCard key={option.date} id={`${uid}-date-${option.date}`} value={option.date} checked={date === option.date} disabled={!option.available} reason={option.available ? null : option.reason} className="p-3">
-                        <span className="block text-[0.9375rem] font-semibold text-espresso">{option.label}</span>
+                        <span className="block text-[0.9375rem] font-medium text-fg">{option.label}</span>
                       </ChoiceCard>
                     ))}
                   </RadioGroup>
                   {dates.length > visibleDates.length ? (
-                    <Button variant="ghost" size="sm" className="mt-2" onClick={() => setShowAllDates(true)}>
+                    <button type="button" onClick={() => setShowAllDates(true)} className={cn("mt-2 inline-flex min-h-11 items-center", TEXT_LINK)}>
                       Show more dates
-                    </Button>
+                    </button>
                   ) : null}
                   {errors.date ? (
                     <p id={`${uid}-date-error`} role="alert" className="mt-2 text-sm font-medium text-danger">
@@ -559,7 +559,7 @@ export function CheckoutForm({
                 </fieldset>
 
                 <fieldset className="mt-6 min-w-0">
-                  <legend className="mb-3 font-semibold text-espresso">{dateLabel ? `Time on ${dateLabel}` : "Time"}</legend>
+                  <legend className="mb-3 font-medium text-fg">{dateLabel ? `Time on ${dateLabel}` : "Time"}</legend>
                   {options.slots.length === 0 ? (
                     <Hint>Choose a date to see the times.</Hint>
                   ) : (
@@ -572,7 +572,7 @@ export function CheckoutForm({
                     >
                       {options.slots.map((slot) => (
                         <ChoiceCard key={slot.id} id={`${uid}-slot-${slot.start}-${slot.end}`} value={`${slot.start}-${slot.end}`} checked={currentSlot === `${slot.start}-${slot.end}`} disabled={!slot.available} reason={slot.available ? null : slot.reason}>
-                          <span className="block font-semibold text-espresso">{slot.label}</span>
+                          <span className="block font-medium text-fg">{slot.label}</span>
                           {slot.available && slot.remaining <= 3 ? (
                             <span className="mt-0.5 block text-sm font-medium text-warning">{slot.remaining === 1 ? "1 place left" : `${slot.remaining} places left`}</span>
                           ) : null}
@@ -594,21 +594,21 @@ export function CheckoutForm({
               </p>
             ) : null}
             {loadingOptions ? (
-              <div className="absolute inset-0 grid place-items-center rounded-control bg-white/70">
-                <Spinner label="Updating dates and times" className="size-6 text-cocoa" />
+              <div className="absolute inset-0 grid place-items-center rounded-lg bg-noir-raised/75">
+                <Spinner label="Updating dates and times" className="size-6 text-fg-80" />
               </div>
             ) : null}
           </div>
         </Step>
 
         {/* 4. Notes */}
-        <Step number={4} id="checkout-notes" title="Anything else?">
-          <TextareaField form={form} name="notes" label="Notes for the bakery" optional rows={3} placeholder="Allergies, a surprise to keep quiet, anything we should know" />
+        <Step number={4} id="checkout-notes" title="Order notes">
+          <TextareaField form={form} name="notes" label="Notes for the bakery" optional rows={3} placeholder="Allergies, a surprise to keep quiet, or anything else we should know" />
         </Step>
 
         {/* 5. Review and pay */}
         <Step number={5} id="checkout-pay" title="Review and pay">
-          <div className="rounded-control border border-line lg:hidden">
+          <div className="rounded-lg border border-hair-10 bg-noir-sunken lg:hidden">
             <button
               type="button"
               aria-expanded={summaryOpen}
@@ -616,13 +616,13 @@ export function CheckoutForm({
               onClick={() => setSummaryOpen((open) => !open)}
               className="flex min-h-12 w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3.5 py-2.5 text-left"
             >
-              <span className="inline-flex items-center gap-1.5 font-medium text-espresso">
+              <span className="inline-flex items-center gap-1.5 font-medium text-fg">
                 <ChevronDown className={cn("size-4 transition-transform duration-200", summaryOpen && "rotate-180")} aria-hidden />
                 {summaryOpen ? "Hide" : "Show"} order summary
               </span>
-              <span className="price-figures ml-auto text-lg text-espresso">{formatMoney(total)}</span>
+              <span className="price-figures ml-auto text-lg text-fg">{formatMoney(total)}</span>
             </button>
-            <div id={`${uid}-summary`} hidden={!summaryOpen} className="border-t border-line p-3.5">
+            <div id={`${uid}-summary`} hidden={!summaryOpen} className="border-t border-hair-10 p-3.5">
               <CheckoutSummary cart={cart} method={method} />
             </div>
           </div>
@@ -634,11 +634,11 @@ export function CheckoutForm({
               label={
                 <>
                   I agree to the{" "}
-                  <Link href="/terms" target="_blank" className="underline underline-offset-4">
+                  <Link href="/terms" target="_blank" className={TEXT_LINK}>
                     terms of sale
                   </Link>{" "}
                   and{" "}
-                  <Link href="/delivery" target="_blank" className="underline underline-offset-4">
+                  <Link href="/delivery" target="_blank" className={TEXT_LINK}>
                     delivery policy
                   </Link>
                   .
@@ -648,23 +648,23 @@ export function CheckoutForm({
           </div>
 
           {problem ? (
-            <Alert tone={problem.tone} role="alert" className="mt-4" action={problem.cartLink ? <Button asChild size="sm" variant="secondary"><Link href="/cart">Review your cart</Link></Button> : undefined}>
+            <Alert tone={problem.tone} role="alert" className="mt-4" action={problem.cartLink ? <PillLink href="/cart" variant="ghost">Review your cart</PillLink> : undefined}>
               {problem.message}
             </Alert>
           ) : null}
           <FormRootError form={form} className="mt-4" />
 
           <div className="mt-5">
-            <ArrowButton type="submit" size="lg" fullWidth disabled={busy || loadingOptions || Boolean(blocked)} aria-busy={busy || undefined} aria-describedby={blocked ? `${uid}-blocked` : undefined}>
-              {busy ? (total > 0 ? "Opening secure payment…" : "Placing your order…") : payLabel}
-            </ArrowButton>
+            <PillButton type="submit" full="always" disabled={busy || loadingOptions || Boolean(blocked)} aria-busy={busy || undefined} aria-describedby={blocked ? `${uid}-blocked` : undefined}>
+              {busy ? (total > 0 ? "Opening the payment page…" : "Placing your order…") : payLabel}
+            </PillButton>
             {blocked ? (
               <p id={`${uid}-blocked`} className="mt-2.5 text-sm text-danger">
                 {blocked}
               </p>
             ) : (
-              <p className="mt-2.5 flex items-start gap-1.5 text-sm text-muted">
-                <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+              <p className="mt-2.5 flex items-start gap-1.5 text-sm text-fg-60">
+                <Lock className="mt-0.5 size-4 shrink-0" aria-hidden />
                 {total > 0 ? "You will pay on Paystack's secure page, then come straight back here." : "Nothing to pay: your order is confirmed straight away."}
               </p>
             )}
@@ -673,12 +673,12 @@ export function CheckoutForm({
       </div>
 
       <aside aria-labelledby={`${uid}-aside-title`} className="hidden min-w-0 lg:sticky lg:top-6 lg:block">
-        <div className="rounded-card bg-white p-6 shadow-card xl:p-7">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id={`${uid}-aside-title`} className="text-h3">
+        <div className="card-noir glow-foot p-6 xl:p-7">
+          <div className="-my-2.5 flex items-center justify-between gap-3">
+            <h2 id={`${uid}-aside-title`} className={PANEL_TITLE}>
               Order summary
             </h2>
-            <Link href="/cart" className="text-sm font-medium text-espresso underline decoration-line-strong underline-offset-4 hover:decoration-espresso">
+            <Link href="/cart" className={cn("text-[0.9375rem]", QUIET_LINK)}>
               Edit cart
             </Link>
           </div>

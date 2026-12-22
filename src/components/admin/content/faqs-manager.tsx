@@ -46,7 +46,7 @@ export function FaqsManager({ items, homeSectionOn }: { items: Faq[]; /** Whethe
             </a>
             , grouped by topic in this order.{" "}
             {homeSectionOn
-              ? "Visible questions marked “Also on the homepage” appear in the homepage’s short list."
+              ? "Visible questions marked “Also on the homepage” appear in the homepage’s short list, which shows the first six."
               : "The homepage’s questions section is turned off (Homepage tab), so none show there at the moment."}{" "}
             {pluralise(items.length, "question")} in all, {visible} visible{homeSectionOn ? `, ${onHome} on the homepage` : ""}.
           </p>

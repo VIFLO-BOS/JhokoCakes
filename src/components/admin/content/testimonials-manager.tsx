@@ -14,7 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toaster";
 import { SampleBadge } from "@/components/admin/catalog/shared";
-import { ContentText, ImageField, NotShownNote } from "@/components/admin/content/fields";
+import { ContentText, ImageField } from "@/components/admin/content/fields";
 import { ItemFormDialog, OFFLINE_MESSAGE, withoutDataPrefix } from "@/components/admin/content/item-dialog";
 import { ItemRow, ReorderStatus, useReorder } from "@/components/admin/content/item-parts";
 
@@ -60,7 +60,7 @@ export function TestimonialsManager({ items, samplesHidden, homeSectionOn }: Tes
             {homeSectionOn
               ? "Shown on the homepage: the first three visible testimonials, in this order. "
               : "Testimonials appear only on the homepage, and its testimonials section is turned off (Homepage tab), so none show at the moment. "}
-            Only publish words a customer really said, with their permission. {pluralise(items.length, "testimonial")} in all, {visible.length} visible to visitors.
+            Only publish words a customer said, with their permission. {pluralise(items.length, "testimonial")} in all, {visible.length} visible to visitors.
           </p>
         </div>
         <Button onClick={() => openEditor(null)} className="self-start">
@@ -177,14 +177,17 @@ function TestimonialDialog({ open, onOpenChange, item }: { open: boolean; onOpen
           Replace the words and name with a real customer&rsquo;s. Saving makes it yours, and it will then be shown on the live site.
         </Alert>
       ) : null}
-      <ContentText form={form} name="quote" label="What the customer said" hint="Shown in large type, in quotation marks. At least 10 characters." max={600} multiline rows={4} />
+      <ContentText form={form} name="quote" label="What the customer said" hint="Shown in quotation marks under the stars. At least 10 characters." max={600} multiline rows={4} />
       <ContentText form={form} name="authorName" label="Customer’s name" hint="Shown under the quote, for example “Adaeze O.”" max={80} />
       <ContentText form={form} name="authorDetail" label="Occasion or detail" hint="Optional line under the name, for example “30th birthday, Lekki”." max={80} />
       <SelectField form={form} name="rating" label="Star rating" options={RATING_OPTIONS} registerOptions={{ setValueAs: (value: unknown) => Number(value) }} hint="Shown as stars above the quote." />
-      <div className="grid min-w-0 gap-2">
-        <ImageField form={form} name="image" purpose="testimonial" label="Customer photo" hint="Optional." />
-        <NotShownNote>The homepage does not show testimonial photos yet. A photo saved here is kept for when it does.</NotShownNote>
-      </div>
+      <ImageField
+        form={form}
+        name="image"
+        purpose="testimonial"
+        label="Customer photo"
+        hint="Optional. Shown in the round button that picks this testimonial and in the photo card beside the quote. Without one, the button shows the customer’s initials and the card shows a photo from the shop."
+      />
       <SwitchField form={form} name="isPublished" label="Show on the site" hint="Hidden testimonials stay here for later." />
       <FormRootError form={form} />
     </ItemFormDialog>

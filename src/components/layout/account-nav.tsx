@@ -4,11 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, CakeSlice, CreditCard, Heart, LayoutGrid, MapPin, Package, UserRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SignOutButton } from "@/components/layout/sign-out-button";
+import { GoldDot } from "@/components/noir/surface";
+import { PillScroller } from "@/components/shop/pill-scroller";
 
 /**
- * Account area navigation: a horizontally scrollable row of tabs on small screens,
- * a sidebar from `lg` up.
+ * Account sections as a row of ghost pills: it scrolls sideways on narrow screens (running to the
+ * screen's edges, with the current pill brought into view) and wraps from 1024px. The current
+ * section is marked three ways, as in the shop's category strip: a gold hairline with a lighter
+ * fill, a heavier label, and the navigation's small dot under the label.
  */
 
 export const ACCOUNT_NAV: { label: string; href: string; icon: LucideIcon; exact?: boolean }[] = [
@@ -22,55 +25,43 @@ export const ACCOUNT_NAV: { label: string; href: string; icon: LucideIcon; exact
   { label: "Profile", href: "/account/profile", icon: UserRound },
 ];
 
-export function AccountNav({ unread = 0 }: { unread?: number }) {
+export function AccountNav({ unread = 0, className }: { unread?: number; className?: string }) {
   const pathname = usePathname();
   const active = (item: (typeof ACCOUNT_NAV)[number]) => (item.exact ? pathname === item.href : pathname === item.href || pathname.startsWith(`${item.href}/`));
+  const current = ACCOUNT_NAV.find(active)?.href ?? "";
 
   return (
-    <nav aria-label="Account">
-      {/* Small screens: tabs */}
-      <ul className="scroll-x -mx-3 gap-1.5 px-3 pb-1 lg:hidden">
-        {ACCOUNT_NAV.map((item) => (
-          <li key={item.href} className="shrink-0 snap-start">
-            <Link
-              href={item.href}
-              aria-current={active(item) ? "page" : undefined}
-              className={cn(
-                "inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-[0.9375rem] font-medium transition-colors",
-                active(item) ? "border-deep bg-deep text-ivory" : "border-line-strong bg-white text-espresso hover:bg-ivory-deep",
-              )}
-            >
-              {item.label}
-              {item.href === "/account/notifications" && unread > 0 ? <span className="grid min-w-5 place-items-center rounded-full bg-danger px-1 text-[0.6875rem] font-semibold leading-5 text-white">{unread}</span> : null}
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      {/* Large screens: sidebar */}
-      <div className="hidden rounded-panel border border-line bg-white p-2 lg:block">
-        <ul className="flex flex-col gap-0.5">
-          {ACCOUNT_NAV.map((item) => (
-            <li key={item.href}>
+    <nav aria-label="Account" className={className}>
+      <PillScroller
+        activeKey={current}
+        className="scroll-x mx-[calc(var(--gutter)*-1)] gap-2 px-(--gutter) py-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+      >
+        {ACCOUNT_NAV.map((item) => {
+          const on = active(item);
+          return (
+            <li key={item.href} className="shrink-0 snap-start">
               <Link
                 href={item.href}
-                aria-current={active(item) ? "page" : undefined}
+                aria-current={on ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-control px-3 text-[0.9375rem] font-medium transition-colors",
-                  active(item) ? "bg-blush text-espresso" : "text-cocoa hover:bg-ivory-deep hover:text-espresso",
+                  "relative inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-base whitespace-nowrap transition-colors duration-200",
+                  on ? "border-hair-gold bg-noir-tile font-medium text-fg" : "border-hair-16 text-fg-80 hover:border-hair-gold-soft hover:text-fg",
                 )}
               >
-                <item.icon className="size-[1.125rem]" strokeWidth={1.75} aria-hidden />
-                <span className="flex-1">{item.label}</span>
-                {item.href === "/account/notifications" && unread > 0 ? <span className="grid min-w-5 place-items-center rounded-full bg-danger px-1 text-[0.6875rem] font-semibold leading-5 text-white">{unread}</span> : null}
+                <item.icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                {item.label}
+                {item.href === "/account/notifications" && unread > 0 ? (
+                  <span className="grid min-w-6 place-items-center rounded-full border border-hair-gold bg-noir-sunken px-1.5 text-sm leading-[1.375rem] font-medium text-gold-light">
+                    {unread}
+                    <span className="sr-only"> unread</span>
+                  </span>
+                ) : null}
+                {on ? <GoldDot size={4} className="absolute bottom-1 left-1/2 -translate-x-1/2" /> : null}
               </Link>
             </li>
-          ))}
-        </ul>
-        <div className="mt-2 border-t border-line px-3 py-3">
-          <SignOutButton />
-        </div>
-      </div>
+          );
+        })}
+      </PillScroller>
     </nav>
   );
 }

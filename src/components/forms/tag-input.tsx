@@ -61,8 +61,10 @@ export function TagInput({ value, onChange, id, placeholder, max, disabled = fal
       data-invalid={ariaInvalid || undefined}
       onClick={() => inputRef.current?.focus()}
       className={cn(
-        "flex min-h-11 w-full min-w-0 cursor-text flex-wrap items-center gap-1.5 rounded-control border border-line-strong bg-white p-1.5",
+        "flex min-h-[var(--field-h,2.75rem)] w-full min-w-0 cursor-text flex-wrap items-center gap-1.5 rounded-control border border-line-strong bg-[color:var(--field-fill,var(--color-white))] p-1.5",
         "transition-colors duration-150 ease-brand focus-within:border-espresso data-[invalid]:border-danger",
+        // Noir: the same sunken fill and 48px as the other controls (see controlClasses).
+        "[html:has([data-theme=noir])_&]:bg-clip-padding [html:has([data-theme=noir])_&]:[--field-fill:var(--color-noir-sunken)] [html:has([data-theme=noir])_&]:[--field-h:3rem]",
         "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-champagne-ink",
         disabled && "cursor-not-allowed opacity-50",
         className,

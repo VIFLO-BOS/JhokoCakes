@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { RotateCw, TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
-import { PageHeader } from "@/components/data/page-header";
+import { ACCOUNT_PANEL, AccountHeader } from "@/components/account/account-header";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /**
  * What an account page's `error.tsx` shows inside the account layout: the page's one `h1`, a plain
@@ -27,14 +28,14 @@ export function AccountError({
 
   return (
     <div role="alert" className="min-w-0">
-      <PageHeader title={title} />
-      <div className="flex min-w-0 flex-col items-start gap-4 rounded-card bg-white p-4 shadow-card 2xs:p-5 sm:p-7">
-        <span aria-hidden className="grid size-12 place-items-center rounded-full bg-danger-soft text-danger">
+      <AccountHeader title={title} />
+      <div className={cn(ACCOUNT_PANEL, "flex flex-col items-start gap-4")}>
+        <span aria-hidden className="grid size-12 place-items-center rounded-full border border-hair-10 bg-danger-soft text-danger">
           <TriangleAlert className="size-5" />
         </span>
-        <p className="max-w-[60ch] text-cocoa">{description}</p>
-        {error.digest ? <p className="text-sm break-anywhere text-muted">Reference: {error.digest}</p> : null}
-        <div className="flex w-full flex-col gap-2 2xs:w-auto 2xs:flex-row 2xs:flex-wrap">
+        <p className="max-w-[60ch] text-fg-80">{description}</p>
+        {error.digest ? <p className="text-sm break-anywhere text-fg-60">Reference: {error.digest}</p> : null}
+        <div className="flex w-full flex-col gap-2 xs:w-auto xs:flex-row xs:flex-wrap">
           <Button onClick={reset}>
             <RotateCw aria-hidden />
             Try again

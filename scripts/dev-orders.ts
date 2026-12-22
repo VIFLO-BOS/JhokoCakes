@@ -100,7 +100,7 @@ async function insertOrder(spec: Spec, customer: { id: string; name: string; ema
       scheduledDate: dateKeyToDbDate(scheduledDate),
       slotStart,
       slotEnd,
-      slotLabel: "10:00 AM – 1:00 PM",
+      slotLabel: "10:00 AM to 1:00 PM",
       scheduledFor: instantOf(scheduledDate, slotStart),
       notes: `Test order: ${spec.label}.`,
       pricingSnapshot: snapshot as unknown as PrismaTypes.InputJsonValue,

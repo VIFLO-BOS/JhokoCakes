@@ -27,7 +27,7 @@ const request = (overrides: Partial<ScheduleRequest>): ScheduleRequest => ({ now
 
 describe("availability", () => {
   it("adds the lead time to now", () => {
-    // Monday 10:00 + 48h = Wednesday 10:00: the 10:00–13:00 window still works.
+    // Monday 10:00 + 48h = Wednesday 10:00: the 10:00 to 13:00 window still works.
     expect(availability(request({}), config).earliestDate).toBe("2026-12-09");
   });
 
@@ -68,7 +68,7 @@ describe("availability", () => {
 
 describe("slots", () => {
   it("removes windows that are full or end before the order can be ready", () => {
-    // Ready Wednesday 10:00: the morning window (10:00–13:00) ends after that, so it is fine.
+    // Ready Wednesday 10:00: the morning window (10:00 to 13:00) ends after that, so it is fine.
     const full = new Map([["600-780", 2]]);
     const wednesday = slotsForDate("2026-12-09", request({}), config, full);
     expect(wednesday.map((entry) => [entry.start, entry.available])).toEqual([

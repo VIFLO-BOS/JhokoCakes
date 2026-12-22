@@ -84,7 +84,7 @@ export function Field({ label, htmlFor, hint, error, required, optional, childre
             </span>
           ) : null}
         </Label>
-        {optional ? <span className="text-xs text-muted">Optional</span> : null}
+        {optional ? <span className="text-xs text-muted [html:has([data-theme=noir])_&]:text-sm">Optional</span> : null}
       </div>
       {children}
       {hint ? <FieldHintText id={htmlFor}>{hint}</FieldHintText> : null}

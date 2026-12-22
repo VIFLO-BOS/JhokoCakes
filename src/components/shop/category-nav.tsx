@@ -3,13 +3,18 @@ import { LayoutGrid } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Category } from "@/modules/catalog/types";
 import { CategoryGlyph } from "@/components/brand/logo";
+import { GoldDot } from "@/components/noir/surface";
 import { shopHref, type ShopParams } from "@/components/shop/params";
 import { PillScroller } from "@/components/shop/pill-scroller";
 
 /**
- * The shop's categories (ARCHITECTURE §17): a sticky, sideways-scrolling row of pills under the
- * navigation on small screens, and a sticky left rail from `lg` up. Links keep the search and
+ * The shop's categories (ARCHITECTURE §17): one strip of pills in a glass bar, the same shape as
+ * the navigation it sits under. It stays below the floating navigation while the listing scrolls,
+ * so a customer can change category from anywhere in a long list. Links keep the search and
  * filters in force and start again from the first page.
+ *
+ * The bar is only as wide as its pills and never wider than the page's content: when the pills do
+ * not fit (phones), they scroll sideways inside the bar and the page itself does not move.
  */
 
 type Item = { key: string; href: string; label: string; active: boolean; glyph: Category["glyph"] | null };
@@ -22,59 +27,36 @@ function items(categories: Pick<Category, "slug" | "name" | "glyph">[], activeSl
   ];
 }
 
-function Glyph({ item, className }: { item: Item; className?: string }) {
-  return item.glyph ? <CategoryGlyph glyph={item.glyph} className={className} /> : <LayoutGrid aria-hidden className={cn("size-[1.125rem]", className)} strokeWidth={1.75} />;
+function Glyph({ item }: { item: Item }) {
+  return item.glyph ? <CategoryGlyph glyph={item.glyph} className="size-4 shrink-0" /> : <LayoutGrid aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />;
 }
 
-/** Pills for screens below `lg`. Full-bleed so the row can scroll edge to edge. */
-export function CategoryPills({ categories, activeSlug, params }: { categories: Pick<Category, "slug" | "name" | "glyph">[]; activeSlug: string | null; params: ShopParams }) {
+/**
+ * Sticks 8px under the navigation's pill: `--nav-h` is the pill's foot plus 12px.
+ * The current category is marked three ways: a gold hairline with a lighter fill, a heavier label,
+ * and the navigation's own marker, a small dot under the label.
+ */
+export function CategoryStrip({ categories, activeSlug, params, className }: { categories: Pick<Category, "slug" | "name" | "glyph">[]; activeSlug: string | null; params: ShopParams; className?: string }) {
   return (
-    <nav aria-label="Shop categories" className="sticky top-[4.25rem] z-20 -mx-[clamp(0.75rem,4vw,2.5rem)] border-b border-line bg-ivory lg:hidden">
-      <PillScroller activeKey={activeSlug ?? "all"} className="scroll-x gap-2 px-[clamp(0.75rem,4vw,2.5rem)] py-2.5">
+    <nav aria-label="Shop categories" className={cn("nav-glass sticky top-[calc(var(--nav-h)-0.25rem)] z-30 mx-auto w-fit max-w-full rounded-full", className)}>
+      <PillScroller activeKey={activeSlug ?? "all"} className="scroll-x scroll-p-[5px] gap-1 rounded-full p-[5px]">
         {items(categories, activeSlug, params).map((item) => (
           <li key={item.key} className="shrink-0 snap-start">
             <Link
               href={item.href}
               aria-current={item.active ? "page" : undefined}
               className={cn(
-                "inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[0.9375rem] font-medium transition-colors duration-150 ease-brand",
-                item.active ? "border-deep bg-deep text-ivory" : "border-line-strong bg-white text-espresso hover:border-espresso",
+                "relative inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-base tracking-[-0.02em] whitespace-nowrap transition-colors duration-200",
+                item.active ? "border-hair-gold bg-noir-tile font-medium text-fg" : "border-transparent text-fg-80 hover:bg-hair-10 hover:text-fg",
               )}
             >
-              <Glyph item={item} className="size-4" />
+              <Glyph item={item} />
               {item.label}
+              {item.active ? <GoldDot size={4} className="absolute bottom-1 left-1/2 -translate-x-1/2" /> : null}
             </Link>
           </li>
         ))}
       </PillScroller>
-    </nav>
-  );
-}
-
-/** The left rail from `lg` up. */
-export function CategoryRail({ categories, activeSlug, params }: { categories: Pick<Category, "slug" | "name" | "glyph">[]; activeSlug: string | null; params: ShopParams }) {
-  return (
-    <nav aria-label="Shop categories" className="sticky top-24 hidden self-start lg:block">
-      <p className="text-eyebrow mb-3 px-3 text-champagne-ink">Categories</p>
-      <ul className="flex flex-col gap-1">
-        {items(categories, activeSlug, params).map((item) => (
-          <li key={item.key}>
-            <Link
-              href={item.href}
-              aria-current={item.active ? "page" : undefined}
-              className={cn(
-                "flex min-h-11 items-center gap-3 rounded-control px-3 py-2 text-[0.9375rem] font-medium transition-colors duration-150 ease-brand",
-                item.active ? "bg-white text-espresso shadow-card" : "text-cocoa hover:bg-ivory-deep hover:text-espresso",
-              )}
-            >
-              <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", item.active ? "bg-blush text-espresso" : "bg-ivory-deep")}>
-                <Glyph item={item} className="size-4" />
-              </span>
-              <span className="min-w-0 break-anywhere">{item.label}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </nav>
   );
 }

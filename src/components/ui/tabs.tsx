@@ -29,6 +29,8 @@ export function TabsTrigger({ className, ...props }: TabsTriggerProps) {
         "relative inline-flex min-h-9 shrink-0 snap-start items-center justify-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap text-cocoa",
         "transition-colors duration-200 ease-brand after:absolute after:inset-x-0 after:-inset-y-1",
         "hover:text-espresso disabled:opacity-50 data-[state=active]:bg-deep data-[state=active]:text-ivory",
+        // Noir: the chosen tab is a dark tile with a gold hairline, not a pale pill.
+        "[html:has([data-theme=noir])_&]:data-[state=active]:bg-noir-tile [html:has([data-theme=noir])_&]:data-[state=active]:text-fg [html:has([data-theme=noir])_&]:data-[state=active]:shadow-[inset_0_0_0_1px_var(--color-hair-gold)]",
         className,
       )}
       {...props}

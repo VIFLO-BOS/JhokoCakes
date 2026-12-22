@@ -11,7 +11,7 @@ export type OrderQuotationLink = {
   inquiryRef: string;
 };
 
-/** The quotation an order was created from, when it came from the Custom Order Studio. */
+/** The quotation an order was created from, when it came from the custom order form. */
 export async function getQuotationForOrder(orderId: string): Promise<OrderQuotationLink | null> {
   if (!isOrderId(orderId)) return null;
   const row = await prisma.quotation.findUnique({ where: { orderId }, select: { id: true, quoteNumber: true, inquiryRef: true } });

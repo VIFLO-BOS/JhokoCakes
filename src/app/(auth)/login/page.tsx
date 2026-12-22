@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { SearchParams } from "@/modules/analytics/params";
 import { Alert } from "@/components/ui/alert";
 import { AuthHeading } from "@/components/auth/auth-heading";
+import { AuthFooter, AuthLink } from "@/components/auth/auth-parts";
 import { LoginForm } from "@/components/auth/login-form";
 import { readNext, readParam, redirectIfSignedIn } from "../destination";
 
@@ -29,25 +29,19 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <p>Track your orders, keep your addresses and check out faster.</p>
       </AuthHeading>
       {notice ? (
-        <Alert tone={notice.tone} role="status" className="mb-6">
+        <Alert tone={notice.tone} role="status" className="mb-5">
           {notice.text}
         </Alert>
       ) : null}
       <LoginForm next={next} defaultEmail={email.includes("@") ? email : ""} />
-      <div className="mt-8 grid gap-2 border-t border-line pt-6 text-sm text-cocoa">
+      <AuthFooter>
         <p>
-          New to Jhoko Cakes?{" "}
-          <Link href={withNext("/register")} className="font-semibold text-espresso underline underline-offset-4">
-            Create an account
-          </Link>
+          New to Jhoko Cakes? <AuthLink href={withNext("/register")}>Create an account</AuthLink>
         </p>
         <p>
-          Ordered without an account?{" "}
-          <Link href="/track-order" className="font-semibold text-espresso underline underline-offset-4">
-            Track an order
-          </Link>
+          Ordered without an account? <AuthLink href="/track-order">Track an order</AuthLink>
         </p>
-      </div>
+      </AuthFooter>
     </>
   );
 }

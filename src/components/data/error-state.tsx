@@ -14,7 +14,7 @@ export interface ErrorStateProps {
 
 export function ErrorState({
   title = "Something went wrong",
-  description = "We could not load this just now. Please try again in a moment.",
+  description = "We could not load this right now. Please try again in a moment.",
   retry,
   className,
 }: ErrorStateProps) {
@@ -23,7 +23,7 @@ export function ErrorState({
       <div aria-hidden="true" className="mb-4 flex size-12 items-center justify-center rounded-full bg-danger-soft text-danger">
         <TriangleAlert className="size-5" />
       </div>
-      <p className="text-title max-w-full break-anywhere">{title}</p>
+      <p className="text-title max-w-full break-anywhere [html:has([data-theme=noir])_&]:text-item-title">{title}</p>
       <p className="mt-1.5 max-w-sm text-sm text-cocoa">{description}</p>
       {retry ? (
         <Button variant="secondary" className="mt-5" onClick={retry}>

@@ -1,9 +1,9 @@
 /** Brand constants and URL helpers. Safe in the browser. */
 
 export const SITE_NAME = "Jhoko Cakes";
-export const SITE_TAGLINE = "Made to Delight. Crafted to Celebrate.";
-export const SITE_DESCRIPTION =
-  "Celebration cakes, small chops and exotic drinks, handcrafted to order. Design a custom cake, schedule delivery or pickup, and pay securely online.";
+export const SITE_TAGLINE = "Cakes, small chops and drinks, made fresh to order";
+/** The description of every page that has none of its own. It makes no promise about online payment, which a shop may not have set up. */
+export const SITE_DESCRIPTION = "Order cakes, small chops and drinks online. Send us your own cake idea, choose delivery or pickup and pick your date.";
 
 /** The public address of the site, without a trailing slash. */
 export function siteUrl(): string {
@@ -31,11 +31,11 @@ export const FOOTER_NAV = {
     { label: "All products", href: "/shop" },
     { label: "Cakes", href: "/cakes" },
     { label: "Small chops", href: "/small-chops" },
-    { label: "Exotic drinks", href: "/drinks" },
+    { label: "Drinks", href: "/drinks" },
     { label: "Custom orders", href: "/custom-order" },
   ],
   company: [
-    { label: "Our story", href: "/about" },
+    { label: "About us", href: "/about" },
     { label: "Gallery", href: "/gallery" },
     { label: "Contact", href: "/contact" },
     { label: "FAQ", href: "/faq" },

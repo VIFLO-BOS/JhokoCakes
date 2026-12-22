@@ -83,7 +83,14 @@ export function QuantityStepper({
   );
 
   return (
-    <div className={cn("inline-flex max-w-full items-center rounded-full border border-line-strong bg-white", className)}>
+    // Noir: the sunken fill of the other form controls, with the border drawn over the panel behind (see controlClasses).
+    <div
+      className={cn(
+        "inline-flex max-w-full items-center rounded-full border border-line-strong bg-[color:var(--field-fill,var(--color-white))]",
+        "[html:has([data-theme=noir])_&]:bg-clip-padding [html:has([data-theme=noir])_&]:[--field-fill:var(--color-noir-sunken)]",
+        className,
+      )}
+    >
       <button type="button" aria-label={`Decrease ${lowerFirst(label)}`} disabled={disabled || value - step < min} onClick={() => stepBy(-1)} className={buttonClasses}>
         <Minus aria-hidden="true" className="size-4" />
       </button>

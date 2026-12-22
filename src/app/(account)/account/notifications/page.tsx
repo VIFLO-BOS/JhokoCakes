@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { requireUser } from "@/server/auth/session";
 import { countUnreadNotifications, listNotifications } from "@/modules/customers";
+import { ACCOUNT_NOTE, AccountHeader } from "@/components/account/account-header";
 import { MarkAllRead, NotificationList, type NotificationItem } from "@/components/account/notification-list";
-import { PageHeader } from "@/components/data/page-header";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -24,13 +24,13 @@ export default async function AccountNotificationsPage() {
 
   return (
     <div className="min-w-0">
-      <PageHeader
+      <AccountHeader
         title="Notifications"
-        description={unread ? `You have ${unread} unread ${unread === 1 ? "notification" : "notifications"}. We keep notifications for 90 days.` : "You are all caught up. We keep notifications for 90 days."}
+        lead={unread ? `You have ${unread} unread ${unread === 1 ? "notification" : "notifications"}. We keep notifications for 90 days.` : "You have read them all. We keep notifications for 90 days."}
         actions={unread ? <MarkAllRead unread={unread} /> : undefined}
       />
       <NotificationList items={items} />
-      {notifications.length >= SHOWN ? <p className="mt-4 text-sm text-muted">Showing your {SHOWN} most recent notifications.</p> : null}
+      {notifications.length >= SHOWN ? <p className={`${ACCOUNT_NOTE} mt-4`}>Showing your {SHOWN} most recent notifications.</p> : null}
     </div>
   );
 }

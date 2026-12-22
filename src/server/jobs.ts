@@ -75,7 +75,7 @@ export async function runDailyJobs(now: Date = new Date()): Promise<JobReport> {
     await enqueueNow([
       staffEmailEvent(
         "staff-low-stock",
-        { items: rows.map((row) => ({ name: `${row.productName} — ${row.variantLabel}`, detail: row.stock === 0 ? "Sold out" : `${row.stock} left (alert at ${row.threshold})` })), adminUrl: `${env.NEXT_PUBLIC_SITE_URL}/admin/inventory?stock=low` },
+        { items: rows.map((row) => ({ name: `${row.productName}, ${row.variantLabel}`, detail: row.stock === 0 ? "Sold out" : `${row.stock} left (alert at ${row.threshold})` })), adminUrl: `${env.NEXT_PUBLIC_SITE_URL}/admin/inventory?stock=low` },
         { aggregateType: "job", aggregateId: "low-stock", dedupeKey: `staff.low_stock:${today}`, setting: "lowStockDigest" },
       ),
     ]);

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { requireUser } from "@/server/auth/session";
 import { listPaymentsForCustomer } from "@/modules/account/queries";
 import { hrefWith, readPage, type SearchParams } from "@/modules/analytics/params";
+import { ACCOUNT_NOTE, AccountHeader } from "@/components/account/account-header";
 import { PaymentsTable } from "@/components/account/payments-table";
-import { PageHeader } from "@/components/data/page-header";
 import { Pagination } from "@/components/data/pagination";
 
 export const metadata: Metadata = { title: "Payments" };
@@ -23,11 +23,11 @@ export default async function AccountPaymentsPage({ searchParams }: { searchPara
 
   return (
     <div className="min-w-0">
-      <PageHeader title="Payments" description="Payments you have made for your orders, and any refunds. Open one to see its order." />
+      <AccountHeader title="Payments" lead="Payments you have made for your orders, and any refunds. Open one to see its order." />
       {payments.length ? (
-        <p className="mb-4 text-sm text-muted">
+        <p className={`${ACCOUNT_NOTE} mb-4`}>
           {payments.length >= HISTORY_LIMIT ? `Your latest ${HISTORY_LIMIT} payments` : `${payments.length.toLocaleString("en-NG")} ${payments.length === 1 ? "payment" : "payments"}`}
-          {pageCount > 1 ? ` · page ${page} of ${pageCount}` : ""}
+          {pageCount > 1 ? `, page ${page} of ${pageCount}` : ""}
         </p>
       ) : null}
       <PaymentsTable rows={rows} />

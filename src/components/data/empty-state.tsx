@@ -19,7 +19,7 @@ export function EmptyState({ icon, title, description, action, className }: Empt
           {icon}
         </div>
       ) : null}
-      <p className="text-title max-w-full break-anywhere">{title}</p>
+      <p className="text-title max-w-full break-anywhere [html:has([data-theme=noir])_&]:text-item-title">{title}</p>
       {description ? <p className="mt-1.5 max-w-sm text-sm text-muted">{description}</p> : null}
       {action ? <div className="mt-5 flex max-w-full flex-col gap-2 2xs:flex-row 2xs:flex-wrap 2xs:justify-center">{action}</div> : null}
     </div>

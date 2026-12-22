@@ -1,5 +1,5 @@
-import { CollectionSkeleton } from "@/components/shop/shop-skeleton";
+import { CollectionLoading } from "@/components/shop/shop-loading";
 
 export default function CakesCollectionLoading() {
-  return <CollectionSkeleton />;
+  return <CollectionLoading />;
 }

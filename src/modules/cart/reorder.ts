@@ -130,7 +130,7 @@ export async function reorderFromOrder(userId: string, orderId: string): Promise
         continue;
       }
       logger.error("reorder.line_failed", { orderId, itemId: line.id, error });
-      skipped.push({ name: line.name, reason: "We could not add this just now. Please try again.", productHref: productHref(product) });
+      skipped.push({ name: line.name, reason: "We could not add this right now. Please try again.", productHref: productHref(product) });
     }
   }
 

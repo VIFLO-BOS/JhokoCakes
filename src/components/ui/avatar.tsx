@@ -4,7 +4,7 @@ import * as AvatarPrimitive from "@radix-ui/react-avatar";
 import { cn, initials } from "@/lib/utils";
 
 const sizes = {
-  sm: "size-8 text-xs",
+  sm: "size-8 text-xs [html:has([data-theme=noir])_&]:text-sm",
   md: "size-10 text-sm",
   lg: "size-14 text-lg",
 } as const;

@@ -1,13 +1,20 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { BlurText } from "@/components/motion/reveal";
+import { TagPill } from "@/components/noir/tag-pill";
 
-/** The top of every sign-in page: a small eyebrow, the page's only h1, and a line of help. */
-export function AuthHeading({ eyebrow, title, children, className }: { eyebrow?: string; title: ReactNode; children?: ReactNode; className?: string }) {
+/**
+ * The top of every sign-in page, inside the card: the storefront's tag pill, the page's only h1
+ * (it sharpens in once, as the home page's headings do) and a line of help.
+ * The h1 is card-title size: the card is 420px wide at most, so the section size would not fit.
+ * Beside the photograph (from `lg`) it steps up to the tall card's size so it still leads the page.
+ */
+export function AuthHeading({ eyebrow, title, children, className }: { eyebrow?: string; title: string; children?: ReactNode; className?: string }) {
   return (
-    <div className={cn("mb-7 min-w-0", className)}>
-      {eyebrow ? <p className="text-eyebrow mb-3 text-champagne-ink">{eyebrow}</p> : null}
-      <h1 className="text-h1 break-anywhere">{title}</h1>
-      {children ? <div className="mt-3 text-cocoa">{children}</div> : null}
-    </div>
+    <header className={cn("mb-6 min-w-0", className)}>
+      {eyebrow ? <TagPill>{eyebrow}</TagPill> : null}
+      <BlurText as="h1" mode="load" text={title} className={cn("text-card-title lg:text-card-title-lg break-anywhere text-fg", eyebrow && "mt-4")} />
+      {children ? <div className="mt-3 text-fg-60">{children}</div> : null}
+    </header>
   );
 }

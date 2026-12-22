@@ -2,27 +2,31 @@
 @import "tw-animate-css";
 
 /*
- * Jhoko Cakes design tokens (ARCHITECTURE §16).
+ * Jhoko Cakes design tokens.
  *
- * Use the token utilities below — bg-ivory, text-espresso, rounded-card, shadow-card,
- * text-h2, container-page, section-y — instead of raw hex values or one-off sizes.
+ * Two palettes live here:
+ *   1. "Noir": the customer-facing design. A warm black page where gold is used like light.
+ *      New code uses only these names (noir, fg, hair-*, gold-*). See the second @theme block.
+ *   2. The older light palette (ivory, white, espresso, cocoa, deep, champagne…). The admin
+ *      dashboard keeps it permanently. Customer pages that have not been rebuilt yet still use
+ *      these names too; inside a `data-theme="noir"` wrapper they are remapped to dark values,
+ *      so untouched code turns dark without edits (see "Noir scope" below).
+ *
  * Base styles are written for a 250px-wide screen; larger layouts are added on top.
  */
 
 @theme {
-  /* ── Colour: brief palette ── */
+  /* ── Colour: light palette (admin, emails, and the default outside the noir scope) ── */
   --color-ivory: #faf7f2;
   --color-white: #ffffff;
   --color-blush: #eadcbd;
-  --color-champagne: #c9a54c; /* the gold of the logo */
+  --color-champagne: #c9a54c;
   --color-cocoa: #6a5645;
   --color-espresso: #2a211b;
-  --color-deep: #0c0a09; /* the black of the logo */
+  --color-deep: #0c0a09;
 
-  /* ── Colour: derived for accessibility ──
-     Champagne (gold) on Ivory is about 2.3:1, so it is never used for text on light surfaces:
-     it is for rules, rings and icons there, and for text on deep (8:1).
-     champagne-ink (5.5:1 on Ivory) carries accent text; muted (about 5:1 on White) carries tertiary text. */
+  /* Champagne on ivory is about 2.3:1, so on light surfaces it is for rules, rings and icons only.
+     champagne-ink (5.5:1 on ivory) carries accent text; muted (about 5:1 on white) tertiary text. */
   --color-champagne-ink: #7d5f27;
   --color-muted: #7c6a5c;
   --color-line: rgb(56 37 31 / 0.12);
@@ -30,7 +34,7 @@
   --color-ivory-deep: #f3ede4;
   --color-blush-soft: #f6efe0;
 
-  /* ── Colour: status ── */
+  /* ── Colour: status (remapped to on-dark values inside the noir scope) ── */
   --color-success: #2f6b4f;
   --color-success-soft: #e4efe9;
   --color-warning: #9a6412;
@@ -40,39 +44,37 @@
   --color-info: #3b5b7a;
   --color-info-soft: #e3eaf1;
 
-  /* ── Colour: storefront ──
-     The palette is the logo: black and gold, on warm cream. Buttons are deep with ivory text;
-     gold is the accent (rules, rings, icons, and text on deep). */
-  --color-gold-soft: #f7f1e3; /* panels and bands */
-  --color-gold-tint: #fcfaf5; /* hero wash, image placeholders */
-  --color-ink: #1a1613; /* storefront headings: 17:1 on white */
-  --color-ink-soft: #6a6058; /* storefront body text: 5.5:1 on gold-soft */
-  --color-star: #c9a54c; /* rating stars: decorative, always beside the figure in text */
+  /* ── Colour: old storefront extras. Still used by pages awaiting their rebuild. ── */
+  --color-gold-soft: #f7f1e3;
+  --color-gold-tint: #fcfaf5;
+  --color-ink: #1a1613;
+  --color-ink-soft: #6a6058;
+  --color-star: #c9a54c;
 
   /* ── Type ──
-     Poppins sets headings and body alike. --font-serif keeps its name so existing heading
-     utilities follow the change; it no longer points at a serif. */
-  --font-serif: var(--font-poppins), var(--font-poppins-ext), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-sans: var(--font-poppins), var(--font-poppins-ext), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+     Inter Tight sets display type, Bricolage Grotesque sets text. Each "-ext" family comes first:
+     its unicode-range keeps it to extended Latin (the naira sign), and being first stops a system
+     font from drawing that sign. A naira sign in body text is Bricolage; in a price, Inter Tight.
+     --font-serif keeps its name so the older heading utilities follow; it is not a serif. */
+  --font-display: var(--font-inter-tight-ext), var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-bricolage-ext), var(--font-bricolage), var(--font-inter-tight-ext), var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display);
 
-  /* ── Shape ── */
-  --radius-card: 1.75rem; /* 28px: product card, large panels */
-  --radius-media: 1.25rem; /* 20px: images inside cards (card radius minus card padding) */
+  /* ── Shape (card and media radii shrink inside the noir scope) ── */
+  --radius-card: 1.75rem; /* 28px light; 16px in noir */
+  --radius-media: 1.25rem; /* 20px light; 8px in noir */
   --radius-panel: 1rem; /* 16px: dashboard cards, dialogs */
   --radius-control: 0.75rem; /* 12px: inputs, selects, rail items */
 
-  /* ── Depth: two levels only ── */
-  --shadow-card: 0 1px 2px rgb(33 23 20 / 0.04), 0 14px 34px -14px rgb(33 23 20 / 0.14);
-  --shadow-overlay: 0 2px 6px rgb(33 23 20 / 0.06), 0 28px 60px -20px rgb(33 23 20 / 0.28);
+  /* ── Depth: see the "inline" block below ── */
 
   /* ── Breakpoints: 250px is the base; these add to Tailwind's sm/md/lg/xl/2xl ── */
   --breakpoint-2xs: 20rem; /* 320px */
   --breakpoint-xs: 30rem; /* 480px: product grid goes to two columns */
   --breakpoint-3xl: 120rem; /* 1920px */
 
-  /* ── Motion ── */
+  /* ── Motion (older names; new code uses ease-soft and ease-spring) ── */
   --ease-brand: cubic-bezier(0.22, 0.61, 0.36, 1);
-  /* Long, soft settle used by the storefront reveals (as on arenixtech.com.ng). */
   --ease-expo: cubic-bezier(0.19, 1, 0.22, 1);
   --animate-fade-rise: fade-rise 0.4s var(--ease-brand) both;
 
@@ -88,7 +90,129 @@
   }
 }
 
-/* ── Fluid type scale. Smallest value fits the longest heading word inside 226px. ── */
+/*
+ * Depth: two levels only. Tailwind copies a shadow's value into the utility class when it builds,
+ * so changing --shadow-card later (in the noir scope) would do nothing. The classes are therefore
+ * pointed at --depth-card and --depth-overlay, which are read where the element is.
+ */
+@theme inline {
+  --shadow-card: var(--depth-card);
+  --shadow-overlay: var(--depth-overlay);
+}
+
+/*
+ * Noir palette. "static" so every variable is always in the stylesheet, even one that no class
+ * uses yet: other code may read var(--color-…) in an inline style.
+ * These names are never remapped: they mean the same thing on any page.
+ */
+@theme static {
+  /* Surfaces */
+  --color-noir: #0a0703; /* page */
+  --color-noir-sunken: #060402; /* wells, photo placeholders, inputs */
+  --color-noir-raised: #120e08; /* cards, panels, sheets */
+  --color-noir-tile: #1c160e; /* tag pills, tiles inside cards, skeletons */
+  --color-paper: #f8f5f2; /* the one pale fill (cart pill) */
+
+  /* Text. fg-60 is the floor for normal text; fg-45 is fine print at 14px and above only. */
+  --color-fg: #f8f5f2;
+  --color-fg-80: rgb(255 255 255 / 0.8);
+  --color-fg-60: rgb(255 255 255 / 0.6);
+  --color-fg-45: rgb(255 255 255 / 0.45);
+
+  /* Hairlines */
+  --color-hair-05: rgb(255 255 255 / 0.05);
+  --color-hair-10: rgb(255 255 255 / 0.1);
+  --color-hair-12: rgb(255 255 255 / 0.12);
+  --color-hair-16: rgb(255 255 255 / 0.16);
+  --color-hair-35: rgb(255 255 255 / 0.35); /* form-control borders: 3.3:1 on raised */
+  --color-hair-warm: #4a3a20;
+  --color-hair-gold-soft: rgb(226 188 83 / 0.22);
+  --color-hair-gold: rgb(226 188 83 / 0.35);
+  --color-hair-gold-strong: rgb(226 188 83 / 0.6);
+
+  /* Gold, light to dark. White on gold is 2.1:1: every label on a gold fill is gold-ink.
+     Flat gold only on shapes of 12px or smaller; anything larger is the four-stop ramp. */
+  --color-gold-hi: #f6e3a1;
+  --color-gold-light: #edd07a;
+  --color-gold-bright: #e2bc53;
+  --color-gold: #d4af37;
+  --color-gold-shade: #b8902c;
+  --color-gold-deep: #96721f; /* borders and fills; text at 18px and above only */
+  --color-bronze: #6b5016; /* shadow stop, never text */
+  --color-gold-ink: #1a1204;
+
+  /* Motion */
+  --ease-soft: cubic-bezier(0.44, 0, 0.56, 1);
+  --ease-spring: cubic-bezier(0.34, 1.26, 0.64, 1); /* stands in for a 0.4s spring with a little bounce */
+}
+
+:root {
+  /* What shadow-card and shadow-overlay draw. Cards lose their shadow inside the noir scope. */
+  --depth-card: 0 1px 2px rgb(33 23 20 / 0.04), 0 14px 34px -14px rgb(33 23 20 / 0.14);
+  --depth-overlay: 0 2px 6px rgb(33 23 20 / 0.06), 0 28px 60px -20px rgb(33 23 20 / 0.28);
+
+  /* Source of every glow, used as rgb(var(--glow) / a). */
+  --glow: 233 169 60;
+
+  /* Page gutter and the floating navigation's geometry. The template's own steps: 20px gutter on
+     phones, 30 from 810px, 40 from 1080px, 64 from 1440px; the bar is 72px tall, 20px from the top
+     on phones, 24 from 1080px, 32 from 1440px. Below 360px everything is eased down to fit 250px. */
+  --gutter: 0.75rem;
+  --nav-top: 0.75rem;
+  --nav-pill: 3.5rem;
+  --nav-h: calc(var(--nav-top) + var(--nav-pill) + 0.75rem);
+
+  /* Starting blur of the blur-in text effect (smaller on phones). */
+  --blur-in: 10px;
+
+  /* Hooks read by the primary button (ui/button.tsx). Light: a flat dark pill. Noir: gold metal. */
+  --fill-primary: none;
+  --bevel-primary: 0 0 #0000;
+  --on-primary: var(--color-ivory);
+  --hover-primary: 1;
+
+  /* Brand lockup colours when no tone is given: dark ink here, pale inside the noir scope. */
+  --logo-ink: #1a1204;
+  --logo-soft: rgb(26 18 4 / 0.6);
+  --logo-flame: #b8902c;
+}
+@media (min-width: 20rem) {
+  :root {
+    --gutter: 1rem;
+    --nav-pill: 4rem;
+  }
+}
+@media (min-width: 22.5rem) {
+  :root {
+    --gutter: 1.25rem;
+    --nav-top: 1.25rem;
+    --nav-pill: 4.5rem;
+  }
+}
+@media (min-width: 50.625rem) {
+  :root {
+    --gutter: 1.875rem;
+  }
+}
+@media (min-width: 67.5rem) {
+  :root {
+    --gutter: 2.5rem;
+    --nav-top: 1.5rem;
+  }
+}
+@media (min-width: 90rem) {
+  :root {
+    --gutter: 4rem;
+    --nav-top: 2rem;
+  }
+}
+@media (max-width: 639px) {
+  :root {
+    --blur-in: 6px;
+  }
+}
+
+/* ── Older fluid type scale (still used on inner pages and admin). ── */
 @utility text-display {
   font-family: var(--font-serif);
   font-weight: 500;
@@ -140,11 +264,126 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+/* Prices: Inter Tight with tabular figures, so columns of amounts line up. */
 @utility price-figures {
-  font-family: var(--font-sans);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+}
+
+/* ── Noir type scale. Display type is Inter Tight 500, sentence case, never heavier. ──
+   The sizes are the template's own, and step where the template steps: at 810px, 1080px and
+   1440px. Below 390px they are eased down so a 250px screen still reads. Sizes at
+   250 / 390 / 810 / 1080 / 1440px are given beside each. */
+@utility text-hero {
+  /* The h1. 28 / 38 / 64 / 64 / 70. Smaller than the h2 on a wide screen, as in the template. */
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 0.634rem + 7.143vw, 2.375rem);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  @media (min-width: 50.625rem) {
+    font-size: 4rem;
+  }
+  @media (min-width: 90rem) {
+    font-size: 4.375rem;
+  }
+}
+@utility text-section {
+  /* Every h2, and the big price figures. 26 / 38 / 46 / 58 / 72 */
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.625rem, 0.286rem + 8.571vw, 2.375rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  @media (min-width: 50.625rem) {
+    font-size: 2.875rem;
+  }
+  @media (min-width: 67.5rem) {
+    font-size: 3.625rem;
+  }
+  @media (min-width: 90rem) {
+    font-size: 4.5rem;
+  }
+}
+@utility text-panel {
+  /* The heading inside a panel, and the closing card's heading on phones. 24 / 24 / 32 / 38 / 48 */
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  @media (min-width: 50.625rem) {
+    font-size: 2rem;
+  }
+  @media (min-width: 67.5rem) {
+    font-size: 2.375rem;
+  }
+  @media (min-width: 90rem) {
+    font-size: 3rem;
+  }
+}
+@utility text-card-title-lg {
+  /* The title of a tall card (the three menu cards). 24 / 24 / 28 / 32 / 40 */
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  @media (min-width: 50.625rem) {
+    font-size: 1.75rem;
+  }
+  @media (min-width: 67.5rem) {
+    font-size: 2rem;
+  }
+  @media (min-width: 90rem) {
+    font-size: 2.5rem;
+  }
+}
+@utility text-card-title {
+  /* 22 / 28 / 28 / 28 / 28. The template sets it solid (28 on 28); 1.1 keeps a two-line product name apart. */
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.375rem, 0.705rem + 4.286vw, 1.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+@utility text-item-title {
+  /* Titles of small cards and list items (step cards, gallery cards, a reviewer's name). 20 / 24 / 24 / 24 / 24 */
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.25rem, 0.357rem + 5.714vw, 1.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+@utility text-numeral {
+  /* 56 / 72 / 72 / 72 / 72 */
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.5rem, 1.714rem + 11.43vw, 4.5rem);
+  line-height: 0.9;
+  letter-spacing: 0;
+  font-feature-settings: "tnum", "zero";
+}
+@utility text-lead {
+  /* 16 / 16 / 18 / 19 / 20 */
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(1rem, 0.9rem + 0.45vw, 1.25rem);
+  line-height: 1.4;
+  letter-spacing: -0.04em;
 }
 
 /* ── Layout ── */
@@ -166,6 +405,30 @@
 @utility section-y-sm {
   padding-block: clamp(2.25rem, 5vw, 4.5rem);
 }
+/* Noir containers: content is 1312px (narrow: 1092px) at most, inside the page gutter. */
+@utility container-site {
+  width: 100%;
+  max-width: calc(82rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+@utility container-site-narrow {
+  width: 100%;
+  max-width: calc(68.25rem + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+/* Space above a noir section, as the template sets it: 160px on phones, 120px from 810px
+   (and 120px below 360px, where 160 would be most of a small screen). */
+@utility section-space {
+  padding-top: 7.5rem;
+  @media (min-width: 22.5rem) {
+    padding-top: 10rem;
+  }
+  @media (min-width: 50.625rem) {
+    padding-top: 7.5rem;
+  }
+}
 
 /* Horizontal scroller with hidden scrollbar: category pills, account tabs. */
 @utility scroll-x {
@@ -180,7 +443,7 @@
   }
 }
 
-/* Inset hairline frame over photography (from the Cafenza reference). Parent must be relative. */
+/* Inset hairline frame over photography. Parent must be relative. */
 @utility media-frame {
   &::after {
     content: "";
@@ -198,6 +461,833 @@
   word-break: normal;
 }
 
+/* ════════ Noir surfaces and effects ════════ */
+
+/* Card: fill step + hairline + optional glow from below (gone by mid-height, as in the template). The glow is on ::before with an
+   inherited radius, so the card needs no overflow clipping (sticky children keep working).
+   Set --glow-o on the card to dim or raise the glow (it transitions). */
+@utility card-noir {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1rem;
+  background: var(--color-noir-raised);
+  border: 1px solid var(--color-hair-10);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: var(--glow-o, 1);
+    transition: opacity 400ms var(--ease-soft);
+  }
+}
+@utility glow-foot {
+  &::before {
+    background: radial-gradient(95% 55% at 50% 100%, rgb(var(--glow) / 0.22), rgb(var(--glow) / 0.07) 45%, transparent 80%);
+  }
+}
+@utility glow-strong {
+  &::before {
+    background: radial-gradient(95% 55% at 50% 100%, rgb(var(--glow) / 0.36), rgb(var(--glow) / 0.12) 45%, transparent 80%);
+  }
+}
+@utility glow-dual {
+  &::before {
+    background:
+      radial-gradient(75% 38% at 50% 100%, rgb(var(--glow) / 0.2) 12%, rgb(var(--glow) / 0.154) 36%, rgb(var(--glow) / 0.114) 49%, rgb(var(--glow) / 0.078) 62%, rgb(var(--glow) / 0.028) 80%, transparent 100%),
+      radial-gradient(55% 40% at 85% 0%, rgb(var(--glow) / 0.12), transparent 72%);
+  }
+}
+
+/* Hairlines that fade out: across a section, or from the start of a card row. */
+@utility rule-fade {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0, #8a6a2a 12%, rgb(138 106 42 / 0.25) 60%, transparent 100%);
+}
+@utility rule-fade-start {
+  height: 1px;
+  background: linear-gradient(90deg, #8a6a2a, transparent);
+}
+
+/* Gradient text. A plain colour comes first for browsers that cannot clip a background to text.
+   text-gilt goes on the last word of a card title only (the words before it stay white): it is gold
+   from its first letter, pale at the start, deepest three quarters of the way along, with a small
+   lift at the end, as the template's accent word is. */
+@utility text-gilt {
+  color: #edd07a;
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    background: linear-gradient(100deg, #f6e3a1 0%, #e2bc53 55%, #d4af37 78%, #e2bc53 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (forced-colors: active) {
+    background: none;
+    color: CanvasText;
+  }
+}
+@utility text-foil {
+  color: #edd07a;
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    background: linear-gradient(180deg, #f6e3a1 0%, #edd07a 45%, #c9a85a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (forced-colors: active) {
+    background: none;
+    color: CanvasText;
+  }
+}
+@utility text-foil-numeral {
+  color: #edd07a;
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    background: linear-gradient(180deg, #e9a93c 0%, #e2bc53 30%, #b9a27c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @media (forced-colors: active) {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+/* Pill buttons. `btn` is the shape; add one of btn-gold, btn-outline, btn-ghost, btn-paper.
+   Padding comes from the component (noir/pill-button.tsx), which also adds the label roll. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  max-width: 100%;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: 500 1rem/1.2 var(--font-sans);
+  letter-spacing: -0.04em;
+  text-align: center;
+  transition:
+    filter 150ms,
+    border-color 200ms,
+    background-color 200ms,
+    transform 150ms;
+  &:disabled,
+  &[aria-disabled="true"] {
+    opacity: 0.5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+  }
+}
+@utility btn-gold {
+  color: #1a1204;
+  background: linear-gradient(180deg, #f6e3a1 0%, #e2bc53 34%, #d4af37 62%, #b8902c 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 -2px 2px rgb(255 255 255 / 0.35);
+  &:hover,
+  &:focus-visible {
+    filter: brightness(1.06);
+  }
+}
+@utility btn-outline {
+  color: rgb(255 255 255 / 0.8);
+  background: rgb(255 255 255 / 0.05);
+  border-color: #b8902c;
+  &:hover,
+  &:focus-visible {
+    background: rgb(255 255 255 / 0.09);
+  }
+}
+@utility btn-ghost {
+  color: rgb(255 255 255 / 0.8);
+  background: rgb(255 255 255 / 0.05);
+  border-color: rgb(255 255 255 / 0.16);
+  &:hover,
+  &:focus-visible {
+    border-color: #b8902c;
+  }
+}
+@utility btn-paper {
+  color: #1a1204;
+  background: #f8f5f2;
+  &:hover,
+  &:focus-visible {
+    background: #ffffff;
+  }
+}
+
+/* Tag pill: a section's label with a small round gold dot on each side. May wrap to two lines.
+   Each dot is 4px in a 12px slot, so the label sits where it would between wider marks. */
+@utility tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 6px 20px;
+  border-radius: 999px;
+  /* The ring is a shade darker than the fill, so the pill reads as set into the page. */
+  border: 1px solid var(--color-noir-raised);
+  background: var(--color-noir-tile);
+  color: rgb(255 255 255 / 0.8);
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  &::before,
+  &::after {
+    content: "";
+    flex: none;
+    width: 4px;
+    height: 4px;
+    margin-inline: 4px;
+    border-radius: 50%;
+    background: #e2bc53;
+  }
+  @media (max-width: 319px) {
+    padding: 6px 12px;
+    gap: 8px;
+    &::before,
+    &::after {
+      margin-inline: 0;
+    }
+  }
+}
+
+/* Hero background, front to back: centre glow, four sets of streaks, page. The streaks are warm,
+   8 to 45px wide and only just visible; their periods (131, 173, 113 and 89px) share no factor,
+   so no rhythm can be read.
+   Below 810px the glow is stretched so that it washes the whole of a phone's hero.
+   The glow is a deeper amber than the --glow token, which turns olive when it is this dim. */
+@utility hero-bg {
+  --hero-glow: radial-gradient(46% 38% at 50% 46%, rgb(226 146 20 / 0.25), transparent 70%);
+  background:
+    var(--hero-glow),
+    repeating-linear-gradient(90deg, rgb(var(--glow) / 0.012) 0 11px, transparent 11px 47px, rgb(var(--glow) / 0.016) 47px 79px, transparent 79px 131px),
+    repeating-linear-gradient(90deg, transparent 0 29px, rgb(var(--glow) / 0.01) 29px 37px, transparent 37px 97px, rgb(var(--glow) / 0.014) 97px 142px, transparent 142px 173px),
+    repeating-linear-gradient(90deg, transparent 0 76px, rgb(0 0 0 / 0.09) 76px 113px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 14px, transparent 14px 89px),
+    #0a0703;
+  @media (max-width: 809px) {
+    --hero-glow: radial-gradient(150% 75% at 50% 50%, rgb(226 146 20 / 0.25), rgb(226 146 20 / 0.14) 45%, transparent 100%);
+  }
+}
+/* Orb: the hero's light source, as the template draws it: one disc of deep amber gold, 770px
+   across, centred 9% of the screen in and 250px down, so most of it is off the top-left corner.
+   Its light comes from a point above the top left: the disc fades out in a circle around that
+   point and is gone 400px down. HeroOrb adds three rings (214, 280 and 324px out), each darkening
+   the disc a little near the light and more where it fades, so they read as soft steps, not bands.
+   A phone gets the same artwork, cropped by the section; it shrinks only below 390px. A pale
+   heading over it keeps a contrast of 3:1; smaller text over it needs a dark fill of its own. */
+@utility hero-orb {
+  --orb: min(770px, 197.4vw);
+  --orb-lit: circle calc(var(--orb) * 0.585) at 52.86% 11.4%;
+  position: absolute;
+  left: calc(9vw - var(--orb) / 2);
+  top: calc(var(--orb) * -0.1753);
+  width: var(--orb);
+  height: var(--orb);
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgb(10 7 3 / 0) 0 98%, rgb(10 7 3 / 0.5) 98.3% 100%),
+    linear-gradient(90deg, #cc840a 0%, #cc840a 44%, #cd8008 59%, #ca7906 67%, #c47005 75%, #ba6204 90%);
+  -webkit-mask-image: radial-gradient(var(--orb-lit), #000 0 42.2%, rgb(0 0 0 / 0.94) 51.6%, rgb(0 0 0 / 0.86) 58.2%, rgb(0 0 0 / 0.72) 64.9%, rgb(0 0 0 / 0.53) 71.6%, rgb(0 0 0 / 0.36) 78.2%, rgb(0 0 0 / 0.19) 84.9%, rgb(0 0 0 / 0.08) 91.6%, transparent 100%);
+  mask-image: radial-gradient(var(--orb-lit), #000 0 42.2%, rgb(0 0 0 / 0.94) 51.6%, rgb(0 0 0 / 0.86) 58.2%, rgb(0 0 0 / 0.72) 64.9%, rgb(0 0 0 / 0.53) 71.6%, rgb(0 0 0 / 0.36) 78.2%, rgb(0 0 0 / 0.19) 84.9%, rgb(0 0 0 / 0.08) 91.6%, transparent 100%);
+  & > i {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    -webkit-mask-image: radial-gradient(var(--orb-lit), var(--orb-ring));
+    mask-image: radial-gradient(var(--orb-lit), var(--orb-ring));
+  }
+  & > i:nth-child(1) {
+    --orb-ring: rgb(0 0 0 / 0.04) 0 51%, rgb(0 0 0 / 0.1) 84%;
+    background: radial-gradient(closest-side, transparent 0 55.4%, #0a0703 55.8%);
+  }
+  & > i:nth-child(2) {
+    --orb-ring: rgb(0 0 0 / 0.02) 0 40%, rgb(0 0 0 / 0.17) 69%;
+    background: radial-gradient(closest-side, transparent 0 72.5%, #0a0703 72.9%);
+  }
+  & > i:nth-child(3) {
+    --orb-ring: rgb(0 0 0 / 0.15) 0 48%, rgb(0 0 0 / 0.23) 57%, rgb(0 0 0 / 0.46) 73%, rgb(0 0 0 / 0.5) 80%;
+    background: radial-gradient(closest-side, transparent 0 84%, #0a0703 84.4%);
+  }
+}
+/* The one beam on a page (above Best sellers): a warm gold wash under a hard top edge 730px wide.
+   It is brightest at the top centre and fades to nothing 450px either side of the middle and
+   180px down, so its sloping sides are faint at the top and gone about 100px down. The fill is
+   opaque and all of the shape is in the mask, so the grain fades with the light and never shows
+   as a grey haze. Below 768px it is a full-width wash, 250px tall. */
+@utility beam {
+  --beam-down: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.77) 33%, rgb(0 0 0 / 0.45) 67%, transparent 100%);
+  --beam-across: linear-gradient(90deg, transparent 5%, rgb(0 0 0 / 0.04) 8%, rgb(0 0 0 / 0.11) 12%, rgb(0 0 0 / 0.2) 16%, rgb(0 0 0 / 0.3) 20%, rgb(0 0 0 / 0.41) 24%, rgb(0 0 0 / 0.52) 28%, rgb(0 0 0 / 0.65) 32%, rgb(0 0 0 / 0.75) 36%, rgb(0 0 0 / 0.85) 40%, rgb(0 0 0 / 0.93) 44%, #000 50%, rgb(0 0 0 / 0.93) 56%, rgb(0 0 0 / 0.85) 60%, rgb(0 0 0 / 0.75) 64%, rgb(0 0 0 / 0.65) 68%, rgb(0 0 0 / 0.52) 72%, rgb(0 0 0 / 0.41) 76%, rgb(0 0 0 / 0.3) 80%, rgb(0 0 0 / 0.2) 84%, rgb(0 0 0 / 0.11) 88%, rgb(0 0 0 / 0.04) 92%, transparent 95%);
+  height: 180px;
+  width: min(100%, 1000px);
+  margin-inline: auto;
+  clip-path: polygon(13.5% 0, 86.5% 0, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, #865512 22%, #8c5d18 50%, #865512 78%);
+  -webkit-mask-image: var(--beam-down), var(--beam-across);
+  mask-image: var(--beam-down), var(--beam-across);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+  @media (max-width: 767px) {
+    --beam-across: linear-gradient(#000, #000);
+    width: 100%;
+    height: 250px;
+    clip-path: none;
+  }
+}
+/* Curtain bands: hard-edged vertical folds, every second one a little darker. On their own they
+   are an overlay (an absolute, pointer-events-none layer over a glow or over the footer wordmark);
+   closing-bg and panel-bg draw their own folds. Folds are 60px wide from 1024px, 40px from 640px, 16px on phones. */
+@utility curtain-bands {
+  --band: 16px;
+  background-image: repeating-linear-gradient(90deg, rgb(6 4 2 / 0.3) 0 var(--band), transparent var(--band) calc(var(--band) * 2));
+  @media (min-width: 640px) {
+    --band: 40px;
+  }
+  @media (min-width: 1024px) {
+    --band: 60px;
+  }
+}
+/* Closing card. On a phone it is dark with streaks only, front to back: a glow rising from the
+   bottom, left of centre; streaks of light in the lower part, fading upward; the base.
+   From 640px, front to back: the streaks, as faint shadows over the glow; a glow along the bottom
+   of the left half, level from the left edge to about two fifths of the way across and gone by
+   two thirds; a shade that takes the light away toward the foot of the right side; the lit folds of
+   the curtain at the right, the last three nearly equal and the rest stepping down to nothing;
+   the base. The middle stays near-black so the heading keeps its contrast. Every layer is drawn
+   once (no-repeat), so nothing tiles into the card's border. Add `grain` and a StarField with glints. */
+@utility closing-bg {
+  /* --band: width of a streak. --fold: width of a lit fold at the right (none on phones). --lit: width of the lit part (a third of a fold at the edge, then six folds). */
+  --band: 16px;
+  --fold: 0px;
+  --lit: calc(var(--fold) * 19 / 3);
+  background:
+    radial-gradient(62% 50% at 34% 100%, rgb(var(--glow) / 0.2), transparent 72%) no-repeat,
+    linear-gradient(180deg, #0c0905 0%, rgb(12 9 5 / 0) 100%) 0 100% / 100% 46% no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        rgb(122 78 18 / 0.24) 0,
+        rgb(122 78 18 / 0.24) calc(var(--band) - 2px),
+        rgb(122 78 18 / 0.09) var(--band),
+        rgb(122 78 18 / 0.09) calc(var(--band) * 2 - 2px),
+        rgb(122 78 18 / 0.24) calc(var(--band) * 2)
+      )
+      0 100% / 100% 46% no-repeat,
+    #0c0905;
+  @media (min-width: 640px) {
+    --band: 40px;
+    --fold: 40px;
+    background:
+      repeating-linear-gradient(90deg, rgb(6 4 2 / 0) 0, rgb(6 4 2 / 0.16) calc(var(--band) - 2px), rgb(6 4 2 / 0) var(--band)) 0 100% / calc(100% - var(--lit)) 61% no-repeat,
+      radial-gradient(
+          45% 61% at 20% 100%,
+          rgb(var(--glow) / 0.23) 0,
+          rgb(var(--glow) / 0.23) 30%,
+          rgb(var(--glow) / 0.19) 40%,
+          rgb(var(--glow) / 0.13) 51%,
+          rgb(var(--glow) / 0.092) 61%,
+          rgb(var(--glow) / 0.062) 70%,
+          rgb(var(--glow) / 0.03) 80%,
+          rgb(var(--glow) / 0.007) 90%,
+          rgb(var(--glow) / 0) 100%
+        )
+        no-repeat,
+      linear-gradient(
+          180deg,
+          rgb(12 9 5 / 0) 0%,
+          rgb(12 9 5 / 0.05) 13%,
+          rgb(12 9 5 / 0.12) 25%,
+          rgb(12 9 5 / 0.22) 37%,
+          rgb(12 9 5 / 0.32) 49%,
+          rgb(12 9 5 / 0.48) 61%,
+          rgb(12 9 5 / 0.66) 73%,
+          rgb(12 9 5 / 0.85) 86%,
+          rgb(12 9 5 / 0.92) 92%,
+          rgb(12 9 5 / 0.97) 100%
+        )
+        100% 0 / var(--lit) 100% no-repeat,
+      linear-gradient(
+          270deg,
+          rgb(201 138 34 / 0.69) 0,
+          rgb(201 138 34 / 0.69) calc(var(--fold) / 3 - 2px),
+          rgb(201 138 34 / 0.714) calc(var(--fold) / 3),
+          rgb(201 138 34 / 0.677) calc(var(--fold) * 4 / 3 - 2px),
+          rgb(201 138 34 / 0.672) calc(var(--fold) * 4 / 3),
+          rgb(201 138 34 / 0.614) calc(var(--fold) * 7 / 3 - 2px),
+          rgb(201 138 34 / 0.571) calc(var(--fold) * 7 / 3),
+          rgb(201 138 34 / 0.503) calc(var(--fold) * 10 / 3 - 2px),
+          rgb(201 138 34 / 0.407) calc(var(--fold) * 10 / 3),
+          rgb(201 138 34 / 0.328) calc(var(--fold) * 13 / 3 - 2px),
+          rgb(201 138 34 / 0.228) calc(var(--fold) * 13 / 3),
+          rgb(201 138 34 / 0.159) calc(var(--fold) * 16 / 3 - 2px),
+          rgb(201 138 34 / 0.1) calc(var(--fold) * 16 / 3),
+          rgb(201 138 34 / 0.048) calc(var(--fold) * 19 / 3 - 2px),
+          rgb(201 138 34 / 0) calc(var(--fold) * 19 / 3)
+        )
+        100% 0 / var(--lit) 100% no-repeat,
+      #0c0905;
+  }
+  @media (min-width: 1024px) {
+    --band: 60px;
+    --fold: 60px;
+  }
+}
+/* The custom-cake panel, front to back: a glow rising from the bottom, right of centre; streaks
+   of light under it, fading upward and to both sides; from 768px a bright band down the right edge with a softer
+   halo beside it (the stacking cards sit in front of the halo); the base. */
+@utility panel-bg {
+  --band: 16px;
+  --edge: 0;
+  background:
+    radial-gradient(46% 58% at 58% 100%, rgb(var(--glow) / 0.1), transparent 72%) no-repeat,
+    linear-gradient(180deg, var(--color-noir-raised) 0%, rgb(18 14 8 / 0) 100%) 63% 100% / 46% 56% no-repeat,
+    linear-gradient(90deg, var(--color-noir-raised) 0%, rgb(18 14 8 / 0) 30%, rgb(18 14 8 / 0) 70%, var(--color-noir-raised) 100%) 63% 100% / 46% 56% no-repeat,
+    repeating-linear-gradient(
+        90deg,
+        rgb(122 78 18 / 0.14) 0,
+        rgb(122 78 18 / 0.14) calc(var(--band) - 2px),
+        rgb(122 78 18 / 0.05) var(--band),
+        rgb(122 78 18 / 0.05) calc(var(--band) * 2 - 2px),
+        rgb(122 78 18 / 0.14) calc(var(--band) * 2)
+      )
+      63% 100% / 46% 56% no-repeat,
+    linear-gradient(180deg, #7a4e12 0%, #553609 55%, #3a2408 100%) 100% 0 / calc(48px * var(--edge)) 100% no-repeat,
+    linear-gradient(270deg, rgb(var(--glow) / 0.16), rgb(var(--glow) / 0)) calc(100% - 48px) 0 / calc(110px * var(--edge)) 100% no-repeat,
+    var(--color-noir-raised);
+  @media (min-width: 640px) {
+    --band: 40px;
+  }
+  @media (min-width: 768px) {
+    --edge: 1;
+  }
+  @media (min-width: 1024px) {
+    --band: 60px;
+  }
+}
+/* Grain: static film grain, for the orb, the beam, the closing card and the footer wordmark only.
+   Grey noise blended as soft light: it shows on a lit surface in proportion to the light and
+   leaves the dark page (and the text on it) clean. The element must be positioned. */
+@utility grain {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.135;
+    mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.1 1.1 1.1 0 -1.15 1.1 1.1 1.1 0 -1.15 1.1 1.1 1.1 0 -1.15 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+/* Dark glass for small floating bars over content, such as the shop's sticky category bar: links
+   at 60% white stay readable when a pale photograph passes underneath (72% dark keeps them above
+   4.5:1). --glass-start is how dark the left end is. The site navigation does not use it: its bar
+   is the template's clear glass and takes a tint of its own once the page scrolls (site-nav.tsx).
+   The nearly opaque fill is only for browsers without backdrop blur. */
+@utility nav-glass {
+  background: rgb(18 14 10 / 0.94);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background: linear-gradient(90deg, rgb(10 7 3 / var(--glass-start, 0.72)) 0%, rgb(14 10 6 / 0.7) 32%, rgb(18 14 10 / 0.66) 65%);
+    -webkit-backdrop-filter: blur(15px);
+    backdrop-filter: blur(15px);
+  }
+}
+
+/* Blur-in text: each word sharpens into focus. Pure CSS, so the hero paints without JavaScript.
+   BlurText (motion/reveal.tsx) writes the per-word delay; in "view" mode the words wait, paused,
+   until the block scrolls into view. */
+@keyframes blur-in {
+  from {
+    opacity: 0.001;
+    transform: translateY(10px);
+    filter: blur(var(--blur-in, 10px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@utility blur-in-word {
+  display: inline-block;
+  animation: blur-in 0.5s var(--ease-soft) both;
+}
+
+/* Rise-in: a block already on screen when the page opens fades and rises into place. Pure CSS
+   (Reveal with `onLoad` uses it), so the hero's buttons appear before any script has loaded. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-y, 50px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Glow-in: the hero's orb and centre glow drift in from the top left as the page opens (GlowEnter).
+   Pure CSS, so the glows start with the first paint and never arrive after the text. */
+@keyframes glow-in {
+  from {
+    opacity: 0;
+    transform: translate(-40px, -40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* FAQ rows: height and opacity together (Radix supplies the measured height). */
+@keyframes faq-open {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+@keyframes faq-close {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+/* Star twinkle: a dot fades almost out and back. One of the two loops allowed on the site. */
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: var(--star-o, 0.7);
+  }
+  50% {
+    opacity: 0.06;
+  }
+}
+
+/* Not in a layer on purpose: the `animation` shorthand of the blur-in-word utility also sets the
+   play state, and a utility beats anything in the components layer. Unlayered rules beat both. */
+[data-blur="view"]:not([data-inview]) :is(.blur-in-word, .blur-char, .blur-char-word) {
+  animation-play-state: paused;
+}
+
+@layer components {
+  .rise-in {
+    animation: rise-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .glow-in {
+    animation: glow-in 1.6s var(--ease-soft) both;
+  }
+
+  /* BlurText with unit="char": from 640px the letters sharpen one after another (0.4s each); on
+     a phone the words do, which costs far fewer layers. Each word is one unbreakable piece. */
+  .blur-char-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .blur-char {
+    display: inline-block;
+    animation: blur-in 0.4s var(--ease-soft) both;
+    animation-delay: var(--char-delay, 0s);
+  }
+  @media (max-width: 639px) {
+    .blur-char-word {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      animation: blur-in 0.5s var(--ease-soft) both;
+      animation-delay: var(--word-delay, 0s);
+    }
+    .blur-char {
+      display: inline;
+      animation: none;
+    }
+  }
+
+  .faq-content {
+    overflow: hidden;
+  }
+  .faq-content[data-state="open"] {
+    animation: faq-open 300ms var(--ease-soft);
+  }
+  .faq-content[data-state="closed"] {
+    animation: faq-close 300ms var(--ease-soft);
+  }
+
+  /*
+   * Twinkling stars (StarField with `twinkle`). Each is its own small element, so only its
+   * opacity animates and nothing around it is repainted. Three beats of unequal length keep the
+   * dots out of step. They run only while the field is on screen (`data-onscreen` is set by an
+   * IntersectionObserver); without JavaScript they simply stay lit.
+   */
+  .star-twinkle {
+    position: absolute;
+    border-radius: 50%;
+    translate: -50% -50%;
+    opacity: var(--star-o, 0.7);
+    animation: star-twinkle 4.3s ease-in-out infinite paused;
+  }
+  .star-twinkle[data-beat="b"] {
+    animation-duration: 5.9s;
+  }
+  .star-twinkle[data-beat="c"] {
+    animation-duration: 7.7s;
+  }
+  [data-onscreen] > .star-twinkle {
+    animation-play-state: running;
+  }
+
+  /*
+   * Ticker (noir/ticker.tsx). As served it is a plain row that scrolls sideways by hand. Once the
+   * script has checked that motion is allowed it sets `data-live`, adds the copies and moves the
+   * track itself: the row then clips instead of scrolling.
+   * Set the gap with the `gap` prop, or with --ticker-gap in a class when it changes with width.
+   */
+  .ticker {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .ticker::-webkit-scrollbar {
+    display: none;
+  }
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    gap: var(--ticker-gap, 10px);
+  }
+  .ticker-set {
+    display: flex;
+    flex: none;
+    gap: var(--ticker-gap, 10px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ticker-set > li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .ticker[data-live] {
+    overflow-x: hidden;
+    overflow-x: clip;
+    scroll-snap-type: none;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    cursor: grab;
+  }
+  .ticker[data-live] .ticker-track {
+    will-change: transform;
+  }
+  .ticker[data-dragging] {
+    cursor: grabbing;
+  }
+  /* Both ends fade out. A mask, so it works over any backdrop. Only where the row moves: on the
+     still row that reduced motion gets, the first item would sit under the fade for good. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker[data-fade] {
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+      mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    }
+  }
+  /* A still row that fits the screen is centred; a wider one starts at the left and scrolls by hand. */
+  @media (prefers-reduced-motion: reduce) {
+    .ticker:not([data-live]) .ticker-track {
+      margin-inline: auto;
+    }
+  }
+
+  /*
+   * Label roll (pill buttons): the label leaves upward while a hidden copy rises into its place.
+   * Markup: <span class="label-roll"><span>Label</span><span aria-hidden="true">Label</span></span>
+   * Only from 480px, on devices that hover, with motion allowed. Everywhere else the copy is not
+   * rendered at all, so a long label can wrap freely and nothing is clipped.
+   */
+  .label-roll {
+    min-width: 0;
+  }
+  .label-roll > [aria-hidden="true"] {
+    display: none;
+  }
+
+  /*
+   * Arrow swap: the arrow leaves to the top right as a copy enters from the bottom left.
+   * Markup: <span class="arrow-swap" aria-hidden="true"><svg/><svg/></span>
+   * It answers to hover or keyboard focus on the link or button around it, or on any ancestor
+   * marked `data-arrow-host` (a card whose link does not wrap the arrow).
+   */
+  .arrow-swap {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    overflow: hidden;
+    overflow: clip;
+  }
+  .arrow-swap > svg {
+    grid-area: 1 / 1;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .arrow-swap > svg + svg {
+    display: none;
+  }
+
+  /* Arrow disc (cards): 44px, or 24px with data-size="24". Tones: gold, outline, neutral. */
+  .arrow-disc {
+    position: relative;
+    isolation: isolate;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    overflow: hidden;
+    overflow: clip;
+    transition:
+      color 200ms,
+      border-color 200ms;
+    --swap: 190%;
+  }
+  .arrow-disc[data-size="24"] {
+    width: 1.5rem;
+    height: 1.5rem;
+    --swap: 160%;
+  }
+  .arrow-disc > .arrow-swap {
+    width: 100%;
+    height: 100%;
+  }
+  .arrow-disc[data-size="24"] svg {
+    width: 0.875rem;
+    height: 0.875rem;
+  }
+  /* The gold fill sits on ::before so it can fade in; gradients cannot transition. */
+  .arrow-disc::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(180deg, #f6e3a1 0%, #e2bc53 34%, #d4af37 62%, #b8902c 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),
+      inset 0 -2px 2px rgb(255 255 255 / 0.35);
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+  .arrow-disc[data-tone="gold"] {
+    color: var(--color-gold-ink);
+  }
+  .arrow-disc[data-tone="gold"]::before {
+    opacity: 1;
+  }
+  .arrow-disc[data-tone="outline"] {
+    color: rgb(255 255 255 / 0.9);
+    background: rgb(255 255 255 / 0.05);
+    border-color: var(--color-hair-gold-strong);
+  }
+  .arrow-disc[data-tone="neutral"] {
+    color: rgb(255 255 255 / 0.8);
+    background: rgb(255 255 255 / 0.05);
+    border-color: var(--color-hair-16);
+  }
+  /* The outlined disc fills gold when its link, button or host card is pointed at or focused. */
+  :is(a, button):focus-visible .arrow-disc[data-tone="outline"] {
+    color: var(--color-gold-ink);
+    border-color: transparent;
+  }
+  :is(a, button):focus-visible .arrow-disc[data-tone="outline"]::before {
+    opacity: 1;
+  }
+  [data-arrow-host]:has(:focus-visible) .arrow-disc[data-tone="outline"] {
+    color: var(--color-gold-ink);
+    border-color: transparent;
+  }
+  [data-arrow-host]:has(:focus-visible) .arrow-disc[data-tone="outline"]::before {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    :is(a, button, [data-arrow-host]):hover .arrow-disc[data-tone="outline"] {
+      color: var(--color-gold-ink);
+      border-color: transparent;
+    }
+    :is(a, button, [data-arrow-host]):hover .arrow-disc[data-tone="outline"]::before {
+      opacity: 1;
+    }
+  }
+
+  @media (min-width: 30rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .label-roll {
+      display: inline-grid;
+      /* Room for descenders and the spring's small overshoot inside the clip. */
+      margin-block: -0.15em;
+      padding-block: 0.15em;
+      overflow: hidden;
+      overflow: clip;
+    }
+    .label-roll > * {
+      grid-area: 1 / 1;
+      transition: transform 400ms var(--ease-spring);
+    }
+    .label-roll > [aria-hidden="true"] {
+      display: block;
+      transform: translateY(130%);
+    }
+    :is(a, button:not(:disabled)):is(:hover, :focus-visible) > .label-roll > :first-child {
+      transform: translateY(-130%);
+    }
+    :is(a, button:not(:disabled)):is(:hover, :focus-visible) > .label-roll > [aria-hidden="true"] {
+      transform: none;
+    }
+
+    .arrow-swap > svg {
+      transition: transform 400ms var(--ease-spring);
+    }
+    .arrow-swap > svg + svg {
+      display: block;
+      transform: translate(calc(-1 * var(--swap, 125%)), var(--swap, 125%));
+    }
+    :is(a, button:not(:disabled)):is(:hover, :focus-visible) .arrow-swap > svg:first-child,
+    [data-arrow-host]:hover .arrow-swap > svg:first-child {
+      transform: translate(var(--swap, 125%), calc(-1 * var(--swap, 125%)));
+    }
+    :is(a, button:not(:disabled)):is(:hover, :focus-visible) .arrow-swap > svg + svg,
+    [data-arrow-host]:hover .arrow-swap > svg + svg {
+      transform: none;
+    }
+    [data-arrow-host]:has(:focus-visible) .arrow-swap > svg:first-child {
+      transform: translate(var(--swap, 125%), calc(-1 * var(--swap, 125%)));
+    }
+    [data-arrow-host]:has(:focus-visible) .arrow-swap > svg + svg {
+      transform: none;
+    }
+  }
+}
+
 @layer base {
   html {
     background-color: var(--color-ivory);
@@ -209,9 +1299,19 @@
     text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    /* The fonts stop at weight 600 and have no italic: never fake a bolder or slanted face. */
+    font-synthesis: none;
     scroll-behavior: smooth;
     /* Sticky headers must not cover anchored headings. */
     scroll-padding-top: 6.5rem;
+  }
+
+  /* Written emphasis (staff Markdown, for example) keeps a slant so its meaning is not lost. */
+  em,
+  i,
+  cite,
+  dfn {
+    font-synthesis: style;
   }
 
   body {
@@ -243,6 +1343,7 @@
     color: var(--color-deep);
   }
 
+  /* In the noir scope champagne-ink is gold-bright, which gives the 2px gold ring the design asks for. */
   :focus-visible {
     outline: 2px solid var(--color-champagne-ink);
     outline-offset: 2px;
@@ -290,6 +1391,15 @@
     font-size: 1rem;
   }
 
+  /* Keyboard focus never lands on something invisible: a block that has not been revealed yet, or
+     is still on its way in, is shown at once while focus is inside it. Reveal and RevealItem also
+     remember this in script; the rule covers the moment before that and a section's own entrance. */
+  [data-reveal]:is(:focus-visible, :has(:focus-visible)) {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
@@ -298,10 +1408,141 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+    /* Nothing waits to be scrolled to. Every block and word that would otherwise start hidden
+       (anything carrying data-reveal) is simply there from the first paint. The declarations are
+       important so that they beat the start values Framer Motion writes into the style attribute. */
+    .blur-in-word,
+    .blur-char,
+    .blur-char-word {
+      animation: none !important;
+    }
+    [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+    /* Stars stay lit and still. */
+    .star-twinkle {
+      animation: none !important;
+    }
   }
+}
+
+/* ════════ Noir scope ════════
+ *
+ * A customer layout wraps its content in <div data-theme="noir">. That does two things:
+ *   - sets the page colours and rhythm;
+ *   - remaps the light palette's names to dark values, so code written with bg-white,
+ *     text-espresso, bg-deep text-ivory and so on turns dark without being touched.
+ * The html:has(…) branch carries the same values to things Radix and the toaster render
+ * straight into <body>, outside the wrapper (sheets, dialogs, menus, toasts).
+ * Admin has no wrapper and stays light.
+ *
+ * What the remap gets wrong, to fix by hand where it occurs:
+ *   text-champagne on bg-deep, bg-champagne text-deep   → text-gold-ink (gold and paper are both pale)
+ *   from-deep / via-deep / bg-deep/NN over photos       → from-noir, bg-noir/70
+ *   text-ivory or text-white over photos                → text-fg
+ *   bg-white/NN, hover:bg-white/10                      → bg-fg/10
+ *   large bg-deep bands                                 → bg-noir-raised with a hairline
+ *   shadow-card relied on for separation                → add border border-line
+ */
+:is(html:has([data-theme="noir"]), [data-theme="noir"]) {
+  color-scheme: dark;
+  /* surfaces */
+  --color-ivory: #0a0703; /* page; also "text on a strong fill" */
+  --color-white: #120e08; /* card surface */
+  --color-ivory-deep: #1c160e;
+  --color-blush: #1c160e;
+  --color-blush-soft: #17120b;
+  --color-gold-soft: #120e08;
+  --color-gold-tint: #060402;
+  /* text */
+  --color-espresso: #f8f5f2;
+  --color-ink: #f8f5f2;
+  --color-cocoa: rgb(255 255 255 / 0.8);
+  --color-ink-soft: rgb(255 255 255 / 0.6);
+  --color-muted: rgb(255 255 255 / 0.6);
+  /* strong fill: paper with dark text, never mustard */
+  --color-deep: #f8f5f2;
+  /* accents */
+  --color-champagne: #d4af37;
+  --color-champagne-ink: #e2bc53;
+  --color-star: #e2bc53;
+  /* lines */
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-line-strong: rgb(255 255 255 / 0.35);
+  /* status on dark, each with a 14% tint */
+  --color-success: #7fcfa0;
+  --color-success-soft: rgb(127 207 160 / 0.14);
+  --color-danger: #f28b82;
+  --color-danger-soft: rgb(242 139 130 / 0.14);
+  --color-warning: #f2a65a;
+  --color-warning-soft: rgb(242 166 90 / 0.14);
+  --color-info: #8ab4e8;
+  --color-info-soft: rgb(138 180 232 / 0.14);
+  /* shape and depth */
+  --radius-card: 1rem; /* 28px becomes 16px */
+  --radius-media: 0.5rem; /* 20px becomes 8px */
+  /* No card shadows on black (a hairline separates instead); overlays get a hairline and a deep shadow.
+     "0 0 #0000" and not "none": the value sits in a list with Tailwind's ring shadows. */
+  --depth-card: 0 0 #0000;
+  --depth-overlay: 0 0 0 1px rgb(255 255 255 / 0.1), 0 28px 60px -20px rgb(0 0 0 / 0.8);
+  /* primary button: gold metal with dark ink */
+  --fill-primary: linear-gradient(180deg, #f6e3a1 0%, #e2bc53 34%, #d4af37 62%, #b8902c 100%);
+  --bevel-primary: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -2px 2px rgb(255 255 255 / 0.35);
+  --on-primary: #1a1204;
+  --hover-primary: 1.06;
+  /* brand lockup */
+  --logo-ink: #f8f5f2;
+  --logo-soft: rgb(255 255 255 / 0.6);
+  --logo-flame: #edd07a;
+}
+/* Body text is the template's: 16px on a 22.4px line, tracked in a little. */
+[data-theme="noir"] {
+  background: #0a0703;
+  color: rgb(255 255 255 / 0.8);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  min-height: 100dvh;
+}
+html:has([data-theme="noir"]) {
+  background: #0a0703;
+  scroll-padding-top: calc(var(--nav-h) + 1rem);
+}
+html:has([data-theme="noir"]) ::selection {
+  background: #e2bc53;
+  color: #1a1204;
+}
+/* Unlayered, so these beat the utilities: old eyebrows lose their capitals, old containers take the new gutter.
+   The eyebrow rule also reaches what a noir page renders straight into <body> (dialogs, sheets, menus). */
+:is(html:has([data-theme="noir"]), [data-theme="noir"]) .text-eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+/* A customer layout that is still light (account, checkout) is outside the noir scope. It drops the
+   eyebrow's capitals and tracking by carrying data-eyebrow="plain" on its root element. Admin does
+   not carry it and keeps its capitals. */
+[data-eyebrow="plain"] .text-eyebrow {
+  text-transform: none;
+  letter-spacing: 0;
+}
+[data-theme="noir"] .container-page {
+  max-width: calc(82rem + 2 * var(--gutter));
+  padding-inline: var(--gutter);
+}
+
+/* Chrome's autofill paints its own pale fill; inside the dark scope every field keeps the sunken
+   fill and light text, including fields built by hand rather than from the shared Input. */
+:is(html:has([data-theme="noir"]), [data-theme="noir"]) :is(input, textarea, select):is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color: var(--color-fg);
+  caret-color: var(--color-fg);
+  box-shadow: inset 0 0 0 100rem var(--color-noir-sunken);
 }
 
 @media print {
@@ -310,5 +1551,89 @@
   }
   .no-print {
     display: none !important;
+  }
+  /* A noir page (order confirmation, receipt) prints as a white page with dark text: the remapped
+     names go back to light values, the noir names point at paper and ink, and glows and metal go flat. */
+  :is(html:has([data-theme="noir"]), [data-theme="noir"]) {
+    color-scheme: light;
+    --color-ivory: #ffffff;
+    --color-white: #ffffff;
+    --color-ivory-deep: #f3ede4;
+    --color-blush: #f3ede4;
+    --color-blush-soft: #f6efe0;
+    --color-gold-soft: #f7f1e3;
+    --color-gold-tint: #fcfaf5;
+    --color-espresso: #2a211b;
+    --color-ink: #1a1613;
+    --color-cocoa: #4a3c30;
+    --color-ink-soft: #4a3c30;
+    --color-muted: #5c4e42;
+    --color-deep: #0c0a09;
+    --color-champagne: #7d5f27;
+    --color-champagne-ink: #7d5f27;
+    --color-star: #7d5f27;
+    --color-line: rgb(56 37 31 / 0.16);
+    --color-line-strong: rgb(56 37 31 / 0.35);
+    --color-success: #2f6b4f;
+    --color-success-soft: #e4efe9;
+    --color-danger: #a6302a;
+    --color-danger-soft: #f7e3e1;
+    --color-warning: #9a6412;
+    --color-warning-soft: #f6ecd9;
+    --color-info: #3b5b7a;
+    --color-info-soft: #e3eaf1;
+    --color-noir: #ffffff;
+    --color-noir-sunken: #ffffff;
+    --color-noir-raised: #ffffff;
+    --color-noir-tile: #f3ede4;
+    --color-paper: #f3ede4;
+    --color-fg: #1a1204;
+    --color-fg-80: rgb(26 18 4 / 0.85);
+    --color-fg-60: rgb(26 18 4 / 0.72);
+    --color-fg-45: rgb(26 18 4 / 0.62);
+    --color-hair-05: rgb(26 18 4 / 0.1);
+    --color-hair-10: rgb(26 18 4 / 0.14);
+    --color-hair-12: rgb(26 18 4 / 0.16);
+    --color-hair-16: rgb(26 18 4 / 0.2);
+    --color-hair-35: rgb(26 18 4 / 0.4);
+    --color-hair-warm: rgb(26 18 4 / 0.2);
+    --color-hair-gold-soft: rgb(125 95 39 / 0.3);
+    --color-hair-gold: rgb(125 95 39 / 0.45);
+    --color-hair-gold-strong: rgb(125 95 39 / 0.7);
+    --color-gold-hi: #7d5f27;
+    --color-gold-light: #7d5f27;
+    --color-gold-bright: #7d5f27;
+    --color-gold: #7d5f27;
+    --depth-card: 0 0 #0000;
+    --depth-overlay: 0 0 #0000;
+    --fill-primary: none;
+    --bevel-primary: 0 0 #0000;
+    --on-primary: #ffffff;
+    --glow: 255 255 255;
+    --logo-ink: #1a1204;
+    --logo-soft: rgb(26 18 4 / 0.6);
+    --logo-flame: #96721f;
+  }
+  html:has([data-theme="noir"]),
+  [data-theme="noir"] {
+    background: #fff !important;
+    color: #1a1204 !important;
+  }
+  /* Gradient text prints as plain ink; decorative backdrops are left out. */
+  :is(html:has([data-theme="noir"]), [data-theme="noir"]) :is(.text-foil, .text-gilt, .text-foil-numeral) {
+    background: none !important;
+    color: #1a1204 !important;
+    -webkit-text-fill-color: currentColor;
+  }
+  :is(html:has([data-theme="noir"]), [data-theme="noir"]) :is(.hero-orb, .beam, .grain, .curtain-bands) {
+    display: none !important;
+  }
+  /* The tag pill's text is a fixed white for the dark page; on paper it takes the ink. */
+  :is(html:has([data-theme="noir"]), [data-theme="noir"]) .tag-pill {
+    color: var(--color-fg-80);
+    border-color: var(--color-hair-16);
+  }
+  .card-noir {
+    break-inside: avoid;
   }
 }

@@ -5,7 +5,7 @@ import { CAKE_TYPES, EVENT_TYPES, type CakeType, type EventType } from "@/module
 import type { UploaderImage } from "@/components/media/image-uploader";
 
 /**
- * The Custom Order Studio's steps and the checks each one runs in the browser before moving on.
+ * The custom order form's steps and the checks each one runs in the browser before moving on.
  * The limits mirror `inquiryInputSchema`, which the server applies again to the whole request.
  */
 
@@ -37,12 +37,12 @@ export type StudioValues = {
 export type StudioField = keyof StudioValues;
 
 export const STUDIO_STEPS = [
-  { key: "occasion", title: "The occasion", description: "What you are celebrating, and when.", fields: ["eventType", "eventDate", "eventTime"] },
+  { key: "occasion", title: "The occasion", description: "What the occasion is, and when.", fields: ["eventType", "eventDate", "eventTime"] },
   { key: "cake", title: "The cake", description: "The kind of cake, its size and flavours.", fields: ["cakeType", "tiers", "servings", "flavours"] },
   { key: "design", title: "The design", description: "How it should look. Photos help us understand.", fields: ["designDescription", "colours", "customText", "images"] },
   { key: "delivery", title: "Budget and delivery", description: "What you would like to spend, and how the cake reaches you.", fields: ["budgetMin", "budgetMax", "fulfilmentMethod", "deliveryArea", "specialInstructions"] },
   { key: "contact", title: "Your details", description: "How we reach you about this request.", fields: ["name", "email", "phone", "preferredContact", "company"] },
-  { key: "review", title: "Review and send", description: "Check everything, then send it to our cake artists.", fields: [] },
+  { key: "review", title: "Review and send", description: "Check everything, then send it to us.", fields: [] },
 ] as const satisfies readonly { key: string; title: string; description: string; fields: readonly StudioField[] }[];
 
 export const LAST_STEP = STUDIO_STEPS.length - 1;
@@ -78,7 +78,7 @@ export function buildStepSchemas(limits: { earliestDate: string; latestDate: str
 
   return [
     z.object({
-      eventType: z.enum(EVENT_TYPES, "Choose what you are celebrating"),
+      eventType: z.enum(EVENT_TYPES, "Choose the occasion"),
       eventDate: z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the date of your event")

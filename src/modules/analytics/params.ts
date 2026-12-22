@@ -68,7 +68,7 @@ export type ReportRange = {
   from: Date;
   /** UTC instant of Lagos midnight after `toKey` (exclusive end). */
   to: Date;
-  /** "Last 7 days (26 Nov 2026 – 2 Dec 2026)" */
+  /** "Last 7 days (26 Nov 2026 to 2 Dec 2026)" */
   label: string;
   days: number;
 };
@@ -98,7 +98,7 @@ export function resolveRange(params: SearchParams, today: DateKey): ReportRange 
   }
 
   const days = daysBetween(fromKey, toKey) + 1;
-  const span = fromKey === toKey ? formatDateKey(fromKey, "medium") : `${formatDateKey(fromKey, "medium")} – ${formatDateKey(toKey, "medium")}`;
+  const span = fromKey === toKey ? formatDateKey(fromKey, "medium") : `${formatDateKey(fromKey, "medium")} to ${formatDateKey(toKey, "medium")}`;
   return {
     preset: effective,
     fromKey,

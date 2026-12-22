@@ -23,7 +23,7 @@ import { SystemAlerts } from "@/components/admin/overview/system-alerts";
 import { UpcomingOrders } from "@/components/admin/overview/upcoming-orders";
 
 // The dashboard layout's title template applies to pages below it, not to this one beside it.
-export const metadata: Metadata = { title: { absolute: "Overview · Dashboard · Jhoko Cakes" } };
+export const metadata: Metadata = { title: { absolute: "Overview | Dashboard | Jhoko Cakes" } };
 
 /**
  * The staff overview (ARCHITECTURE §6.5, §22.5; ROADMAP Phase 10). Every figure is read from the
@@ -48,7 +48,7 @@ async function load<T>(allowed: boolean, read: () => Promise<T>): Promise<Loaded
 
 function SectionFailed({ what }: { what: string }) {
   return (
-    <Alert tone="warning" title={`${what} could not be loaded just now`}>
+    <Alert tone="warning" title={`${what} could not be loaded right now`}>
       Reload the page to try again. The rest of the overview is unaffected.
     </Alert>
   );
@@ -284,8 +284,8 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
               <PanelHeader
                 title={
                   <span className="inline-flex items-center gap-2">
-                    Bestsellers
-                    <DefinitionButton figure="Bestsellers" definition={OVERVIEW_DEFINITIONS.bestsellers} className="-my-3 -ml-1" />
+                    Best sellers
+                    <DefinitionButton figure="Best sellers" definition={OVERVIEW_DEFINITIONS.bestsellers} className="-my-3 -ml-1" />
                   </span>
                 }
                 description={range.label}
@@ -317,7 +317,7 @@ export default async function OverviewPage({ searchParams }: { searchParams: Pro
                   </ol>
                 )
               ) : (
-                <SectionFailed what="Bestsellers" />
+                <SectionFailed what="Best sellers" />
               )}
             </Panel>
           ) : null}

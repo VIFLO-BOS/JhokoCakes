@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { authClient } from "@/lib/auth-client";
 import { CheckboxField, ControlledField, TextField } from "@/components/forms/field";
 import { FormRootError, useZodForm } from "@/components/forms/form";
 import { PasswordInput } from "@/components/forms/password-input";
-import { Button } from "@/components/ui/button";
 import { authErrorMessage, NETWORK_ERROR } from "@/components/auth/auth-errors";
+import { AuthButton, AuthLink } from "@/components/auth/auth-parts";
 import { continueAfterSignIn } from "@/components/auth/continue";
 import { signInSchema } from "@/components/auth/schemas";
 
@@ -53,18 +52,15 @@ export function LoginForm({ next, defaultEmail = "" }: { next: string | null; de
             <PasswordInput id={id} autoComplete="current-password" maxLength={128} autoFocus={Boolean(defaultEmail)} {...aria} name={field.name} ref={field.ref} value={field.value ?? ""} onChange={field.onChange} onBlur={field.onBlur} />
           )}
         </ControlledField>
-        <Link
-          href={next ? `/forgot-password?next=${encodeURIComponent(next)}` : "/forgot-password"}
-          className="inline-flex min-h-11 w-fit items-center self-end text-sm font-medium text-espresso underline decoration-line-strong underline-offset-4 hover:decoration-espresso"
-        >
+        <AuthLink href={next ? `/forgot-password?next=${encodeURIComponent(next)}` : "/forgot-password"} className="w-fit justify-self-end">
           Forgot your password?
-        </Link>
+        </AuthLink>
       </div>
       <CheckboxField form={form} name="rememberMe" label="Keep me signed in on this device" />
       <FormRootError form={form} />
-      <Button type="submit" size="lg" fullWidth loading={busy}>
+      <AuthButton type="submit" loading={busy}>
         Sign in
-      </Button>
+      </AuthButton>
     </form>
   );
 }

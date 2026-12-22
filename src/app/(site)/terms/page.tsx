@@ -5,8 +5,10 @@ import { SITE_NAME } from "@/lib/site";
 import { getContent } from "@/modules/content";
 import { getContentPublishedAt } from "@/modules/content/pages-queries";
 import { PageIntro, pageCrumbs } from "@/components/content/page-intro";
+import { EmptyNote, inlineLink } from "@/components/content/parts";
 import { LastUpdated, PolicyBody } from "@/components/content/policy";
-import { EmptyState } from "@/components/data/empty-state";
+import { MotionRoot, Reveal } from "@/components/motion/reveal";
+import { PillLink } from "@/components/noir/pill-button";
 
 /** Served from cache; refreshed when staff publish either policy, and at least hourly. */
 export const revalidate = 3600;
@@ -36,41 +38,53 @@ export default async function TermsPage() {
   const updated = [termsPublishedAt, refundsPublishedAt].filter((date): date is Date => date !== null).sort((a, b) => b.getTime() - a.getTime())[0] ?? null;
 
   return (
-    <>
-      <PageIntro crumbs={pageCrumbs(title, "/terms")} eyebrow="Legal" title={title} narrow>
-        <LastUpdated at={updated} className="mt-4" />
+    <MotionRoot>
+      <PageIntro crumbs={pageCrumbs(title, "/terms")} tag="Legal" title={title} narrow>
+        <LastUpdated at={updated} className="mt-6" />
         {terms.body && refunds.body ? (
-          <p className="mt-4 text-cocoa">
-            Looking for cancellations and refunds?{" "}
-            <a href="#refunds" className="font-medium text-espresso underline decoration-line-strong underline-offset-4 hover:decoration-espresso">
+          <p className="mt-2 max-w-[36rem] text-fg-60">
+            For cancellations and refunds, see{" "}
+            <a href="#refunds" className={inlineLink}>
               {refundsTitle}
-            </a>{" "}
-            is the last section of this page.
+            </a>
+            , the last section of this page.
           </p>
         ) : null}
       </PageIntro>
 
-      <div className="container-narrow section-y-sm flex flex-col gap-14 sm:gap-16">
-        {terms.body ? (
-          <article aria-label={title}>
-            <PolicyBody source={terms.body} />
-          </article>
-        ) : null}
+      <div className="container-site-narrow pt-14 pb-10 min-[50.625rem]:pt-20">
+        <Reveal onLoad y={30} delay={0.5} className="mx-auto flex max-w-[68ch] flex-col gap-14 min-[50.625rem]:gap-16">
+          {terms.body ? (
+            <article aria-label={title}>
+              <PolicyBody source={terms.body} tone="noir" />
+            </article>
+          ) : null}
 
-        {refunds.body ? (
-          <section id="refunds" aria-labelledby="refunds-heading" className="border-t border-line-strong pt-10 sm:pt-14">
-            <h2 id="refunds-heading" className="text-h2 text-espresso">
-              {refundsTitle}
-            </h2>
-            {/* Its own headings sit one level under this section's h2. */}
-            <PolicyBody source={refunds.body} top="h3" className="mt-6" />
-          </section>
-        ) : null}
+          {refunds.body ? (
+            <section id="refunds" aria-labelledby="refunds-heading">
+              <div aria-hidden="true" className="rule-fade-start mb-10 min-[50.625rem]:mb-14" />
+              <h2 id="refunds-heading" className="text-panel break-anywhere text-fg">
+                {refundsTitle}
+              </h2>
+              {/* Its own headings sit one level under this section's h2. */}
+              <PolicyBody source={refunds.body} top="h3" tone="noir" className="mt-8" />
+            </section>
+          ) : null}
 
-        {!terms.body && !refunds.body ? (
-          <EmptyState icon={<FileText />} title="Our terms are being written" description="If you have a question about an order in the meantime, contact us." />
-        ) : null}
+          {!terms.body && !refunds.body ? (
+            <EmptyNote
+              icon={<FileText />}
+              title="Our terms are being written"
+              description="If you have a question about an order in the meantime, contact us."
+              action={
+                <PillLink href="/contact" variant="outline">
+                  Contact us
+                </PillLink>
+              }
+            />
+          ) : null}
+        </Reveal>
       </div>
-    </>
+    </MotionRoot>
   );
 }

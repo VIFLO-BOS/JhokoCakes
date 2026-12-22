@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getCurrentUserFresh } from "@/server/auth/session";
 import type { SearchParams } from "@/modules/analytics/params";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { PillLink } from "@/components/noir/pill-button";
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { TwoFactorForm } from "@/components/auth/two-factor-form";
 import { destinationFor, readNext } from "../../destination";
@@ -32,11 +31,7 @@ export default async function VerifySignInPage({ searchParams }: { searchParams:
         <Alert
           tone="info"
           title="Start by signing in"
-          action={
-            <Button asChild>
-              <Link href={loginHref}>Go to sign in</Link>
-            </Button>
-          }
+          action={<PillLink href={loginHref}>Go to sign in</PillLink>}
         >
           This step comes after your email address and password. If you have already entered them, the step timed out after ten minutes; please sign in again.
         </Alert>

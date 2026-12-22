@@ -61,7 +61,7 @@ export function DeleteAccount({ email }: { email: string }) {
         <DialogHeader>
           <DialogTitle>Delete your account?</DialogTitle>
           <DialogDescription>
-            This removes the account for <span className="font-medium break-anywhere text-espresso">{email}</span> straight away and cannot be undone.
+            This removes the account for <span className="font-medium break-anywhere text-fg">{email}</span> straight away and cannot be undone.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -78,7 +78,7 @@ export function DeleteAccount({ email }: { email: string }) {
             <Button variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
               Keep my account
             </Button>
-            <Button type="submit" variant="destructive" className="bg-danger text-white not-disabled:hover:bg-danger/90" loading={pending} disabled={typed.trim() !== DELETE_CONFIRMATION}>
+            <Button type="submit" variant="destructive" className="bg-danger text-noir not-disabled:hover:bg-danger/90 not-disabled:hover:text-noir" loading={pending} disabled={typed.trim() !== DELETE_CONFIRMATION}>
               Delete account
             </Button>
           </DialogFooter>

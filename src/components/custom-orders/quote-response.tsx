@@ -4,10 +4,8 @@ import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { formatMoney } from "@/lib/money";
 import { acceptQuote, declineQuote } from "@/modules/custom-orders/actions";
-import { ArrowButton } from "@/components/brand/arrow-button";
-import { FitLabel } from "@/components/checkout/fit-label";
 import { ConfirmDialog } from "@/components/data/confirm-dialog";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/noir/pill-button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toaster";
@@ -32,7 +30,7 @@ export function QuoteResponse({ token, quoteNumber, total, deposit }: { token: s
       if (CHANGED.has(result.code)) router.refresh();
       return false;
     }
-    toast.success(`Order ${result.data.orderNumber} created. Taking you to payment…`);
+    toast.success(`Order ${result.data.orderNumber} created. Taking you to payment.`);
     router.push(result.data.payPath);
   };
 
@@ -50,13 +48,9 @@ export function QuoteResponse({ token, quoteNumber, total, deposit }: { token: s
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-3">
       <ConfirmDialog
-        trigger={
-          <ArrowButton size="lg" fullWidth>
-            <FitLabel short="Accept quote" full={full ? "Accept and pay" : "Accept and pay the deposit"} />
-          </ArrowButton>
-        }
+        trigger={<PillButton full="always">{full ? "Accept and pay" : "Accept and pay the deposit"}</PillButton>}
         title={`Accept quotation ${quoteNumber}?`}
         description={
           full
@@ -68,9 +62,9 @@ export function QuoteResponse({ token, quoteNumber, total, deposit }: { token: s
       />
       <ConfirmDialog
         trigger={
-          <Button variant="ghost" size="lg" fullWidth>
+          <PillButton variant="ghost" full="always">
             Decline
-          </Button>
+          </PillButton>
         }
         title="Decline this quotation?"
         description="We will let our team know. You can still message us about your request afterwards."
@@ -81,10 +75,10 @@ export function QuoteResponse({ token, quoteNumber, total, deposit }: { token: s
         <div className="flex flex-col gap-1.5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <Label htmlFor={`${id}-reason`}>Would you tell us why?</Label>
-            <span className="text-xs text-muted">Optional</span>
+            <span className="text-sm text-fg-60">Optional</span>
           </div>
           <Textarea id={`${id}-reason`} rows={3} maxLength={600} value={reason} onChange={(event) => setReason(event.target.value)} placeholder="For example: the price is above my budget" aria-describedby={`${id}-reason-hint`} />
-          <p id={`${id}-reason-hint`} className="text-sm text-muted">
+          <p id={`${id}-reason-hint`} className="text-sm text-fg-60">
             It helps us improve. Up to 600 characters.
           </p>
         </div>

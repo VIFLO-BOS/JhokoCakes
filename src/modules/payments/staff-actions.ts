@@ -21,7 +21,7 @@ export const runReconciliationRangeAction = action(
     if (input.to > today) throw errors.invalid("Reconciliation cannot look at days that have not happened yet.", { to: ["Choose today or an earlier day."] });
 
     const result = await runReconciliation(instantOf(input.from, 0), instantOf(addDays(input.to, 1), 0));
-    const period = input.from === input.to ? formatDateKey(input.from, "medium") : `${formatDateKey(input.from, "medium")} – ${formatDateKey(input.to, "medium")}`;
+    const period = input.from === input.to ? formatDateKey(input.from, "medium") : `${formatDateKey(input.from, "medium")} to ${formatDateKey(input.to, "medium")}`;
     await audit({
       actor: user,
       action: "reconciliation.run",

@@ -80,7 +80,7 @@ export function MemberActions({ member, currentUserId, adminCount }: Props) {
         confirmLabel="Send link"
         action={async () => {
           const result = await resendInvitationAction({ userId: member.id });
-          if (result.ok && !result.data.emailSent) return fail("email_failed", "The email could not be sent just now. Please try again in a moment.");
+          if (result.ok && !result.data.emailSent) return fail("email_failed", "The email could not be sent right now. Please try again in a moment.");
           return result;
         }}
         success={`Link sent to ${member.email}`}

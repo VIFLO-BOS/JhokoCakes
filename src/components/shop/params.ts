@@ -79,11 +79,6 @@ export function isFiltered(params: ShopParams): boolean {
   return Boolean(params.q || params.sort || params.min !== null || params.max !== null || params.bestseller || params.isNew || params.available);
 }
 
-/** Filters behind the "Filters" button: price counts once, then each "show only" choice. */
-export function activeFilterCount(params: ShopParams): number {
-  return (params.min !== null || params.max !== null ? 1 : 0) + (params.bestseller ? 1 : 0) + (params.isNew ? 1 : 0) + (params.available ? 1 : 0);
-}
-
 /** The catalogue query for these parameters. */
 export function toListFilters(params: ShopParams, categorySlug: string | undefined, pageSize = SHOP_PAGE_SIZE): ProductListFilters {
   return {
@@ -121,8 +116,14 @@ export function nairaLabel(naira: number): string {
 
 /** A short description of the price filter, or null when there is none. */
 export function priceFilterLabel(params: Pick<ShopParams, "min" | "max">): string | null {
-  if (params.min !== null && params.max !== null) return `${nairaLabel(params.min)} – ${nairaLabel(params.max)}`;
+  if (params.min !== null && params.max !== null) return `${nairaLabel(params.min)} to ${nairaLabel(params.max)}`;
   if (params.min !== null) return `From ${nairaLabel(params.min)}`;
   if (params.max !== null) return `Up to ${nairaLabel(params.max)}`;
   return null;
+}
+
+/** The real spread of starting prices in a listing (kobo), or null when it has no priced product. */
+export function priceRangeHint(range: { min: number; max: number }): string | null {
+  if (range.max <= 0) return null;
+  return `Starting prices run from ${formatMoney(range.min)} to ${formatMoney(range.max)}`;
 }

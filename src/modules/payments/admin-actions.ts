@@ -13,7 +13,7 @@ import { acceptReviewedPayment, recordManualPayment, requestRefund, resolveRecon
 import { requireOwnPassword } from "@/modules/team/password";
 import { acceptReviewSchema, manualPaymentSchema, refundSchema, resolveItemSchema, runReconciliationSchema } from "@/components/admin/payments/schemas";
 
-/** Staff actions on payments (ARCHITECTURE §10.6–10.10). Each is permission-checked and audited. */
+/** Staff actions on payments (ARCHITECTURE §10.6 to 10.10). Each is permission-checked and audited. */
 
 function staffActor(user: SessionUser): Actor {
   return { type: "STAFF", id: user.id, name: user.name };

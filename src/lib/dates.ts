@@ -83,9 +83,9 @@ export function formatMinutes(minutes: number): string {
   return `${hours12}:${mins.toString().padStart(2, "0")} ${suffix}`;
 }
 
-/** "9:00 AM – 12:00 PM" */
+/** "9:00 AM to 12:00 PM" */
 export function formatSlot(start: number, end: number): string {
-  return `${formatMinutes(start)} – ${formatMinutes(end)}`;
+  return `${formatMinutes(start)} to ${formatMinutes(end)}`;
 }
 
 /** "09:30" → 570. Returns null when the text is not a valid 24-hour time. */
@@ -105,7 +105,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 
 export const WEEKDAY_NAMES = WEEKDAYS;
 
-/** "Saturday, 24 December 2026" — or "Sat, 24 Dec" when short. */
+/** "Saturday, 24 December 2026", or "Sat, 24 Dec" when short. */
 export function formatDateKey(dateKey: DateKey, style: "long" | "short" | "medium" = "long"): string {
   const date = dateKeyToDbDate(dateKey);
   const weekday = WEEKDAYS[date.getUTCDay()] ?? "";
@@ -126,7 +126,7 @@ export function formatInstant(instant: Date | string, style: "datetime" | "date"
   return `${formatDateKey(key, "medium")}, ${time}`;
 }
 
-/** "3 minutes ago", "in 2 days" — coarse, for timelines and lists. */
+/** "3 minutes ago", "in 2 days": coarse, for timelines and lists. */
 export function formatRelative(instant: Date | string, now: Date = new Date()): string {
   const date = typeof instant === "string" ? new Date(instant) : instant;
   const diffMs = date.getTime() - now.getTime();

@@ -1,5 +1,5 @@
-import { FormPageSkeleton } from "@/components/checkout/page-skeleton";
+import { FormSkeleton } from "@/components/content/content-skeleton";
 
 export default function CustomOrderLoading() {
-  return <FormPageSkeleton label="Opening the Custom Order Studio…" />;
+  return <FormSkeleton label="Opening the custom order form…" />;
 }

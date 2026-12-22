@@ -66,7 +66,8 @@ export function ShopNavProvider({ basePath, current, children }: { basePath: str
 /**
  * Wraps the results. Dims them while new ones load, and turns clicks on the pagination links
  * (real links, so they work before JavaScript and for search engines) into in-place navigation
- * that scrolls back to the top of the results.
+ * that scrolls back to the top of the results. The scroll margin clears the category strip, which
+ * sits under the navigation (the page already keeps the navigation's own height clear).
  */
 export function ShopResults({ children, className }: { children: ReactNode; className?: string }) {
   const { pending, go } = useShopNav();
@@ -92,7 +93,7 @@ export function ShopResults({ children, className }: { children: ReactNode; clas
   };
 
   return (
-    <div ref={ref} onClickCapture={onClickCapture} aria-busy={pending || undefined} className={cn("min-w-0 scroll-mt-10 transition-opacity duration-200 ease-brand lg:scroll-mt-2", pending && "opacity-55", className)}>
+    <div ref={ref} onClickCapture={onClickCapture} aria-busy={pending || undefined} className={cn("min-w-0 scroll-mt-20 transition-opacity duration-200", pending && "opacity-55", className)}>
       {children}
     </div>
   );

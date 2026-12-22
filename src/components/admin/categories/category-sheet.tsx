@@ -107,7 +107,7 @@ export function CategorySheet({ open, onOpenChange, category }: CategorySheetPro
                 }
               />
               <div className="grid min-w-0 gap-1">
-                <TextareaField form={form} name="description" label="Description" optional maxLength={400} rows={3} hint="A sentence or two shown at the top of the category page." />
+                <TextareaField form={form} name="description" label="Description" optional maxLength={400} rows={3} hint="One short sentence. It is shown on the homepage’s menu and price cards and at the top of the category’s shop page. Up to about 45 characters fits one line on the price cards." />
                 <CharCount value={description ?? ""} max={400} className="justify-self-end" />
               </div>
               <SelectField form={form} name="defaultProductType" label="New products in it are usually" options={TYPE_OPTIONS} hint="Preselects the product type when staff add a product here." />

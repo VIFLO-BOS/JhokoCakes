@@ -1,26 +1,25 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Ban, CircleCheck, Clock, CreditCard, Hourglass } from "lucide-react";
 import { formatInstant } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { getCurrentUser } from "@/server/auth/session";
 import { readParam, type SearchParams } from "@/modules/analytics/params";
 import { loadOrderByLink } from "@/modules/account/order-pages";
 import { getBakeryContact } from "@/modules/custom-orders";
 import type { OrderView } from "@/modules/orders/types";
 import { paymentsConfigured } from "@/modules/payments";
-import { ArrowLink } from "@/components/brand/arrow-button";
-import { FitLabel } from "@/components/checkout/fit-label";
 import { FulfilmentDetails, OrderPanel, OrderPayments } from "@/components/checkout/order-details";
 import { OrderLinkProblem } from "@/components/checkout/order-link-problem";
 import { PayButton } from "@/components/checkout/pay-button";
 import { PaymentPoller } from "@/components/checkout/payment-poller";
 import { StatusHero } from "@/components/checkout/status-hero";
+import { FLOW_PAGE, PANEL, PANEL_TITLE, WELL } from "@/components/checkout/styles";
 import { BakeryContactLinks } from "@/components/custom-orders/contact-links";
+import { PillLink } from "@/components/noir/pill-button";
 import { OrderItems, OrderTotals } from "@/components/orders/order-parts";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Pay for your order", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -38,24 +37,27 @@ function dueKind(order: OrderView): Due {
   return order.depositRequired !== null && order.amountDueNow < order.balanceDue ? "deposit" : "full";
 }
 
-const DUE_COPY: Record<Due, { title: string; label: string; button: string }> = {
-  deposit: { title: "Pay your deposit", label: "Deposit due now", button: "Pay the deposit" },
-  balance: { title: "Pay your balance", label: "Balance due", button: "Pay the balance" },
-  full: { title: "Complete your payment", label: "Amount due", button: "Pay now" },
+const DUE_COPY: Record<Due, { title: string; label: string; button: (amount: string) => string }> = {
+  deposit: { title: "Pay your deposit", label: "Deposit due now", button: (amount) => `Pay the deposit of ${amount}` },
+  balance: { title: "Pay your balance", label: "Balance due", button: (amount) => `Pay the balance of ${amount}` },
+  full: { title: "Complete your payment", label: "Amount due", button: (amount) => `Pay ${amount}` },
 };
 
+const ACTIONS = "no-print mt-6 flex flex-col gap-3 xs:flex-row xs:flex-wrap";
+
+/** The order summary carries the one glow of the page, at its foot. */
 function OrderSummary({ order }: { order: OrderView }) {
   return (
-    <OrderPanel title="Your order">
+    <OrderPanel title="Your order" glow>
       <OrderItems items={order.items} />
-      <OrderTotals order={order} className="mt-5 border-t border-line pt-5" />
+      <OrderTotals order={order} className="mt-5 border-t border-hair-10 pt-5" />
     </OrderPanel>
   );
 }
 
 function Layout({ order, main }: { order: OrderView; main: ReactNode }) {
   return (
-    <div className="mt-6 grid gap-6 sm:mt-8 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
+    <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
       <div className="flex min-w-0 flex-col gap-6">
         {main}
         <OrderSummary order={order} />
@@ -88,15 +90,15 @@ export default async function PayPage({ params, searchParams }: { params: Promis
 
   if (order.status === "CANCELLED") {
     return (
-      <div className="container-page py-8 sm:py-12">
+      <div className={FLOW_PAGE}>
         <StatusHero tone="neutral" icon={<Ban />} eyebrow={eyebrow} title="This order was cancelled">
           <p>There is nothing to pay. If you paid for it before it was cancelled, we will be in touch about your refund.</p>
         </StatusHero>
-        <div className="mt-6 flex flex-col gap-2 2xs:flex-row 2xs:flex-wrap">
-          <ArrowLink href={custom ? "/custom-order" : "/shop"}>{custom ? <FitLabel short="New request" full="Start a new request" /> : "Browse the shop"}</ArrowLink>
-          <Button asChild variant="secondary">
-            <Link href="/contact">Contact us</Link>
-          </Button>
+        <div className={ACTIONS}>
+          <PillLink href={custom ? "/custom-order" : "/shop"}>{custom ? "Start a new request" : "Browse the menu"}</PillLink>
+          <PillLink href="/contact" variant="outline">
+            Contact us
+          </PillLink>
         </div>
         <Layout order={order} main={null} />
       </div>
@@ -105,18 +107,18 @@ export default async function PayPage({ params, searchParams }: { params: Promis
 
   if (expired) {
     return (
-      <div className="container-page py-8 sm:py-12">
+      <div className={FLOW_PAGE}>
         <StatusHero tone="neutral" icon={<Clock />} eyebrow={eyebrow} title="The time to pay for this order has passed">
           <p>
             We hold an unpaid order for a limited time so its date and stock stay free for others, and this one was released
             {order.expiresAt ? <> on {formatInstant(order.expiresAt)}</> : null}. If money left your account, contact us and we will sort it out.
           </p>
         </StatusHero>
-        <div className="mt-6 flex flex-col gap-2 2xs:flex-row 2xs:flex-wrap">
-          <ArrowLink href={custom ? "/custom-order" : "/shop"}>{custom ? <FitLabel short="New request" full="Start a new request" /> : "Order again"}</ArrowLink>
-          <Button asChild variant="secondary">
-            <Link href="/contact">Contact us</Link>
-          </Button>
+        <div className={ACTIONS}>
+          <PillLink href={custom ? "/custom-order" : "/shop"}>{custom ? "Start a new request" : "Order again"}</PillLink>
+          <PillLink href="/contact" variant="outline">
+            Contact us
+          </PillLink>
         </div>
         <Layout order={order} main={null} />
       </div>
@@ -126,11 +128,10 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const underReview = order.status === "PENDING_PAYMENT" && order.payments.some((payment) => payment.status === "NEEDS_REVIEW");
   if (underReview) {
     return (
-      <div className="container-page py-8 sm:py-12">
+      <div className={FLOW_PAGE}>
         <StatusHero tone="warning" icon={<Hourglass />} eyebrow={eyebrow} title="We are checking your payment">
           <p>
-            We received a payment for this order, but it did not match the amount due. Our team will look at it and contact you at{" "}
-            <span className="font-medium break-anywhere text-espresso">{order.customerEmail}</span>. Please do not pay again in the meantime.
+            We received a payment for this order, but it did not match the amount due. Our team will look at it and contact you at <span className="font-medium break-anywhere text-fg">{order.customerEmail}</span>. Please do not pay again in the meantime.
           </p>
         </StatusHero>
         <Layout order={order} main={null} />
@@ -140,12 +141,12 @@ export default async function PayPage({ params, searchParams }: { params: Promis
 
   if (order.amountDueNow <= 0) {
     return (
-      <div className="container-page py-8 sm:py-12">
+      <div className={FLOW_PAGE}>
         <StatusHero tone="success" icon={<CircleCheck />} eyebrow={eyebrow} title="Nothing left to pay">
           <p>{order.paymentStatus === "PAID" ? "This order is paid in full. Thank you." : "There is no payment due on this order right now."}</p>
         </StatusHero>
-        <div className="mt-6 flex flex-col gap-2 2xs:flex-row 2xs:flex-wrap">
-          <ArrowLink href={trackHref}>Track your order</ArrowLink>
+        <div className={ACTIONS}>
+          <PillLink href={trackHref}>Track your order</PillLink>
         </div>
         <Layout order={order} main={null} />
       </div>
@@ -161,13 +162,13 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const lastFailed = last?.status === "FAILED" ? last : null;
 
   return (
-    <div className="container-page py-8 sm:py-12">
+    <div className={FLOW_PAGE}>
       <StatusHero tone="info" icon={<CreditCard />} eyebrow={eyebrow} title={copy.title}>
         {kind === "balance" ? (
           <p>Your order is confirmed. Pay the remaining balance whenever you are ready.</p>
         ) : (
           <p>
-            {kind === "deposit" ? "Pay the deposit to confirm your order and secure your date." : "Pay to confirm your order."}
+            {kind === "deposit" ? "Pay the deposit to confirm your order and book your date." : "Pay to confirm your order."}
             {order.expiresAt ? <> We hold it for you until {formatInstant(order.expiresAt)}.</> : null}
           </p>
         )}
@@ -176,18 +177,19 @@ export default async function PayPage({ params, searchParams }: { params: Promis
       <Layout
         order={order}
         main={
-          <section aria-labelledby="pay-now-title" className="min-w-0 rounded-card bg-white p-4 shadow-card 2xs:p-5 sm:p-7">
-            <h2 id="pay-now-title" className="text-h3">
+          <section aria-labelledby="pay-now-title" className={PANEL}>
+            <h2 id="pay-now-title" className={PANEL_TITLE}>
               {copy.label}
             </h2>
-            <p className="price-figures mt-2 text-3xl break-anywhere text-espresso">{formatMoney(order.amountDueNow)}</p>
+            {/* A plain figure: money in the purchase flow is never gradient text. */}
+            <p className="price-figures mt-3 text-[2rem] leading-none break-anywhere text-fg sm:text-[2.5rem]">{formatMoney(order.amountDueNow)}</p>
             {kind === "deposit" ? (
-              <p className="mt-1 text-sm text-cocoa">
-                of <span className="price-figures">{formatMoney(order.total)}</span>. The balance of <span className="price-figures">{formatMoney(order.balanceDue - order.amountDueNow)}</span> is paid later.
+              <p className="mt-2 text-[0.9375rem] text-fg-80">
+                of <span className="price-figures text-fg">{formatMoney(order.total)}</span>. The balance of <span className="price-figures text-fg">{formatMoney(order.balanceDue - order.amountDueNow)}</span> is paid later.
               </p>
             ) : kind === "balance" ? (
-              <p className="mt-1 text-sm text-cocoa">
-                You have paid <span className="price-figures">{formatMoney(order.amountPaid - order.amountRefunded)}</span> of <span className="price-figures">{formatMoney(order.total)}</span>.
+              <p className="mt-2 text-[0.9375rem] text-fg-80">
+                You have paid <span className="price-figures text-fg">{formatMoney(order.amountPaid - order.amountRefunded)}</span> of <span className="price-figures text-fg">{formatMoney(order.total)}</span>.
               </p>
             ) : null}
 
@@ -197,17 +199,15 @@ export default async function PayPage({ params, searchParams }: { params: Promis
               </Alert>
             ) : null}
             {inFlight ? (
-              <div className="mt-5 flex flex-col gap-3 rounded-control bg-ivory p-3.5">
-                <p className="text-sm text-cocoa">
-                  You started a payment on {formatInstant(inFlight.createdAt)}. If you finished paying, check again before paying a second time.
-                </p>
+              <div className={cn(WELL, "mt-5 flex flex-col gap-3")}>
+                <p className="text-[0.9375rem] text-fg-80">You started a payment on {formatInstant(inFlight.createdAt)}. If you finished paying, check again before paying a second time.</p>
                 <PaymentPoller auto={false} />
               </div>
             ) : null}
 
             <div className="mt-6">
               {configured ? (
-                <PayButton orderId={order.id} token={token} label={`${copy.button} of ${formatMoney(order.amountDueNow)}`} />
+                <PayButton orderId={order.id} token={token} label={copy.button(formatMoney(order.amountDueNow))} />
               ) : (
                 <Alert tone="info" title="Online payment is not available right now">
                   Please contact us to complete your payment. Your order is saved.

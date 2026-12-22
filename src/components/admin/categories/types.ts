@@ -13,5 +13,5 @@ export const GLYPH_LABELS: Record<Category["glyph"], string> = {
   chops: "Small chops",
   drink: "Drink",
   gift: "Gift",
-  sparkle: "Sparkle",
+  sparkle: "Biscuit",
 };

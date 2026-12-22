@@ -17,7 +17,7 @@ import { ProviderError, type PaymentProvider, type VerifiedTransaction } from "@
 export * from "@/modules/payments/provider";
 
 /**
- * Payments (ARCHITECTURE §10.4–10.10).
+ * Payments (ARCHITECTURE §10.4 to 10.10).
  *
  * The rule that matters most: money state changes in exactly one place, `applyVerifiedResult`.
  * The webhook, the return page, the retry page, the scheduled re-check and reconciliation all

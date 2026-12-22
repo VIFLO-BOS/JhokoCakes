@@ -6,7 +6,7 @@
 //     http://localhost:3000/admin/products --script scripts/dev/visit.mjs --timeout 120000
 //
 // Environment:
-//   VISIT_AS     none (default) | customer | staff | manager | admin   — signs in with the seeded demo account first
+//   VISIT_AS     none (default) | customer | staff | manager | admin   (signs in with the seeded demo account first)
 //   VISIT_W      viewport width  (default 1280). Check 250, 375 and 1280 at least.
 //   VISIT_H      viewport height (default 800)
 //   VISIT_NAME   file name prefix for screenshots (default "page")

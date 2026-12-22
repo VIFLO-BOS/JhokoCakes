@@ -239,7 +239,7 @@ export function MerchandisingSection({ form, products, currentId }: { form: Prod
     <div className="grid min-w-0 gap-6">
       <FormSection title="Badges" description="Shown on product cards and used by the homepage and shop filters.">
         <div className="grid min-w-0 gap-1 sm:grid-cols-2 sm:gap-x-8">
-          <SwitchField form={form} name="badges.bestseller" label="Bestseller" />
+          <SwitchField form={form} name="badges.bestseller" label="Best seller" />
           <SwitchField form={form} name="badges.isNew" label="New" />
           <SwitchField form={form} name="badges.featured" label="Featured" />
           <SwitchField form={form} name="badges.limited" label="Limited edition" />
@@ -249,14 +249,14 @@ export function MerchandisingSection({ form, products, currentId }: { form: Prod
         control={form.control}
         name="relatedProductIds"
         render={({ field, fieldState }) => (
-          <ProductPicker label="You may also like" hint="Shown under the product. If you choose fewer than four, others from the same category fill the row." value={field.value ?? []} onChange={field.onChange} options={products} max={12} exclude={exclude} error={fieldState.error?.message} />
+          <ProductPicker label="Related items" hint="Shown under the product. If you choose fewer than four, others from the same category fill the row." value={field.value ?? []} onChange={field.onChange} options={products} max={12} exclude={exclude} error={fieldState.error?.message} />
         )}
       />
       <Controller
         control={form.control}
         name="boughtTogetherIds"
         render={({ field, fieldState }) => (
-          <ProductPicker label="Often ordered together" hint="Suggested as add-ons, for example drinks with a cake." value={field.value ?? []} onChange={field.onChange} options={products} max={6} exclude={exclude} error={fieldState.error?.message} />
+          <ProductPicker label="Add to your order" hint="Suggested as add-ons, for example drinks with a cake." value={field.value ?? []} onChange={field.onChange} options={products} max={6} exclude={exclude} error={fieldState.error?.message} />
         )}
       />
       <SwitchField form={form} name="quoteOnly" label="Sold by quotation only" hint="Customers cannot add it to the cart; they are sent to request a quote." className="sm:max-w-xl" />

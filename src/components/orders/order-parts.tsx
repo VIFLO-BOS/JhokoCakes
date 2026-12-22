@@ -9,6 +9,10 @@ import { MediaImg } from "@/components/brand/media-image";
 /**
  * Order display pieces shared by the confirmation page, order tracking, the customer's order
  * page, the admin order page and the printable receipt. All take plain OrderView data.
+ *
+ * The admin dashboard is light and the customer pages are dark, so the colours here are the
+ * names that the noir scope remaps (espresso, cocoa, muted, line, the status colours). Where the
+ * dark pages need a different shape or size, the class is scoped with `in-data-[theme=noir]:`.
  */
 
 // ─────────────────────────────── Items ───────────────────────────────
@@ -19,11 +23,11 @@ export function OrderItems({ items, showImages = true, className }: { items: Ord
       {items.map((item) => (
         <li key={item.id} className="flex gap-3 py-4 first:pt-0 last:pb-0">
           {showImages ? (
-            <div className="relative size-16 shrink-0 overflow-hidden rounded-control bg-blush">{item.image ? <MediaImg image={{ ...item.image, alt: "" }} sizes="64px" fill alt="" /> : null}</div>
+            <div className="relative size-16 shrink-0 overflow-hidden rounded-control bg-blush in-data-[theme=noir]:rounded-lg in-data-[theme=noir]:border in-data-[theme=noir]:border-line in-data-[theme=noir]:bg-noir-sunken">{item.image ? <MediaImg image={{ ...item.image, alt: "" }} sizes="64px" fill alt="" /> : null}</div>
           ) : null}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-0.5">
-              <p className="min-w-0 font-semibold leading-snug text-espresso">
+              <p className="min-w-0 font-semibold leading-snug break-anywhere text-espresso">
                 {item.name} <span className="font-normal text-muted">× {item.quantity}</span>
               </p>
               <p className="price-figures shrink-0 text-espresso">{formatMoney(item.lineTotal)}</p>
@@ -43,7 +47,7 @@ export function OrderItems({ items, showImages = true, className }: { items: Ord
               </dl>
             ) : null}
             {item.note ? <p className="mt-1.5 text-sm italic text-cocoa">“{item.note}”</p> : null}
-            {item.quantity > 1 ? <p className="mt-1 text-xs text-muted">{formatMoney(item.unitPrice)} each</p> : null}
+            {item.quantity > 1 ? <p className="mt-1 text-xs text-muted in-data-[theme=noir]:text-sm">{formatMoney(item.unitPrice)} each</p> : null}
           </div>
         </li>
       ))}
@@ -76,7 +80,7 @@ export function OrderTotals({ order, className }: { order: TotalsOrder; classNam
       <div className="border-t border-line pt-2.5">
         <Row label="Total" value={formatMoney(order.total)} strong />
       </div>
-      {order.taxIncluded > 0 ? <p className="text-xs text-muted">{order.taxLabel ?? "Includes tax"}: {formatMoney(order.taxIncluded)}</p> : null}
+      {order.taxIncluded > 0 ? <p className="text-xs text-muted in-data-[theme=noir]:text-sm">{order.taxLabel ?? "Includes tax"}: {formatMoney(order.taxIncluded)}</p> : null}
       {order.amountPaid > 0 ? (
         <div className="space-y-2 border-t border-line pt-2.5">
           <Row label="Paid" value={formatMoney(order.amountPaid)} />
@@ -147,7 +151,7 @@ export function OrderHistory({ events, showActors = false, className }: { events
           <span aria-hidden className={cn("absolute left-0 top-1.5 size-2.5 rounded-full", event.kind === "STATUS_CHANGE" ? "bg-espresso" : event.kind === "PAYMENT" || event.kind === "REFUND" ? "bg-champagne-ink" : "bg-line-strong")} />
           <p className="text-[0.9375rem] font-medium text-espresso">{eventText(event)}</p>
           {event.kind === "STATUS_CHANGE" && event.note && event.fromStatus ? <p className="break-anywhere text-sm text-cocoa">{event.note}</p> : null}
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted in-data-[theme=noir]:text-sm">
             {formatInstant(event.createdAt)}
             {showActors && event.actorName ? ` · ${event.actorName}` : ""}
             {showActors && !event.visibleToCustomer ? " · internal" : ""}

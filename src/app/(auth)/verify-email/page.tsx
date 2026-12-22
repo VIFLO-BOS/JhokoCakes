@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getCurrentUserFresh } from "@/server/auth/session";
 import { isStaffRole } from "@/server/auth/permissions";
 import type { SearchParams } from "@/modules/analytics/params";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { PillLink } from "@/components/noir/pill-button";
 import { AuthHeading } from "@/components/auth/auth-heading";
 import { ResendVerification, VerifiedPanel } from "@/components/auth/verify-email-panels";
 import { destinationFor, readNext, readParam } from "../destination";
@@ -43,9 +42,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
         <AuthHeading eyebrow="Account help" title={linkProblem ? "That link did not work" : "Confirm your email address"}>
           <p>{linkProblem ?? "Open the link in the email we sent when you created your account."} Sign in and we will send you a new link.</p>
         </AuthHeading>
-        <Button asChild size="lg" className="w-full xs:w-auto">
-          <Link href={loginHref}>Sign in</Link>
-        </Button>
+        <PillLink href={loginHref}>Sign in</PillLink>
       </>
     );
   }
@@ -60,16 +57,16 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
           <p>{linkProblem} Send yourself a new one below.</p>
         ) : (
           <p>
-            {welcome ? "Your account is ready and you are signed in. " : ""}We have sent a link to <strong className="font-semibold break-anywhere text-espresso">{user.email}</strong>. Open it to confirm your
+            {welcome ? "Your account is ready and you are signed in. " : ""}We have sent a link to <strong className="font-medium break-anywhere text-fg">{user.email}</strong>. Open it to confirm your
             address.
           </p>
         )}
       </AuthHeading>
       <div className="grid min-w-0 gap-5">
         {phoneUnsaved ? (
-          <Alert tone="warning">We could not save your phone number just now. You can add it from your account&rsquo;s profile page.</Alert>
+          <Alert tone="warning">We could not save your phone number right now. You can add it from your account&rsquo;s profile page.</Alert>
         ) : null}
-        <p className="text-sm text-cocoa">
+        <p className="text-fg-60">
           You can shop while you wait. Confirming your address keeps your account secure and lets us add any orders you placed as a guest with this email.
         </p>
         <ResendVerification email={user.email} continueHref={destination} />

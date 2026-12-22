@@ -305,7 +305,7 @@ export async function systemAlerts(): Promise<SystemAlert[]> {
   ]);
   for (const result of settled) {
     if (result.status === "rejected") {
-      alerts.push({ id: `check-failed-${alerts.length}`, severity: "warning", message: "One of the health checks could not run just now. Reload the page to try again.", href: null, linkLabel: null, permission: "dashboard:access" });
+      alerts.push({ id: `check-failed-${alerts.length}`, severity: "warning", message: "One of the health checks could not run right now. Reload the page to try again.", href: null, linkLabel: null, permission: "dashboard:access" });
     }
   }
   const rank: Record<AlertSeverity, number> = { danger: 0, warning: 1, info: 2 };

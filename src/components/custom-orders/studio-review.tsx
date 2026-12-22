@@ -5,7 +5,6 @@ import { CAKE_TYPE_LABELS, EVENT_TYPE_LABELS } from "@/modules/custom-orders/typ
 import { DefinitionList, type DefinitionItem } from "@/components/data/definition-list";
 import { FULFILMENT_LABELS, PREFERRED_CONTACT_LABELS, describeSize, formatBudget, formatEventDate } from "@/components/custom-orders/format";
 import { STUDIO_STEPS, asksForTiers, type StudioValues } from "@/components/custom-orders/studio-steps";
-import { Button } from "@/components/ui/button";
 
 /** The last step of the studio: everything entered, step by step, each with a way back to change it. */
 export function StudioReview({ values, onChange }: { values: StudioValues; onChange: (step: number) => void }) {
@@ -40,18 +39,22 @@ export function StudioReview({ values, onChange }: { values: StudioValues; onCha
   ];
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-3">
       {sections.map((items, index) => {
         const step = STUDIO_STEPS[index]!;
         return (
-          <section key={step.key} aria-labelledby={`review-${step.key}`} className="min-w-0 rounded-panel border border-line p-4">
+          <section key={step.key} aria-labelledby={`review-${step.key}`} className="min-w-0 rounded-xl border border-hair-10 bg-noir-sunken p-4 2xs:p-5">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-              <h3 id={`review-${step.key}`} className="font-semibold text-espresso">
+              <h3 id={`review-${step.key}`} className="font-display text-lg font-medium text-fg">
                 {step.title}
               </h3>
-              <Button variant="link" size="sm" onClick={() => onChange(index)} className="min-h-11">
+              <button
+                type="button"
+                onClick={() => onChange(index)}
+                className="inline-flex min-h-11 items-center rounded-[4px] font-medium text-fg-80 underline decoration-hair-35 underline-offset-4 transition-colors duration-200 hover:text-gold-bright hover:decoration-gold-bright"
+              >
                 Change<span className="sr-only"> {step.title.toLowerCase()}</span>
-              </Button>
+              </button>
             </div>
             <DefinitionList items={items} />
           </section>

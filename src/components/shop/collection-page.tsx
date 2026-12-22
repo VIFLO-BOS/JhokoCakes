@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Store } from "lucide-react";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -7,17 +6,16 @@ import { getCategoryBySlug, listProductCards } from "@/modules/catalog";
 import type { Category, ProductCardData } from "@/modules/catalog/types";
 import { getContent } from "@/modules/content";
 import type { CollectionContent } from "@/modules/content/types";
-import { ArrowLink } from "@/components/brand/arrow-button";
-import { FramedMedia } from "@/components/brand/framed-media";
 import { MediaImg } from "@/components/brand/media-image";
-import { PricePill } from "@/components/brand/price-pill";
-import { SectionHeading } from "@/components/brand/section-heading";
 import { Breadcrumbs } from "@/components/content/breadcrumbs";
 import { JsonLd } from "@/components/content/json-ld";
-import { EmptyState } from "@/components/data/empty-state";
+import { MotionRoot, Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
+import { PillLink } from "@/components/noir/pill-button";
+import { SectionHeader } from "@/components/noir/section-header";
+import { GlowCard } from "@/components/noir/surface";
 import { ProductCard, ProductGrid } from "@/components/product/product-card";
-import { Button } from "@/components/ui/button";
 import { COLLECTION_LABELS, type CollectionSlug } from "@/components/shop/collections";
+import { Notice, PageIntro, TitleGlow } from "@/components/shop/shop-parts";
 import { itemListJsonLd } from "@/components/shop/structured-data";
 
 /**
@@ -25,10 +23,23 @@ import { itemListJsonLd } from "@/components/shop/structured-data";
  * (ARCHITECTURE §6.1). Story copy and photograph from the staff-edited "collection:<slug>"
  * document, the collection's featured products, a short selection, and a way into the
  * filterable listing at /shop/<slug>. They deliberately do not repeat that listing.
+ *
+ * Each part is one of the home page's: the header (tag pill, heading, lead, buttons) beside a
+ * photograph, glow cards for the notes, the best sellers row of three large cards for the featured
+ * products, the product grid, and a closing panel.
  */
 
 const FEATURED_COUNT = 3;
 const MORE_COUNT = 6;
+
+/** The photograph in a large card is the card's width less its padding. Three across from 810px; below that the stacked card is at most 500px wide. */
+const FEATURED_SIZES = "(min-width: 1440px) 366px, (min-width: 810px) 30vw, (min-width: 540px) 500px, 92vw";
+/** As the home page's best sellers row: stacked in a centred column below 810px; one or two cards keep the width they would have three across. */
+const FEATURED_GRID = {
+  1: "min-[50.625rem]:max-w-[26.875rem] min-[50.625rem]:grid-cols-1",
+  2: "min-[50.625rem]:max-w-[54.375rem] min-[50.625rem]:grid-cols-2",
+  3: "min-[50.625rem]:max-w-none min-[50.625rem]:grid-cols-3",
+} as const;
 
 type CollectionData = {
   content: CollectionContent;
@@ -71,172 +82,145 @@ export async function CollectionPage({ slug }: { slug: CollectionSlug }) {
     { name: "Home", href: "/" },
     { name, href: `/${slug}` },
   ];
+  const shownFeatured = featured.slice(0, FEATURED_COUNT);
 
   return (
-    <>
+    <MotionRoot>
       <JsonLd data={breadcrumbJsonLd(crumbs.map((crumb) => ({ name: crumb.name, path: crumb.href })))} />
       {featured.length + more.length > 0 ? <JsonLd data={itemListJsonLd([...featured, ...more])} /> : null}
 
-      {/* Story */}
-      <section aria-labelledby="collection-heading" className="container-page pt-4 sm:pt-8">
-        <Breadcrumbs items={crumbs} />
-        <div className={cn("mt-6 grid items-center gap-8 sm:mt-10", content.image && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14")}>
-          <div className={cn("flex flex-col", !content.image && "max-w-3xl")}>
-            {content.eyebrow ? <p className="text-eyebrow text-champagne-ink">{content.eyebrow}</p> : null}
-            <h1 id="collection-heading" className="text-display mt-4 text-espresso">
-              {content.heading || name}
-            </h1>
-            {content.intro ? <p className="text-body-lg mt-5 max-w-[52ch] text-cocoa sm:mt-6">{content.intro}</p> : null}
-            <div className="mt-7 flex w-full flex-col items-stretch gap-3 xs:w-auto xs:flex-row xs:flex-wrap xs:items-center sm:mt-9">
-              <ArrowLink href={shopPath} size="lg">
-                {category ? `Shop ${lower}` : "Browse the shop"}
-              </ArrowLink>
-              <Button asChild variant="secondary" size="lg">
-                <Link href="/custom-order">Request a custom order</Link>
-              </Button>
-            </div>
+      {/* Story. With a photograph the header moves to the left of it from 810px; on a phone, and without one, it is centred as the home page's is. */}
+      <section aria-labelledby="collection-heading" className="relative">
+        <TitleGlow className={content.image ? "min-[50.625rem]:left-[28%]" : undefined} />
+        <div className="relative container-site pt-2 min-[50.625rem]:pt-4">
+          <Breadcrumbs items={crumbs} className={cn("[&>ol]:justify-center", content.image && "min-[50.625rem]:[&>ol]:justify-start")} />
+          <div className={cn("mt-8 grid items-center gap-12 min-[50.625rem]:mt-12", content.image && "min-[50.625rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] min-[50.625rem]:gap-10 lg:gap-16")}>
+            <PageIntro id="collection-heading" tag={content.eyebrow || undefined} title={content.heading || name} lead={content.intro || undefined} className={content.image ? "min-[50.625rem]:items-start min-[50.625rem]:text-left" : undefined}>
+              <Reveal onLoad y={30} delay={0.3} className={cn("mt-10 flex w-full flex-col gap-3 xs:w-auto xs:flex-row xs:flex-wrap xs:justify-center", content.image && "min-[50.625rem]:justify-start")}>
+                <PillLink href={shopPath}>{category ? `Shop ${lower}` : "See the full menu"}</PillLink>
+                <PillLink href="/custom-order" variant="outline">
+                  Request a custom order
+                </PillLink>
+              </Reveal>
+            </PageIntro>
+            {content.image ? (
+              <Reveal onLoad y={30} delay={0.2} className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl border border-hair-10 bg-noir-sunken">
+                <MediaImg image={content.image} fill priority sizes="(min-width: 1440px) 660px, (min-width: 810px) 50vw, 94vw" />
+              </Reveal>
+            ) : null}
           </div>
-          {content.image ? <FramedMedia image={content.image} ratio="landscape" sizes="(min-width: 1400px) 680px, (min-width: 1024px) 52vw, 94vw" priority className="rounded-card" /> : null}
         </div>
       </section>
 
       {content.highlights.length > 0 ? <Highlights highlights={content.highlights} lower={lower} /> : null}
 
       {total === 0 ? (
-        <section aria-labelledby="collection-empty" className="container-page section-y-sm">
+        <section aria-labelledby="collection-empty" className="container-site pt-20 min-[50.625rem]:pt-28">
           <h2 id="collection-empty" className="sr-only">
             Available to order
           </h2>
-          <EmptyState
-            icon={<Store />}
-            title={`No ${lower} to order online right now`}
-            description="Check back soon, browse the rest of the menu, or ask us for something made to order."
-            action={
-              <>
-                <Button asChild variant="secondary">
-                  <Link href="/shop">Browse the shop</Link>
-                </Button>
-                <Button asChild variant="secondary">
-                  <Link href="/custom-order">Request a custom order</Link>
-                </Button>
-              </>
-            }
-          />
+          <Notice icon={<Store />} headingLevel="h3" title={`No ${lower} to order online right now`} description="This part of the menu has no products at the moment. You can look at the rest of the menu or send us a custom order request.">
+            <PillLink href="/shop" variant="ghost">
+              See the full menu
+            </PillLink>
+          </Notice>
         </section>
       ) : null}
 
-      {featured.length > 0 ? (
-        <section aria-labelledby="collection-featured" className="container-page section-y">
-          <SectionHeading id="collection-featured" eyebrow="Featured" heading={`Our favourite ${lower}`} />
-          <ol className="mt-10 flex flex-col gap-5 sm:mt-14">
-            {featured.map((product, index) => (
-              <li key={product.id}>
-                <FeaturedProduct product={product} flip={index % 2 === 1} />
-              </li>
+      {shownFeatured.length > 0 ? (
+        <section aria-labelledby="collection-featured" className="container-site section-space">
+          <SectionHeader id="collection-featured" tag="Picked by our team" title={`Featured ${lower}`} />
+          <RevealGroup className={cn("mx-auto mt-[3.25rem] grid max-w-[31.25rem] grid-cols-1 gap-2.5", FEATURED_GRID[shownFeatured.length as 1 | 2 | 3])} delay={0.3} stagger={0.1}>
+            {shownFeatured.map((product) => (
+              <RevealItem key={product.id} className="flex min-w-0">
+                <ProductCard product={product} size="large" headingLevel="h3" sizes={FEATURED_SIZES} className="w-full" />
+              </RevealItem>
             ))}
-          </ol>
+          </RevealGroup>
           {more.length === 0 ? <BrowseAll href={shopPath} total={total} lower={lower} /> : null}
         </section>
       ) : null}
 
       {more.length > 0 ? (
-        <section aria-labelledby="collection-more" className="section-y bg-ivory-deep">
-          <div className="container-page">
-            <SectionHeading id="collection-more" eyebrow={name} heading={featured.length > 0 ? `More ${lower} to choose from` : `Choose your ${lower}`} />
-            <ProductGrid className="mt-10 sm:mt-14">
+        <section aria-labelledby="collection-more" className="container-site section-space">
+          <SectionHeader id="collection-more" tag={name} title={featured.length > 0 ? `More ${lower} to choose from` : `Choose your ${lower}`} />
+          <ProductGrid className="mt-[3.25rem]">
+            <RevealGroup className="contents">
               {more.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <RevealItem key={product.id} className="flex min-w-0">
+                  <ProductCard product={product} headingLevel="h3" className="w-full" />
+                </RevealItem>
               ))}
-            </ProductGrid>
-            <BrowseAll href={shopPath} total={total} lower={lower} />
-          </div>
+            </RevealGroup>
+          </ProductGrid>
+          <BrowseAll href={shopPath} total={total} lower={lower} />
         </section>
       ) : null}
 
-      <section aria-labelledby="collection-help" className="container-page section-y-sm">
-        <div className="flex flex-col gap-7 rounded-card bg-blush p-6 sm:p-12 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
-          <SectionHeading id="collection-help" eyebrow="Before you order" heading="Questions about ordering?" body="How far ahead to order, delivery and pickup, payment, allergens and storage: it is all in our answers to common questions." align="left" />
-          <div className="flex w-full flex-col items-stretch gap-3 xs:w-auto xs:flex-row xs:flex-wrap xs:items-center lg:shrink-0 lg:flex-col lg:items-stretch">
-            <ArrowLink href="/faq">Read the FAQ</ArrowLink>
-            <Button asChild variant="secondary">
-              <Link href="/delivery">Delivery and pickup</Link>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link href="/contact">Contact us</Link>
-            </Button>
-          </div>
-        </div>
+      <section aria-labelledby="collection-help" className="container-site section-space pb-8">
+        <Reveal>
+          <GlowCard glow="foot" className="flex min-w-0 flex-col gap-10 px-5 py-10 2xs:px-6 sm:p-10 lg:flex-row lg:items-end lg:justify-between lg:gap-12 lg:p-14">
+            <SectionHeader
+              id="collection-help"
+              align="left"
+              size="panel"
+              tag="Before you order"
+              title="Questions about ordering"
+              lead="How far ahead to order, delivery and pickup, payment, allergens and storage are all covered in our answers to common questions."
+            />
+            <div className="flex w-full flex-col gap-3 xs:w-auto xs:flex-row xs:flex-wrap lg:shrink-0 lg:flex-col lg:items-stretch">
+              <PillLink href="/faq" variant="outline" arrow className="lg:w-full">
+                Read the answers
+              </PillLink>
+              <PillLink href="/delivery" variant="ghost" className="lg:w-full">
+                Delivery and pickup
+              </PillLink>
+              <PillLink href="/contact" variant="ghost" className="lg:w-full">
+                Contact us
+              </PillLink>
+            </div>
+          </GlowCard>
+        </Reveal>
       </section>
-    </>
+    </MotionRoot>
   );
 }
 
+/** Staff notes about the collection, as the home page's glow cards: a title, a short rule, a paragraph. */
 function Highlights({ highlights, lower }: { highlights: CollectionContent["highlights"]; lower: string }) {
-  const columns = highlights.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : highlights.length === 3 ? "md:grid-cols-3" : highlights.length === 2 ? "sm:grid-cols-2" : "";
+  const columns = highlights.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : highlights.length === 3 ? "min-[50.625rem]:grid-cols-3" : highlights.length === 2 ? "sm:grid-cols-2" : "";
   return (
-    <section aria-labelledby="collection-highlights" className="container-page section-y-sm">
+    <section aria-labelledby="collection-highlights" className="container-site pt-20 min-[50.625rem]:pt-28">
       <h2 id="collection-highlights" className="sr-only">
         Good to know about our {lower}
       </h2>
-      <ol className={cn("grid gap-4 sm:gap-5", columns)}>
+      <RevealGroup as="ul" className={cn("grid grid-cols-1 gap-2.5", columns)} delay={0.3} stagger={0.1}>
         {highlights.map((highlight, index) => (
-          <li key={`${highlight.title}-${index}`} className="flex flex-col rounded-card bg-white p-6 shadow-card sm:p-8">
-            <p aria-hidden className="text-eyebrow text-champagne-ink">
-              {String(index + 1).padStart(2, "0")}
-            </p>
-            <h3 className="text-h3 mt-3 text-espresso">{highlight.title}</h3>
-            {highlight.body ? <p className="mt-2 text-cocoa">{highlight.body}</p> : null}
-          </li>
+          <RevealItem as="li" key={`${highlight.title}-${index}`} className="flex min-w-0">
+            <GlowCard glow="foot" className="flex w-full min-w-0 flex-col px-6 py-8">
+              <h3 className="text-item-title text-fg">{highlight.title}</h3>
+              {highlight.body ? (
+                <>
+                  <span aria-hidden="true" className="rule-fade-start mt-6 block" />
+                  <p className="mt-6 text-fg-60">{highlight.body}</p>
+                </>
+              ) : null}
+            </GlowCard>
+          </RevealItem>
         ))}
-      </ol>
+      </RevealGroup>
     </section>
   );
 }
 
-function actionLabel(product: ProductCardData): string {
-  if (product.quoteOnly) return "Learn more";
-  if (product.soldOut || product.availabilityMode === "unavailable") return "View details";
-  return "Customise";
-}
-
-function FeaturedProduct({ product, flip }: { product: ProductCardData; flip: boolean }) {
-  const image = product.images[0];
-  const href = `/product/${product.slug}`;
-  const status = product.soldOut ? "Sold out" : product.availabilityMode === "unavailable" ? "Unavailable" : product.badges.bestseller ? "Bestseller" : product.badges.isNew ? "New" : product.badges.limited ? "Limited" : null;
-  return (
-    <article className="grid overflow-hidden rounded-card bg-white p-2 shadow-card md:grid-cols-2">
-      <div className={cn("media-frame relative aspect-[4/3] overflow-hidden rounded-media bg-blush md:aspect-auto md:min-h-[24rem]", flip && "md:order-2")}>
-        {image ? <MediaImg image={image} sizes="(min-width: 1400px) 640px, (min-width: 768px) 46vw, 94vw" fill /> : null}
-      </div>
-      <div className="flex min-w-0 flex-col justify-center gap-4 p-4 sm:p-8 lg:p-12">
-        {status ? <p className="text-eyebrow text-champagne-ink">{status}</p> : null}
-        <h3 className="text-h2 text-espresso break-anywhere">
-          <Link href={href} className="rounded-sm hover:underline hover:decoration-champagne hover:decoration-2 hover:underline-offset-4">
-            {product.name}
-          </Link>
-        </h3>
-        {product.tagline ? <p className="text-title text-cocoa">{product.tagline}</p> : null}
-        {product.shortDescription ? <p className="text-body-lg max-w-[46ch] text-cocoa">{product.shortDescription}</p> : null}
-        <div className="mt-2 flex flex-col items-start gap-3 2xs:flex-row 2xs:flex-wrap 2xs:items-center">
-          <PricePill minPrice={product.minPrice} maxPrice={product.maxPrice} size="lg" />
-          <ArrowLink href={href} size="lg" tone={actionLabel(product) === "View details" ? "outline" : "dark"} aria-label={`${actionLabel(product)}: ${product.name}`}>
-            {actionLabel(product)}
-          </ArrowLink>
-        </div>
-      </div>
-    </article>
-  );
-}
-
+/** The real size of the collection, and the way into its full, filterable listing. */
 function BrowseAll({ href, total, lower }: { href: string; total: number; lower: string }) {
   return (
-    <div className="mt-10 flex flex-col items-center gap-3 text-center sm:mt-14">
-      <p className="text-cocoa">
-        {total === 1 ? "There is 1 product" : `There are ${total} products`} in this collection. Search, sort and filter them in the shop.
-      </p>
-      <ArrowLink href={href} size="lg" tone="outline">
-        Browse all {lower}
-      </ArrowLink>
-    </div>
+    <Reveal y={30} className="mt-12 flex flex-col items-center gap-6 text-center">
+      <p className="max-w-[36.5rem] text-fg-60">{total === 1 ? "There is 1 product" : `There are ${total} products`} in this collection. Search, sort and filter them in the shop.</p>
+      <PillLink href={href} variant="ghost" arrow>
+        {`See all ${lower}`}
+      </PillLink>
+    </Reveal>
   );
 }

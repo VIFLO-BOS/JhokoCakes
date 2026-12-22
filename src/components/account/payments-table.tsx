@@ -33,10 +33,10 @@ export function PaymentsTable({ rows }: { rows: CustomerPayment[] }) {
       primary: true,
       cell: (row) => (
         <span className="flex min-w-0 flex-col">
-          <span className="font-semibold">
+          <span className="font-medium break-anywhere">
             {PURPOSE[row.purpose]} for {row.orderNumber}
           </span>
-          <span className="text-xs font-normal text-muted">{formatInstant(row.paidAt ?? row.createdAt)}</span>
+          <span className="text-sm font-normal text-fg-60">{formatInstant(row.paidAt ?? row.createdAt)}</span>
         </span>
       ),
     },
@@ -45,8 +45,8 @@ export function PaymentsTable({ rows }: { rows: CustomerPayment[] }) {
       header: "Method",
       cell: (row) => (
         <span className="flex min-w-0 flex-col">
-          <span className="text-cocoa">{method(row)}</span>
-          <span className="text-xs break-anywhere text-muted">Ref. {row.reference}</span>
+          <span className="text-fg-80">{method(row)}</span>
+          <span className="text-sm break-anywhere text-fg-60">Ref. {row.reference}</span>
         </span>
       ),
     },
@@ -56,7 +56,7 @@ export function PaymentsTable({ rows }: { rows: CustomerPayment[] }) {
       cell: (row) => (
         <span className="flex min-w-0 flex-col items-end gap-1 md:items-start">
           <StatusBadge kind="payment" status={row.status} size="sm" />
-          {row.status === "FAILED" && row.failureReason ? <span className="text-xs text-danger">{row.failureReason}</span> : null}
+          {row.status === "FAILED" && row.failureReason ? <span className="text-sm text-danger">{row.failureReason}</span> : null}
         </span>
       ),
     },
@@ -66,10 +66,10 @@ export function PaymentsTable({ rows }: { rows: CustomerPayment[] }) {
       align: "right",
       cell: (row) => (
         <span className="flex min-w-0 flex-col items-end">
-          <Money amount={shownAmount(row)} className="font-semibold text-espresso" />
+          <Money amount={shownAmount(row)} className="font-medium text-fg" />
           {row.refunds.map((refund) => (
-            <span key={refund.id} className="text-xs text-cocoa">
-              Refund {formatMoney(refund.amount)} · <StatusBadge kind="refund" status={refund.status} size="sm" />
+            <span key={refund.id} className="mt-1 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 text-sm text-fg-80">
+              Refund {formatMoney(refund.amount)} <StatusBadge kind="refund" status={refund.status} size="sm" />
             </span>
           ))}
         </span>

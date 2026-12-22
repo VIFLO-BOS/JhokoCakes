@@ -206,7 +206,7 @@ export function CouponForm({ coupon, categories, products }: CouponFormProps) {
               hint={locked ? `Used ${coupon?.usedCount.toLocaleString("en-NG")} times, so it can no longer be renamed.` : "Letters, numbers, hyphens and underscores. Stored in capitals; customers can type it in any case."}
             />
             <TextField form={form} name="campaign" label="Campaign" optional maxLength={80} autoComplete="off" hint="For your own records, e.g. Christmas 2026. Customers never see it." />
-            <TextField form={form} name="description" label="Description" optional maxLength={200} autoComplete="off" className="sm:col-span-2" hint="Shown to the customer in their cart under the code, e.g. 15% off celebration cakes." />
+            <TextField form={form} name="description" label="Description" optional maxLength={200} autoComplete="off" className="sm:col-span-2" hint="Shown to the customer in their cart under the code, e.g. 15% off cakes." />
           </FormGrid>
           <SwitchField form={form} name="isActive" label="On" hint="Customers can use the code while it is on and within its dates. Turn it off to stop it at once." />
         </FormSection>

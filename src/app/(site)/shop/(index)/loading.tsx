@@ -1,5 +1,5 @@
-import { ShopSkeleton } from "@/components/shop/shop-skeleton";
+import { ShopLoading } from "@/components/shop/shop-loading";
 
-export default function ShopLoading() {
-  return <ShopSkeleton />;
+export default function Loading() {
+  return <ShopLoading />;
 }

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import { MailX } from "lucide-react";
 import { readParam, type SearchParams } from "@/modules/analytics/params";
 import { isUnsubscribeLinkValid } from "@/modules/content/newsletter-unsubscribe";
-import { ArrowLink } from "@/components/brand/arrow-button";
-import { StatusPage } from "@/components/checkout/status-hero";
+import { PageIntro } from "@/components/content/page-intro";
+import { StatusScreen } from "@/components/content/parts";
+import { MotionRoot, Reveal } from "@/components/motion/reveal";
+import { PillLink } from "@/components/noir/pill-button";
+import { GlowCard } from "@/components/noir/surface";
 import { UnsubscribePanel } from "./unsubscribe-panel";
 
 export const metadata: Metadata = { title: "Unsubscribe", robots: { index: false, follow: false } };
@@ -17,31 +19,24 @@ export default async function UnsubscribePage({ searchParams }: { searchParams: 
 
   if (!email || !token || !isUnsubscribeLinkValid(email, token)) {
     return (
-      <StatusPage
-        tone="neutral"
-        icon={<MailX />}
-        title="This unsubscribe link does not work"
-        actions={
-          <ArrowLink href="/contact" size="lg">
-            Contact us
-          </ArrowLink>
-        }
-      >
-        <p>It may be incomplete. Use the unsubscribe link at the bottom of our most recent email. If you keep receiving emails you did not ask for, contact us and we will remove your address.</p>
-      </StatusPage>
+      <MotionRoot>
+        <StatusScreen tag="Newsletter" title="This unsubscribe link does not work" actions={<PillLink href="/contact">Contact us</PillLink>}>
+          <p>It may be incomplete. Use the unsubscribe link at the bottom of our most recent email. If you keep receiving emails you did not ask for, contact us and we will remove your address.</p>
+        </StatusScreen>
+      </MotionRoot>
     );
   }
 
   return (
-    <div className="container-narrow py-10 sm:py-16">
-      <p className="text-eyebrow text-champagne-ink">Newsletter</p>
-      <h1 className="text-h1 mt-2">Unsubscribe from our newsletter</h1>
-      <p className="text-body-lg mt-3 max-w-[56ch] text-cocoa">
-        We will stop sending newsletters to <span className="font-medium break-anywhere text-espresso">{email}</span>. Emails about your orders and custom requests are not affected.
-      </p>
-      <div className="mt-8 rounded-card bg-white p-4 shadow-card 2xs:p-5 sm:p-8">
-        <UnsubscribePanel email={email} token={token} />
+    <MotionRoot>
+      <PageIntro narrow tag="Newsletter" title="Unsubscribe from our newsletter" intro={`We will stop sending newsletters to ${email}. Emails about your orders and custom requests are not affected.`} />
+      <div className="container-site-narrow pt-12 pb-10 min-[50.625rem]:pt-16">
+        <Reveal onLoad y={30} delay={0.5} className="mx-auto max-w-[36rem]">
+          <GlowCard glow="foot" className="p-4 2xs:p-6 min-[50.625rem]:p-8">
+            <UnsubscribePanel email={email} token={token} />
+          </GlowCard>
+        </Reveal>
       </div>
-    </div>
+    </MotionRoot>
   );
 }

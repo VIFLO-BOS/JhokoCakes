@@ -299,7 +299,8 @@ function ChoiceList({ form, groupIndex, kind }: { form: ProductForm; groupIndex:
           const choice = choices[choiceIndex];
           const label = choice?.label?.trim() || `Choice ${choiceIndex + 1}`;
           const base = `optionGroups.${groupIndex}.choices.${choiceIndex}` as const;
-          const defaultId = `choice-default-${groupIndex}-${field._key}`;
+          // Ids come from the position, not the row key: the row key is random, so the server and the browser would disagree.
+          const defaultId = `choice-default-${groupIndex}-${choiceIndex}`;
           return (
             <div key={field._key} className="@container min-w-0 rounded-control border border-line bg-white p-3">
               <div className="grid min-w-0 gap-3 @md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
@@ -329,13 +330,13 @@ function ChoiceList({ form, groupIndex, kind }: { form: ProductForm; groupIndex:
                       render={({ field: swatch }) => (
                         <div className="flex min-h-11 items-center gap-2">
                           <input
-                            id={`swatch-${groupIndex}-${field._key}`}
+                            id={`swatch-${groupIndex}-${choiceIndex}`}
                             type="color"
                             value={swatch.value ?? "#ead8d0"}
                             onChange={(event) => swatch.onChange(event.target.value)}
                             className="size-9 shrink-0 cursor-pointer rounded-full border border-line-strong bg-white p-0.5"
                           />
-                          <Label htmlFor={`swatch-${groupIndex}-${field._key}`} className="font-normal">
+                          <Label htmlFor={`swatch-${groupIndex}-${choiceIndex}`} className="font-normal">
                             Swatch {swatch.value ? <span className="text-xs text-muted uppercase">{swatch.value}</span> : <span className="text-xs text-muted">(not set)</span>}
                           </Label>
                         </div>

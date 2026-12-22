@@ -1,5 +1,5 @@
-import { OrderPageSkeleton } from "@/components/checkout/page-skeleton";
+import { RecordSkeleton } from "@/components/content/content-skeleton";
 
 export default function QuoteLoading() {
-  return <OrderPageSkeleton label="Loading your quotation…" />;
+  return <RecordSkeleton label="Loading your quotation…" />;
 }

@@ -1,8 +1,6 @@
-import Link from "next/link";
 import { SearchX } from "lucide-react";
-import { ArrowLink } from "@/components/brand/arrow-button";
 import { StatusPage } from "@/components/checkout/status-hero";
-import { Button } from "@/components/ui/button";
+import { PillLink } from "@/components/noir/pill-button";
 
 /**
  * Shown when an order link does not open an order: the order does not exist, the private token is
@@ -17,17 +15,15 @@ export function OrderLinkProblem({ signedIn, returnTo, title = "We could not ope
       title={title}
       actions={
         <>
-          <ArrowLink href="/track-order" size="lg">
-            Find your order
-          </ArrowLink>
+          <PillLink href="/track-order">Find your order</PillLink>
           {signedIn ? (
-            <Button asChild variant="secondary" size="lg">
-              <Link href="/account/orders">Your orders</Link>
-            </Button>
+            <PillLink href="/account/orders" variant="outline">
+              Your orders
+            </PillLink>
           ) : (
-            <Button asChild variant="secondary" size="lg">
-              <Link href={`/login?next=${encodeURIComponent(returnTo)}`}>Sign in</Link>
-            </Button>
+            <PillLink href={`/login?next=${encodeURIComponent(returnTo)}`} variant="outline">
+              Sign in
+            </PillLink>
           )}
         </>
       }

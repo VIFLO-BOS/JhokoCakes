@@ -141,7 +141,7 @@ export type OrderView = {
   scheduledDate: string;
   slotStart: number | null;
   slotEnd: number | null;
-  /** "Saturday, 24 December 2026, 9:00 AM – 12:00 PM" */
+  /** "Saturday, 24 December 2026, 9:00 AM to 12:00 PM" */
   scheduledLabel: string;
   /** "Delivery to 12 Example Road, Ikeja" / "Pickup at Jhoko Cakes Studio" */
   fulfilmentSummary: string;

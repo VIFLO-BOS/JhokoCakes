@@ -7,8 +7,7 @@ import { sendContactMessage } from "@/modules/content/actions";
 import { contactMessageInputSchema } from "@/modules/content/types";
 import { FormGrid, TextField, TextareaField } from "@/components/forms/field";
 import { FormRootError, applyActionErrors, useZodForm } from "@/components/forms/form";
-import { SubmitButton } from "@/components/forms/submit-button";
-import { Button } from "@/components/ui/button";
+import { PillButton } from "@/components/noir/pill-button";
 
 const EMPTY = { name: "", email: "", phone: "", subject: "", message: "", company: "" };
 
@@ -54,23 +53,23 @@ export function ContactForm() {
   if (sent) {
     const firstName = sent.name.trim().split(/\s+/)[0] ?? sent.name;
     return (
-      <div ref={confirmation} tabIndex={-1} role="status" className="flex flex-col items-start gap-4 rounded-card bg-success-soft p-6 outline-none sm:p-8">
-        <CircleCheck aria-hidden className="size-8 text-success" />
-        <div className="flex min-w-0 flex-col gap-2">
-          <p className="text-h3 break-anywhere text-espresso">Thank you, {firstName}</p>
-          <p className="break-anywhere text-cocoa">
-            Your message is with us. We will reply to <span className="font-medium text-espresso">{sent.email}</span> as soon as we can.
+      <div ref={confirmation} tabIndex={-1} role="status" className="flex flex-col items-start gap-5 rounded-xl border border-success/25 bg-success-soft p-5 outline-none 2xs:p-6">
+        <CircleCheck aria-hidden="true" strokeWidth={1.5} className="size-8 text-success" />
+        <div className="flex min-w-0 flex-col gap-3">
+          <p className="text-item-title break-anywhere text-fg">Thank you, {firstName}</p>
+          <p className="break-anywhere text-fg-80">
+            Your message is with us. We will reply to <span className="font-medium text-fg">{sent.email}</span> as soon as we can.
           </p>
         </div>
-        <Button variant="secondary" onClick={() => setSent(null)}>
+        <PillButton variant="outline" onClick={() => setSent(null)}>
           Send another message
-        </Button>
+        </PillButton>
       </div>
     );
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} aria-describedby="contact-form-note" className="flex min-w-0 flex-col gap-5">
+    <form noValidate onSubmit={onSubmit} aria-describedby="contact-form-note" className="flex min-w-0 flex-col gap-6">
       <FormRootError form={form} />
       <FormGrid>
         <TextField form={form} name="name" label="Your name" autoComplete="name" required maxLength={80} />
@@ -86,14 +85,14 @@ export function ContactForm() {
         <input id="contact-company" type="text" tabIndex={-1} autoComplete="off" {...form.register("company")} />
       </div>
 
-      <div className="flex flex-col gap-3 xs:flex-row xs:items-center xs:justify-between">
-        <p id="contact-form-note" className="text-sm text-muted">
+      <div className="flex flex-col gap-4 xs:flex-row xs:items-center xs:justify-between">
+        <p id="contact-form-note" className="text-sm text-fg-60">
           Fields marked <span aria-hidden="true" className="text-danger">*</span>
           <span className="sr-only">with an asterisk</span> are required.
         </p>
-        <SubmitButton size="lg" pending={pending} className="w-full xs:w-auto">
-          Send message
-        </SubmitButton>
+        <PillButton type="submit" disabled={pending} aria-busy={pending || undefined}>
+          {pending ? "Sending your message" : "Send message"}
+        </PillButton>
       </div>
     </form>
   );

@@ -9,8 +9,9 @@ export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
+// On a noir page "deep" is a pale colour, so the scrim there is the page's own black at 70%.
 export const overlayClasses =
-  "fixed inset-0 z-50 bg-deep/50 duration-200 ease-brand data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in";
+  "fixed inset-0 z-50 bg-deep/50 duration-200 ease-brand data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=open]:animate-in data-[state=open]:fade-in [html:has([data-theme=noir])_&]:bg-noir/70";
 
 export const closeButtonClasses =
   "absolute top-2 right-2 inline-flex size-11 items-center justify-center rounded-full text-cocoa transition-colors duration-150 ease-brand hover:bg-ivory-deep hover:text-espresso";

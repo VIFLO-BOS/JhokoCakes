@@ -109,7 +109,10 @@ export function PasswordForm() {
       </FormGrid>
       <FormRootError form={form} />
       <div className="flex flex-col 2xs:flex-row">
-        <SubmitButton pending={pending}>Change password</SubmitButton>
+        {/* An outline button: the details form above holds the page's one gold button. */}
+        <SubmitButton pending={pending} variant="secondary">
+          Change password
+        </SubmitButton>
       </div>
     </form>
   );

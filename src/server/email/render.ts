@@ -111,14 +111,15 @@ function blockText(block: EmailBlock): string {
       return block.rows.map((row) => `${row.label}: ${row.value}`).join("\n");
     case "items":
       return [
-        ...block.items.map((item) => `${item.name} × ${item.quantity} — ${formatMoney(item.total)}${item.detail ? `\n  ${item.detail.replace(/\n/g, "\n  ")}` : ""}`),
+        ...block.items.map((item) => `${item.name} × ${item.quantity}: ${formatMoney(item.total)}${item.detail ? `\n  ${item.detail.replace(/\n/g, "\n  ")}` : ""}`),
         "",
         ...block.totals.map((row) => `${row.label}: ${row.value}`),
       ].join("\n");
     case "quote":
-      return `"${block.text}"${block.attribution ? ` — ${block.attribution}` : ""}`;
+      return `"${block.text}"${block.attribution ? ` (${block.attribution})` : ""}`;
     case "divider":
-      return "—";
+      // A blank line: the plain-text version has no rules.
+      return "";
   }
 }
 
@@ -156,6 +157,6 @@ export function renderEmail(content: EmailContent, footer: BrandFooter): { html:
 </body>
 </html>`;
 
-  const text = [content.heading, "", ...content.blocks.map(blockText), "", "—", footer.businessName, footer.siteUrl].join("\n\n").replace(/\n{3,}/g, "\n\n");
+  const text = [content.heading, "", ...content.blocks.map(blockText), "", footer.businessName, footer.siteUrl].join("\n\n").replace(/\n{3,}/g, "\n\n");
   return { html, text };
 }
