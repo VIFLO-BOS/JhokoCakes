@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { springSlow } from "@/components/motion/reveal";
+import { pace, springSlow } from "@/components/motion/reveal";
 
 /**
  * The light outside the custom-cake panel, at the right edge of the screen: a soft diagonal beam
@@ -19,7 +19,7 @@ export function CustomCakesDecor() {
       initial={{ opacity: 0, x: 100, y: -100 }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={reduce ? { duration: 0.2, ease: "linear" } : { ...springSlow, delay: 0.3 }}
+      transition={reduce ? { duration: 0.2, ease: "linear" } : { ...springSlow, delay: pace(0.3) }}
     >
       {/* The haze around the beam, strongest at the screen edge. Every layer fades out before the box ends, so no edge shows. */}
       <div className="absolute inset-0 bg-[radial-gradient(75%_42%_at_100%_44%,rgb(var(--glow)/0.13),transparent_100%)]" />

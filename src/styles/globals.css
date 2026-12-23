@@ -163,7 +163,7 @@
   --nav-h: calc(var(--nav-top) + var(--nav-pill) + 0.75rem);
 
   /* Starting blur of the blur-in text effect (smaller on phones). */
-  --blur-in: 10px;
+  --blur-in: 8px;
 
   /* Hooks read by the primary button (ui/button.tsx). Light: a flat dark pill. Noir: gold metal. */
   --fill-primary: none;
@@ -480,7 +480,7 @@
     pointer-events: none;
     border-radius: inherit;
     opacity: var(--glow-o, 1);
-    transition: opacity 400ms var(--ease-soft);
+    transition: opacity 300ms var(--ease-soft);
   }
 }
 @utility glow-foot {
@@ -907,8 +907,8 @@
 @keyframes blur-in {
   from {
     opacity: 0.001;
-    transform: translateY(10px);
-    filter: blur(var(--blur-in, 10px));
+    transform: translateY(8px);
+    filter: blur(var(--blur-in, 8px));
   }
   to {
     opacity: 1;
@@ -918,7 +918,7 @@
 }
 @utility blur-in-word {
   display: inline-block;
-  animation: blur-in 0.5s var(--ease-soft) both;
+  animation: blur-in 0.3s var(--ease-soft) both;
 }
 
 /* Rise-in: a block already on screen when the page opens fades and rises into place. Pure CSS
@@ -988,13 +988,13 @@
 
 @layer components {
   .rise-in {
-    animation: rise-in 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: rise-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .glow-in {
-    animation: glow-in 1.6s var(--ease-soft) both;
+    animation: glow-in 0.9s var(--ease-soft) both;
   }
 
-  /* BlurText with unit="char": from 640px the letters sharpen one after another (0.4s each); on
+  /* BlurText with unit="char": from 640px the letters sharpen one after another (0.25s each); on
      a phone the words do, which costs far fewer layers. Each word is one unbreakable piece. */
   .blur-char-word {
     display: inline-block;
@@ -1002,7 +1002,7 @@
   }
   .blur-char {
     display: inline-block;
-    animation: blur-in 0.4s var(--ease-soft) both;
+    animation: blur-in 0.25s var(--ease-soft) both;
     animation-delay: var(--char-delay, 0s);
   }
   @media (max-width: 639px) {
@@ -1010,7 +1010,7 @@
       max-width: 100%;
       white-space: normal;
       overflow-wrap: anywhere;
-      animation: blur-in 0.5s var(--ease-soft) both;
+      animation: blur-in 0.3s var(--ease-soft) both;
       animation-delay: var(--word-delay, 0s);
     }
     .blur-char {
@@ -1251,7 +1251,7 @@
     }
     .label-roll > * {
       grid-area: 1 / 1;
-      transition: transform 400ms var(--ease-spring);
+      transition: transform 300ms var(--ease-spring);
     }
     .label-roll > [aria-hidden="true"] {
       display: block;
@@ -1265,7 +1265,7 @@
     }
 
     .arrow-swap > svg {
-      transition: transform 400ms var(--ease-spring);
+      transition: transform 300ms var(--ease-spring);
     }
     .arrow-swap > svg + svg {
       display: block;

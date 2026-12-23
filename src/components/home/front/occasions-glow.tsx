@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
-import { springSlow } from "@/components/motion/reveal";
+import { pace, springSlow } from "@/components/motion/reveal";
 
 /**
  * The entrance of the glow behind the occasion tiles: it fades in while growing from 90% to full
@@ -11,7 +11,7 @@ import { springSlow } from "@/components/motion/reveal";
  */
 export function OccasionsGlow({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const seen = useInView(ref, { once: true, amount: 0.2 });
+  const seen = useInView(ref, { once: true, amount: 0.1 });
   const reduce = useReducedMotion();
   return (
     <motion.div
@@ -20,7 +20,7 @@ export function OccasionsGlow({ children, className }: { children: ReactNode; cl
       className={className}
       initial={{ opacity: 0, scale: 0.9 }}
       animate={seen ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.9 }}
-      transition={reduce ? { duration: 0.3, ease: "linear" } : { ...springSlow, delay: 0.3 }}
+      transition={reduce ? { duration: 0.3, ease: "linear" } : { ...springSlow, delay: pace(0.3) }}
     >
       {children}
     </motion.div>

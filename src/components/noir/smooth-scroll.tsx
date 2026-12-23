@@ -20,8 +20,12 @@ import { useEffect } from "react";
  * Keyboard, touch, scroll-bar dragging and anchor jumps are never intercepted.
  */
 
-/** How fast the page closes on its destination: the remaining distance shrinks by 1/e every 1/RATE seconds. */
-const RATE = 6;
+/**
+ * How fast the page closes on its destination: the remaining distance shrinks by 1/e every 1/RATE
+ * seconds. At 11 a wheel turn has settled in about a quarter of a second: smooth, but it follows
+ * the hand instead of trailing behind it (6, the usual library default, felt sluggish).
+ */
+const RATE = 11;
 /** Pixels for one "line" of wheel movement (browsers that report lines send three per notch). */
 const LINE = 100 / 3;
 

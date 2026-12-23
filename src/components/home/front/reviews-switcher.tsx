@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import { BrandSymbol } from "@/components/brand/logo";
 import { MediaImg } from "@/components/brand/media-image";
 import type { ReviewCard, SectionText } from "@/components/home/front/types";
-import { BlurText, Reveal, springMed } from "@/components/motion/reveal";
+import { BlurText, Reveal, pace, springMed } from "@/components/motion/reveal";
 import { SectionHeader } from "@/components/noir/section-header";
 import { SITE_NAME } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -113,7 +113,7 @@ export function ReviewsSwitcher({ text, testimonials, stats }: { text: SectionTe
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.15 }}
-        transition={reduce ? FADE_ONLY : { ...springMed, delay: TRIO_DELAY }}
+        transition={reduce ? FADE_ONLY : { ...springMed, delay: pace(TRIO_DELAY) }}
       >
         {stats}
 

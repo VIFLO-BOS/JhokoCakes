@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import type { CSSProperties, ReactNode } from "react";
-import { springSlide, springSnap } from "@/components/motion/reveal";
+import { pace, springSlide, springSnap } from "@/components/motion/reveal";
 
 /**
  * One part of a drawing in the "How it works" panels. It fades in once when the panel is
@@ -38,7 +38,7 @@ export function DrawIn({
       initial={{ opacity: 0, x }}
       whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={reduce ? { duration: 0.2, ease: "linear" } : { ...(from ? springSlide : springSnap), delay }}
+      transition={reduce ? { duration: 0.2, ease: "linear" } : { ...(from ? springSlide : springSnap), delay: pace(delay) }}
     >
       {children}
     </Component>
