@@ -45,6 +45,11 @@ const config: NextConfig = {
     NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: cloudName,
   },
   serverExternalPackages: ["mongodb", "@prisma/client", "sharp"],
+  // The media route reads the sample photographs by a computed path, which file tracing cannot
+  // follow; without this they are missing from the deployed function.
+  outputFileTracingIncludes: {
+    "/media/**": ["./seed-assets/images/**/*"],
+  },
   experimental: {
     serverActions: { bodySizeLimit: "1mb" },
     optimizePackageImports: ["lucide-react", "recharts", "framer-motion"],

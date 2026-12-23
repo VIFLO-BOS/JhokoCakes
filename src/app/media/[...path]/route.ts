@@ -87,8 +87,11 @@ export async function GET(request: Request, context: { params: Promise<{ path: s
       .rotate()
       .resize({ width, height: height ?? undefined, fit: height ? "cover" : "inside", position: "attention", withoutEnlargement: true });
     const output = format === "webp" ? await pipeline.webp({ quality }).toBuffer() : await pipeline.jpeg({ quality, mozjpeg: true }).toBuffer();
-    await mkdir(path.dirname(cacheFile), { recursive: true });
-    await writeFile(cacheFile, output).catch(() => undefined);
+    // The disk cache is a convenience: on a read-only host (Vercel) the write fails and the
+    // response is still served, with the CDN caching it instead.
+    await mkdir(path.dirname(cacheFile), { recursive: true })
+      .then(() => writeFile(cacheFile, output))
+      .catch(() => undefined);
     return new Response(new Uint8Array(output), { headers });
   } catch {
     return new Response("Could not process image", { status: 500 });
