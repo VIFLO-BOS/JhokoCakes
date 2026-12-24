@@ -213,10 +213,10 @@ export default async function HomePage() {
   // Slot 2: the first three products staff marked as best sellers, topped up with the most ordered.
   const bestSellers: ProductCardData[] = uniqueById([...bestsellerPage.items, ...popularPage.items]).slice(0, 3);
 
-  // Slot 1: seven different product photographs for the fan, best sellers first.
+  // Slot 1: the hero carousel, the photographs of twelve different products, best sellers first.
   const fan = uniqueById([...bestsellerPage.items, ...popularPage.items])
-    .flatMap((product) => (product.images[0] ? [{ id: product.id, image: product.images[0] }] : []))
-    .slice(0, 7);
+    .flatMap((product) => (product.images[0] ? [{ id: product.id, image: product.images[0], name: product.name, href: `/product/${product.slug}` }] : []))
+    .slice(0, 12);
 
   // Slot 6: the most ordered products that slot 2 does not show, one category after another.
   const shown = new Set(bestSellers.map((product) => product.id));

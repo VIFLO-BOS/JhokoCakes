@@ -56,8 +56,8 @@ export type HeroProps = {
   lead: string;
   primary: Cta;
   secondary: Cta;
-  /** Photographs for the fan: the first image of up to seven different products, best sellers first. Decorative. */
-  fan: { id: string; image: MediaImage }[];
+  /** The hero carousel: the first photograph of up to twelve different products, best sellers first, each opening its product. */
+  fan: { id: string; image: MediaImage; name: string; href: string }[];
   /** The strip under the fan: up to three categories, in display order. */
   strip: CategoryLink[];
 };

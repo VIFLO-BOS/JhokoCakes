@@ -10,7 +10,8 @@ import { GoldDot, Lozenge } from "@/components/noir/surface";
 
 /**
  * Slot 1 of the home page: the hero. One centred column (badge, h1, lead, two buttons), then the
- * fan of photographs across the full width, then the strip of category links. Behind it, back to
+ * carousel of product photographs across the full width with its buttons, then the strip of
+ * category links. Behind it, back to
  * front: the page colour, the centre glow, the curtain streaks, the orb at the top left, the stars.
  *
  * The section slides up under the floating navigation (which takes `--nav-h` of height in the
@@ -118,7 +119,7 @@ export function Hero({ badge, heading, accent, lead, primary, secondary, fan, st
         </Reveal>
       </div>
 
-      {/* The fan's middle panel starts 114px under the buttons; the strip sits 57px under it. Both shrink with the fan below 390px. */}
+      {/* The carousel's middle panel starts 114px under the buttons (less below 390px); its own buttons and then the strip follow. */}
       {fan.length >= 3 ? (
         <Reveal onLoad delay={0.3} className="relative mt-[min(7.125rem,29.23vw)]">
           <HeroFan photos={fan} />
@@ -126,7 +127,7 @@ export function Hero({ badge, heading, accent, lead, primary, secondary, fan, st
       ) : null}
 
       {strip.length > 0 ? (
-        <Reveal onLoad delay={0.3} className={cn("container-site relative flex justify-center", fan.length >= 3 ? "mt-[min(3.5625rem,14.6vw)]" : "mt-16")}>
+        <Reveal onLoad delay={0.3} className={cn("container-site relative flex justify-center", fan.length >= 3 ? "mt-6" : "mt-16")}>
           <ul
             aria-label="Parts of the menu"
             className={cn(
