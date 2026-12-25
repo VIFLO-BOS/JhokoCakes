@@ -30,19 +30,19 @@ const isSecureUrl = (value: string) => /^https:\/\//i.test(value);
 
 /**
  * The giant wordmark. Sizes are in units of its container's width (cqw), so the letters can never
- * push the page sideways: the font size is 38.56% of the content width, which makes the ink of the
+ * push the page sideways: the font size is 37.7% of the content width, which makes the ink of the
  * whole word, from the tip of the J's hook to the last o, span 94% of it, as the template's name
- * does. The numbers come from the display face: at -0.05em tracking the ink of "Jhoko" runs from
- * 0.014em to 2.455em, its capitals are 0.734em tall and start 0.13em below the top of a line box
- * of height 1em.
+ * does. The numbers come from the display face: at -0.05em tracking the ink of "Jhoko" is
+ * 2.49em wide, its capital and its tall letters are both 0.703em high, and they start 0.147em below
+ * the top of a line box of height 1em.
  *
  * The hook of the J only joins its stem in the lowest tenth of the capital. With less than that
  * showing the first letter is a bare bar and the name reads "lhoko", so the zone shows 95% of the
- * capital height (0.7em, which is 27% of the content width).
+ * capital height (0.685em with the sliver above it, which is 25.8% of the content width).
  */
 const NOISE =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
-// The letters start 13% down the line box and are cut off 83% down it.
+// The letters start 15% down the line box and are cut off 82% down it.
 const WORDMARK_FADE = "linear-gradient(180deg, rgb(0 0 0 / 0.03) 13%, rgb(0 0 0 / 0.2) 29%, rgb(0 0 0 / 0.58) 50%, #000 70%)";
 const WORDMARK_STYLE: CSSProperties = {
   backgroundImage: [
@@ -112,7 +112,7 @@ export async function SiteFooter() {
         <div className={cn("flex flex-col gap-14", wide ? "xl:flex-row xl:justify-between xl:gap-16" : "lg:flex-row lg:justify-between lg:gap-16")}>
           <Reveal y={30} delay={0.15} className="w-full max-w-[25rem]">
             <Link href="/" aria-label="Jhoko Cakes home" className="inline-flex min-h-11 items-center rounded-[4px]">
-              <Logo size="md" tone="light" gilt cakes />
+              <Logo size="lg" />
             </Link>
 
             {footer.blurb ? <p className="mt-5 max-w-[25rem] text-fg-60">{footer.blurb}</p> : null}
@@ -226,17 +226,17 @@ export async function SiteFooter() {
         </div>
       </div>
 
-      {/* The wordmark. Decorative: the brand name is already in the lockup above. */}
+      {/* The wordmark. Decorative: the brand name is already in the logo above. */}
       <div
         aria-hidden="true"
         className="grain pointer-events-none relative mt-8 select-none bg-[radial-gradient(64%_100%_at_50%_100%,rgb(233_169_60/0.16),transparent_72%)] after:[mask-image:linear-gradient(180deg,transparent,#000_45%)] md:mt-3"
       >
         <div className="container-site">
           <div className="@container">
-            <div className="relative h-[27cqw] overflow-hidden">
-              {/* The ink sits 0.019em right of the middle of the text box, so the word is nudged left by that much to centre it. */}
+            <div className="relative h-[25.8cqw] overflow-hidden">
+              {/* The ink sits 0.009em right of the middle of the text box, so the word is nudged left by that much to centre it. */}
               <span
-                className="absolute top-[-0.13em] left-1/2 -ml-[0.019em] -translate-x-1/2 bg-clip-text px-[0.06em] font-display text-[38.56cqw] leading-none font-medium tracking-[-0.05em] whitespace-nowrap text-transparent"
+                className="absolute top-[-0.13em] left-1/2 -ml-[0.009em] -translate-x-1/2 bg-clip-text px-[0.06em] font-display text-[37.7cqw] leading-none font-medium tracking-[-0.05em] whitespace-nowrap text-transparent"
                 style={WORDMARK_STYLE}
               >
                 Jhoko

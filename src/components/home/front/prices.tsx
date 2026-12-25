@@ -79,7 +79,7 @@ function PlanCard({ category, delay }: { category: PriceCategory; delay: number 
                 <span className="min-w-0 flex-1 break-anywhere">{product.name}</span>{" "}
                 <span className="shrink-0 whitespace-nowrap @[16rem]:ml-1">
                   {/* The template's small text: 14px, set tight. With that and slightly closer gaps, the longest name still fits one line beside it. */}
-                  {product.minPrice !== product.maxPrice ? <span className="text-sm tracking-[-0.04em] text-fg-60 transition-colors duration-200 group-hover:text-gold-light">From </span> : null}
+                  {product.minPrice !== product.maxPrice ? <span className="text-sm text-fg-60 transition-colors duration-200 group-hover:text-gold-light">From </span> : null}
                   <span className="price-figures">{formatMoney(product.minPrice)}</span>
                 </span>
               </span>

@@ -24,12 +24,11 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
  *   A hero that should run behind the bar pulls itself up by `--nav-h`.
  * - Without `banner` (the account area): the header is fixed and the page pads its content.
  *
- * Inside the dark design the bar is clear blurred glass, as in the template: the hero's orb and
- * the page show through it. Clear glass leaves the labels on whatever is behind the bar, so:
- * - every label carries a light dark edge close to its ink, which steadies the letters on the gold
- *   orb without showing as a smudge. On the dark page it cannot be seen;
- * - once the page scrolls a white photograph can pass under the labels, so the glass takes a tint,
- *   as light as white labels allow over pure white;
+ * Inside the dark design the bar is dark blurred glass: the hero's orb and the page still show
+ * through it, dimmed. The logo is gold and the orb behind it is gold too, and once the page scrolls
+ * a white photograph can pass under the labels, so:
+ * - the glass always carries a dark tint. Without it the logo is lost on the orb;
+ * - every label carries a light dark edge close to its ink. On the dark page it cannot be seen;
  * - the quiet text is brighter than the template's 60% white wherever something pale can be behind it.
  * Every colour here is named outright, so on a page that has not been moved to the dark design yet
  * (the account area) it is the same bar with a solid dark fill.
@@ -44,18 +43,18 @@ const COMPACT_AFTER = 16;
 /** A 0.6s spring with no bounce, sampled, for the width change. Browsers without linear() fall back to the default curve. */
 const SPRING: CSSProperties = { transitionTimingFunction: "linear(0, 0.079 5%, 0.236 10%, 0.403 15%, 0.551 20%, 0.764 30%, 0.883 40%, 0.944 50%, 0.974 60%, 0.988 70%, 0.995 80%, 0.998 90%, 1)" };
 
-/** The template's glass: 5% black at the left running to 5% white, over a 15px blur. At the top of the page nothing else is laid on it. */
+/** The template's glass: 5% black at the left running to 5% white, over a 15px blur. */
 const GLASS_FILL = "in-data-[theme=noir]:bg-[image:linear-gradient(90deg,rgb(0_0_0/0.05)_0%,rgb(255_255_255/0.05)_64.6%)] in-data-[theme=noir]:backdrop-blur-[15px]";
 
-/** Glass tint once the page has scrolled: white labels reach 4.5:1 over a pure white photograph at this value without help from the halo; photographs still show through. */
-const GLASS_SCROLLED = "in-data-[theme=noir]:bg-[rgb(10_7_3/0.55)]";
+/** The tint on the glass: dark enough for the gold logo on the gold orb, and for white labels over a pure white photograph; both still show through. */
+const GLASS_TINT = "in-data-[theme=noir]:bg-[rgb(10_7_3/0.7)]";
 
 /**
  * The halo: a thin edge of the page's own black close to the ink, and a wide faint one behind it.
  * It is kept light on purpose. A dense halo reads as a dark smudge behind the lockup on the orb and
- * as subtitles over photographs, and the template has neither; the scrolled tint above carries the
+ * as subtitles over photographs, and the template has neither; the tint above carries the
  * contrast over photographs, and on the dark page the halo cannot be seen at all.
- * The symbol and the icons are drawings, so they take it as a filter.
+ * The logo and the icons are drawings, so they take it as a filter.
  * These are constants, so the server and the browser render the same inline style.
  */
 const HALO_TEXT = "0 0 2px rgb(10 7 3 / 0.4), 0 1px 12px rgb(10 7 3 / 0.3)";
@@ -143,19 +142,13 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
             className={cn(
               "pointer-events-auto relative flex h-(--nav-pill) w-full items-center justify-between gap-2 rounded-full border border-hair-10 bg-noir-raised pr-[5px] pl-3 2xs:pl-[15px] lg:pr-[15px]",
               GLASS_FILL,
-              compact ? GLASS_SCROLLED : "in-data-[theme=noir]:bg-[rgb(10_7_3/0)]",
-              "transition-[width,background-color] duration-[600ms]",
+              GLASS_TINT,
+              "transition-[width] duration-[600ms]",
               compact && "lg:w-[56.25rem]",
             )}
           >
-            {/* The symbol is a thin stroke with its flame above the letters, so the lockup's box sits further right and lower than its ink.
-                Nudged 3px left and 2px up: the mark starts 16px inside the bar and the wordmark centres on the same line as the links. */}
-            <LogoLink
-              tone="light"
-              size="md"
-              className="relative -ml-[3px] shrink-0 rounded-full"
-              logoClassName="-translate-y-[1.5px] max-2xs:text-[1.125rem] 2xs:-translate-y-0.5 max-2xs:[&>svg]:size-6 [&>svg]:[filter:var(--halo-icon)] [&>span>span:last-child:not(:first-child)]:text-[rgb(255_255_255/0.9)]"
-            />
+            {/* Sized from the bar's own height, so it fills the bar without ever changing it. */}
+            <LogoLink size="nav" className="relative shrink-0 rounded-lg" logoClassName="[filter:var(--halo-icon)]" />
 
             <nav aria-label="Main" className="relative hidden lg:block">
               <ul className="flex items-center">
@@ -247,7 +240,7 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                   )}
                 >
                   <div className="flex h-[4.5rem] shrink-0 items-center pr-16 pl-4">
-                    <LogoLink tone="light" size="md" className="rounded-full" />
+                    <LogoLink size="md" className="rounded-lg" />
                   </div>
                   <SheetTitle className="sr-only">Menu</SheetTitle>
                   <SheetDescription className="sr-only">Site navigation</SheetDescription>

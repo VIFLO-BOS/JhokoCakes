@@ -25,7 +25,7 @@ export default function CheckoutLayout({ children }: { children: React.ReactNode
       <div data-theme="noir" className="flex flex-col">
         <header className="border-b border-hair-10">
           <div className="container-site flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-            <LogoLink size="md" />
+            <LogoLink size="sm" />
             <Link href="/shop" className="no-print inline-flex min-h-11 items-center gap-1.5 rounded-full text-fg-80 transition-colors duration-200 hover:text-gold-bright">
               <ArrowLeft className="size-4 shrink-0" aria-hidden />
               <span>Keep shopping</span>

@@ -55,7 +55,7 @@ export function Hero({ badge, heading, accent, lead, primary, secondary, fan, st
   const headingWords = heading.split(" ").filter(Boolean).length;
 
   return (
-    <section id="hero" aria-labelledby="hero-heading" className="relative -mt-(--nav-h) overflow-clip bg-noir pb-20 md:pb-[7.5rem]">
+    <section id="hero" aria-labelledby="hero-heading" className="relative -mt-(--nav-h) overflow-clip bg-noir pb-14 md:pb-20">
       <style href="home-hero" precedence="default">
         {HERO_CSS}
       </style>

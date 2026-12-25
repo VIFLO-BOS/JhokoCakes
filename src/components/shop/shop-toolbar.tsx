@@ -37,7 +37,7 @@ type ToggleKey = (typeof TOGGLES)[number]["key"];
 const FIELD = "h-12 rounded-control border-hair-35 bg-noir-sunken text-fg placeholder:text-fg-60 not-disabled:hover:border-fg-60 focus:border-gold-bright";
 
 /** A quiet 44px pill: the shape of every filter. `PILL_ON` is a filter in force (it also carries a tick, so the state never rests on colour). */
-const PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-base tracking-[-0.02em] whitespace-nowrap transition-colors duration-200";
+const PILL = "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-base tracking-[-0.01em] whitespace-nowrap transition-colors duration-200";
 const PILL_OFF = "border-hair-16 bg-hair-05 text-fg-80 hover:border-gold-shade hover:text-fg";
 const PILL_ON = "border-hair-gold bg-noir-tile font-medium text-fg";
 
@@ -378,7 +378,7 @@ function ActiveChips({ className }: { className?: string }) {
             type="button"
             onClick={chip.remove}
             aria-label={`Remove: ${chip.label}`}
-            className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-hair-gold bg-noir-tile py-1.5 pr-3 pl-4 text-left text-base tracking-[-0.02em] text-fg transition-colors duration-200 hover:border-gold-shade"
+            className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-hair-gold bg-noir-tile py-1.5 pr-3 pl-4 text-left text-base tracking-[-0.01em] text-fg transition-colors duration-200 hover:border-gold-shade"
           >
             <span className="min-w-0 break-anywhere">{chip.label}</span>
             <X aria-hidden="true" className="size-4 shrink-0 text-fg-60" strokeWidth={1.75} />

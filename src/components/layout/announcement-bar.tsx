@@ -12,7 +12,7 @@ import { GoldDot } from "@/components/noir/surface";
 export async function AnnouncementBar() {
   const { enabled, text, href } = await getContent("announcement");
   if (!enabled || !text) return null;
-  const line = "container-site flex min-h-11 items-center justify-center gap-2.5 py-2.5 text-center text-sm leading-[1.4] tracking-[-0.02em] text-fg-80";
+  const line = "container-site flex min-h-11 items-center justify-center gap-2.5 py-2.5 text-center text-sm leading-[1.4] tracking-[-0.01em] text-fg-80";
   return (
     <aside aria-label="Announcement" className="relative z-40 border-b border-hair-10 bg-noir-raised">
       {href ? (

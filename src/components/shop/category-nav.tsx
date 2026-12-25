@@ -46,7 +46,7 @@ export function CategoryStrip({ categories, activeSlug, params, className }: { c
               href={item.href}
               aria-current={item.active ? "page" : undefined}
               className={cn(
-                "relative inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-base tracking-[-0.02em] whitespace-nowrap transition-colors duration-200",
+                "relative inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-base tracking-[-0.01em] whitespace-nowrap transition-colors duration-200",
                 item.active ? "border-hair-gold bg-noir-tile font-medium text-fg" : "border-transparent text-fg-80 hover:bg-hair-10 hover:text-fg",
               )}
             >

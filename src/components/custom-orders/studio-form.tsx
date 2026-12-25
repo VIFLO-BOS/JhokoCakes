@@ -489,7 +489,7 @@ export function StudioForm({ setup, signedIn }: { setup: StudioSetup; signedIn: 
                                 }
                                 // A chosen flavour has a gold rim, a lighter fill and a tick.
                                 className={cn(
-                                  "inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-4 font-medium tracking-[-0.04em] transition-colors duration-200 disabled:opacity-50",
+                                  "inline-flex min-h-11 max-w-full items-center gap-1.5 rounded-full border px-4 font-medium tracking-[-0.015em] transition-colors duration-200 disabled:opacity-50",
                                   chosen ? "border-hair-gold-strong bg-noir-tile text-fg" : "border-hair-16 bg-fg/5 text-fg-80 not-disabled:hover:border-gold-shade",
                                 )}
                               >

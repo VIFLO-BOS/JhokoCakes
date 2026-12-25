@@ -13,7 +13,7 @@ import { formatMoney } from "@/lib/money";
  * title at the top, a photograph tile floating in the middle and the text at the foot, and is one
  * link to the category. Renders nothing when there is no category to show.
  *
- * Spacing is the template's: 240px above the tag from 810px (160px on phones), only 12px from the
+ * Spacing: the shared section gap above the tag (the template doubles it here), only 12px from the
  * tag to the heading (this section alone), 48px from the lead to the cards, 10px between cards.
  * The heading's box is the template's 888px at 72px, kept in em so the heading breaks the same
  * way at every width.
@@ -21,9 +21,9 @@ import { formatMoney } from "@/lib/money";
 export function MenuCards({ text, categories }: MenuCardsProps) {
   if (categories.length === 0) return null;
   return (
-    <section id="menu" aria-labelledby="menu-heading" className="relative overflow-x-clip pt-30 min-[22.5rem]:pt-40 min-[50.625rem]:pt-60">
+    <section id="menu" aria-labelledby="menu-heading" className="relative section-space overflow-x-clip">
       {/* The stars sit behind the header only, across the whole screen. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-15 h-[26rem] min-[50.625rem]:top-30 min-[50.625rem]:h-[28rem]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[26rem] min-[50.625rem]:h-[28rem]">
         <StarField count={44} seed={41} twinkle />
       </div>
       <div className="container-site relative">

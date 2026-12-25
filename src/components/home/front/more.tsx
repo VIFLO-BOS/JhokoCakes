@@ -41,9 +41,9 @@ export function MoreFromMenu({ text, cta, products }: MoreFromMenuProps) {
       id="more"
       aria-labelledby="more-heading"
       style={{ "--h2-measure": headingMeasure(text.title) } as CSSProperties}
-      className="relative overflow-x-clip pt-30 min-[22.5rem]:pt-40 min-[50.625rem]:pt-60"
+      className="relative section-space overflow-x-clip"
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-15 h-[30rem] min-[50.625rem]:top-30 min-[50.625rem]:h-[34rem]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] min-[50.625rem]:h-[34rem]">
         <StarField count={44} seed={63} twinkle />
       </div>
       <div className="container-site relative">

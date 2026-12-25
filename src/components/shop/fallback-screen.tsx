@@ -42,7 +42,7 @@ export function FallbackScreen({ eyebrow, title, description, children, referenc
       <div aria-hidden="true" className="pointer-events-none absolute top-[12%] left-1/2 h-[26rem] w-[min(100%,64rem)] -translate-x-1/2 bg-[image:radial-gradient(closest-side,rgb(var(--glow)/0.14),rgb(var(--glow)/0.05)_55%,transparent)]" />
 
       <header className="relative container-site py-4">
-        <LogoLink size="md" tone="light" className="rounded-full" />
+        <LogoLink size="md" className="rounded-lg" />
       </header>
 
       <main id="main" className="relative container-site-narrow flex flex-1 flex-col items-center justify-center py-12 text-center sm:py-20">

@@ -17,8 +17,8 @@ export async function BusinessJsonLd() {
     "@type": "Bakery",
     name: business.name,
     url: absoluteUrl("/"),
-    logo: absoluteUrl("/icon.svg"),
-    image: absoluteUrl("/icon.svg"),
+    logo: absoluteUrl("/icon.png"),
+    image: absoluteUrl("/icon.png"),
     currenciesAccepted: "NGN",
   };
   if (business.tagline) data.slogan = business.tagline;

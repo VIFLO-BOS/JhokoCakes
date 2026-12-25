@@ -52,7 +52,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Sear
                       scroll={false}
                       aria-current={current ? "page" : undefined}
                       className={cn(
-                        "inline-flex min-h-12 max-w-full items-center gap-2 rounded-full border px-5 py-2 font-medium tracking-[-0.04em] break-anywhere transition-colors duration-200",
+                        "inline-flex min-h-12 max-w-full items-center gap-2 rounded-full border px-5 py-2 font-medium tracking-[-0.015em] break-anywhere transition-colors duration-200",
                         current ? "border-hair-gold-strong bg-noir-tile text-fg" : "border-hair-16 bg-fg/5 text-fg-80 hover:border-gold-shade",
                       )}
                     >

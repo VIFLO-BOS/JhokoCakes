@@ -60,8 +60,8 @@ export function BestSellers({ text, products }: BestSellersProps) {
         <StarField count={36} seed={21} twinkle glints={9} />
       </div>
 
-      {/* The tag sits 180px under the beam's top edge (80px on a phone); the cards 40px under the lead. */}
-      <div className="container-site relative pt-20 min-[50.625rem]:pt-[11.25rem]">
+      {/* The tag sits 100px under the beam's top edge (64px on a phone); the cards 40px under the lead. */}
+      <div className="container-site relative pt-16 min-[50.625rem]:pt-25">
         <SectionHeader id="best-sellers-heading" tag={text.tag} title={text.title} lead={text.lead} className="lg:[&_h2]:max-w-[46rem]" />
 
         <RevealGroup className={cn("mx-auto mt-10 grid grid-cols-1 gap-3 xs:gap-4", GRID[shown.length as 1 | 2 | 3 | 4])} delay={0.3} stagger={0.1}>

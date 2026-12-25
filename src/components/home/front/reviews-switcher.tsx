@@ -154,13 +154,13 @@ function PhotoCard({ item }: { item: ReviewCard }) {
         <MediaImg image={item.photo} fill sizes="(min-width: 80rem) 373px, (min-width: 50.625rem) 33vw, 100vw" alt={own ? undefined : ""} />
       ) : (
         <div aria-hidden="true" className="grid size-full place-items-center">
-          <BrandSymbol size={72} tone="light" />
+          <BrandSymbol size={72} />
         </div>
       )}
       {item.photo ? (
         <p className="absolute bottom-[1.375rem] left-4 flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full bg-noir/75 py-1 pr-4 pl-1 text-fg min-[22.5rem]:left-6 min-[22.5rem]:max-w-[calc(100%-3rem)]">
           <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full border border-hair-16 bg-noir-tile text-xs font-medium text-gold-light">
-            {own ? item.initials : <BrandSymbol size={18} tone="light" />}
+            {own ? item.initials : <BrandSymbol size={18} />}
           </span>
           <span className="truncate">{own ? item.authorName : SITE_NAME}</span>
         </p>

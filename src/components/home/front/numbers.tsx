@@ -23,9 +23,8 @@ export function Numbers({ text, cta, cards }: NumbersProps) {
   return (
     <section id="numbers" aria-labelledby="numbers-heading" className="container-site section-space">
       {/*
-        The button is placed here and not through the header's `action`: on a phone the template keeps
-        the lead at 20px and sets the button 120px under it (the header's own stack would put it 40px
-        under a 16px lead). From 1024px it sits at the far right, its foot level with the lead's.
+        The button is placed here and not through the header's `action`, so that from 1024px it sits at
+        the far right with its foot level with the lead's. Below that it is 40px under the lead.
       */}
       <div className="relative">
         <SectionHeader
@@ -36,15 +35,15 @@ export function Numbers({ text, cta, cards }: NumbersProps) {
           title={text.title}
           lead={text.lead}
         />
-        <Reveal y={30} className="mt-20 flex w-full min-[22.5rem]:mt-[7.5rem] xs:w-auto sm:mt-16 lg:absolute lg:right-0 lg:bottom-0 lg:mt-0">
+        <Reveal y={30} className="mt-10 flex w-full xs:w-auto lg:absolute lg:right-0 lg:bottom-0 lg:mt-0">
           <PillLink href={cta.href}>{cta.label}</PillLink>
         </Reveal>
       </div>
 
-      {/* The rule sits 42px under the button on a phone and 80px under the lead's row on a wide screen; the cards follow 43px and 84px under it. */}
-      <div aria-hidden="true" className="rule-fade mt-[2.625rem] lg:mt-20" />
+      {/* The rule sits 40px under the header, and the cards 40px under the rule. */}
+      <div aria-hidden="true" className="rule-fade mt-10" />
 
-      <RevealGroup as="ul" className={cn("mt-[2.6875rem] grid grid-cols-1 gap-2 lg:mt-[5.25rem]", shown.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "min-[50.625rem]:grid-cols-3")} delay={0.3} stagger={0.1}>
+      <RevealGroup as="ul" className={cn("mt-10 grid grid-cols-1 gap-2", shown.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : "min-[50.625rem]:grid-cols-3")} delay={0.3} stagger={0.1}>
         {shown.map((card) => {
           const unit = card.suffix.trim().length <= SHORT_UNIT ? card.suffix : "";
           const word = unit ? "" : card.suffix;
@@ -53,8 +52,7 @@ export function Numbers({ text, cta, cards }: NumbersProps) {
               {/* As tall as its content, with 20px all round. */}
               <GlowCard glow="foot" className="flex w-full min-w-0 flex-col p-5">
                 <p className="text-base leading-[1.4] text-fg-80">{card.label}</p>
-                {/* The template sets these figures in a wide monospaced face. Ours has tabular figures that are narrower, so they are spaced out to the same pitch (about 0.69em a figure). */}
-                <p className="mt-4 text-numeral tracking-[0.08em] text-foil-numeral">
+                <p className="mt-4 text-numeral text-foil-numeral">
                   <CountUp value={card.value} suffix={unit} />
                   {word ? <span className="text-[0.5em]">{word}</span> : null}
                 </p>

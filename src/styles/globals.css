@@ -15,6 +15,28 @@
  * Base styles are written for a 250px-wide screen; larger layouts are added on top.
  */
 
+/* ── Companions to Figtree (the main file is declared in src/app/fonts.ts) ──
+   Figtree has no naira sign. This one-character font (1 KB, from Inter Tight, SIL Open Font
+   License) draws it with both bars, scaled to the height of Figtree's figures. */
+@font-face {
+  font-family: "Naira Sign";
+  src: url("../app/fonts/naira-sign.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20A6;
+  size-adjust: 96%;
+}
+/* Extended Latin (letters such as ń and ō): fetched only on pages that show one. */
+@font-face {
+  font-family: "Figtree Extended";
+  src: url("../app/fonts/figtree-latin-ext.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20A5, U+20A7-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 @theme {
   /* ── Colour: light palette (admin, emails, and the default outside the noir scope) ── */
   --color-ivory: #faf7f2;
@@ -52,12 +74,13 @@
   --color-star: #c9a54c;
 
   /* ── Type ──
-     Inter Tight sets display type, Bricolage Grotesque sets text. Each "-ext" family comes first:
-     its unicode-range keeps it to extended Latin (the naira sign), and being first stops a system
-     font from drawing that sign. A naira sign in body text is Bricolage; in a price, Inter Tight.
+     Figtree sets everything. Its two companions (top of this file) come first: each has a
+     unicode-range that keeps it to its own characters, and being first stops a system font from
+     drawing them.
+     --font-display and --font-sans stay separate names so headings can be given another face later.
      --font-serif keeps its name so the older heading utilities follow; it is not a serif. */
-  --font-display: var(--font-inter-tight-ext), var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-bricolage-ext), var(--font-bricolage), var(--font-inter-tight-ext), var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Naira Sign", "Figtree Extended", var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sans);
   --font-serif: var(--font-display);
 
   /* ── Shape (card and media radii shrink inside the noir scope) ── */
@@ -170,11 +193,6 @@
   --bevel-primary: 0 0 #0000;
   --on-primary: var(--color-ivory);
   --hover-primary: 1;
-
-  /* Brand lockup colours when no tone is given: dark ink here, pale inside the noir scope. */
-  --logo-ink: #1a1204;
-  --logo-soft: rgb(26 18 4 / 0.6);
-  --logo-flame: #b8902c;
 }
 @media (min-width: 20rem) {
   :root {
@@ -264,7 +282,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-/* Prices: Inter Tight with tabular figures, so columns of amounts line up. */
+/* Prices: tabular figures, so columns of amounts line up. */
 @utility price-figures {
   font-family: var(--font-display);
   font-weight: 500;
@@ -272,7 +290,7 @@
   letter-spacing: -0.01em;
 }
 
-/* ── Noir type scale. Display type is Inter Tight 500, sentence case, never heavier. ──
+/* ── Noir type scale. Display type is Figtree 500, sentence case, never heavier. ──
    A calm scale in the manner of product sites such as Supabase: headings well under the template's
    display sizes, body copy at 16px, small text at 14px. The larger sizes step at 810px, 1080px and
    1440px; below 390px they are eased down so a 250px screen still reads. Sizes at
@@ -283,7 +301,7 @@
   font-weight: 500;
   font-size: clamp(1.75rem, 1.08rem + 4.286vw, 2.125rem);
   line-height: 1.15;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   text-wrap: balance;
   overflow-wrap: anywhere;
   @media (min-width: 50.625rem) {
@@ -302,7 +320,7 @@
   font-weight: 500;
   font-size: clamp(1.5rem, 1.054rem + 2.857vw, 1.75rem);
   line-height: 1.15;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   overflow-wrap: anywhere;
   @media (min-width: 50.625rem) {
@@ -321,7 +339,7 @@
   font-weight: 500;
   font-size: 1.375rem;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
   overflow-wrap: anywhere;
   @media (min-width: 50.625rem) {
@@ -340,7 +358,7 @@
   font-weight: 500;
   font-size: 1.25rem;
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
   overflow-wrap: anywhere;
   @media (min-width: 50.625rem) {
@@ -356,7 +374,7 @@
   font-weight: 500;
   font-size: clamp(1.125rem, 0.902rem + 1.429vw, 1.25rem);
   line-height: 1.2;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -366,7 +384,7 @@
   font-weight: 500;
   font-size: clamp(1.0625rem, 0.951rem + 0.714vw, 1.125rem);
   line-height: 1.25;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 @utility text-numeral {
@@ -425,12 +443,12 @@
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
-/* Space above a noir section, as the template sets it: 160px on phones, 120px from 810px
-   (and 120px below 360px, where 160 would be most of a small screen). */
+/* Space above a noir section: 120px from 810px, as the template sets it, and 96px on phones
+   (80px below 360px), less than the template's 160 because the cards here are smaller. */
 @utility section-space {
-  padding-top: 7.5rem;
+  padding-top: 5rem;
   @media (min-width: 22.5rem) {
-    padding-top: 10rem;
+    padding-top: 6rem;
   }
   @media (min-width: 50.625rem) {
     padding-top: 7.5rem;
@@ -577,7 +595,7 @@
   border-radius: 999px;
   border: 1px solid transparent;
   font: 500 1rem/1.2 var(--font-sans);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.015em;
   text-align: center;
   transition:
     filter 150ms,
@@ -648,7 +666,7 @@
   color: rgb(255 255 255 / 0.8);
   font-size: 1rem;
   line-height: 1.4;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   &::before,
   &::after {
     content: "";
@@ -1511,10 +1529,6 @@
   --bevel-primary: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -2px 2px rgb(255 255 255 / 0.35);
   --on-primary: #1a1204;
   --hover-primary: 1.06;
-  /* brand lockup */
-  --logo-ink: #f8f5f2;
-  --logo-soft: rgb(255 255 255 / 0.6);
-  --logo-flame: #edd07a;
 }
 /* Body text is 15px on a 1.55 line, as product sites such as Supabase set it. What a noir page renders
    straight into <body> (sheets, dialogs, menus) takes the same size. Form controls stay at 16px (see the base layer). */
@@ -1635,9 +1649,6 @@ html:has([data-theme="noir"]) ::selection {
     --bevel-primary: 0 0 #0000;
     --on-primary: #ffffff;
     --glow: 255 255 255;
-    --logo-ink: #1a1204;
-    --logo-soft: rgb(26 18 4 / 0.6);
-    --logo-flame: #96721f;
   }
   html:has([data-theme="noir"]),
   [data-theme="noir"] {

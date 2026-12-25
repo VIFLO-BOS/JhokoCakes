@@ -53,8 +53,7 @@ export function Reviews({ text, testimonials, rating, ratingLabels, noRating }: 
   );
 
   return (
-    // 242px above this section on a wide screen: the template's one double gap.
-    <section id="reviews" aria-labelledby="reviews-heading" className="container-site pt-30 min-[22.5rem]:pt-40 min-[50.625rem]:pt-[15.125rem]">
+    <section id="reviews" aria-labelledby="reviews-heading" className="container-site section-space">
       <ReviewsSwitcher text={text} testimonials={testimonials} stats={stats} />
     </section>
   );

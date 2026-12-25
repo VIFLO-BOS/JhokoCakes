@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { BrandSymbol, Logo, LogoLink, Monogram } from "@/components/brand/logo";
+import { BrandSymbol, Logo, LogoLink } from "@/components/brand/logo";
 import { BlurText, CountUp, GlowEnter, MotionRoot, Parallax, Reveal, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { Beam, HeroOrb, StarField } from "@/components/noir/backdrops";
 import { FaqRows } from "@/components/noir/faq-rows";
@@ -102,18 +102,15 @@ export default function NoirPreviewPage() {
             </div>
           </section>
 
-          <Block title="Logo: sizes sm, md, lg (light tone on dark); gilt; dark tone on paper; symbol alone">
+          <Block title="Logo: sizes sm, md, lg; on paper; symbol alone">
             <div className="flex flex-col items-start gap-6">
               <Logo size="sm" />
               <Logo size="md" />
               <Logo size="lg" />
-              <Logo size="lg" gilt />
-              <Logo size="md" cakes={false} />
               <LogoLink size="md" className="rounded-full border border-hair-16 px-4" />
               <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-paper p-4">
-                <Logo size="sm" tone="dark" />
-                <Logo size="md" tone="dark" cakes />
-                <Logo size="lg" tone="dark" />
+                <Logo size="sm" />
+                <Logo size="lg" />
               </div>
               <div className="flex flex-wrap items-end gap-4 text-fg">
                 <BrandSymbol size={16} />
@@ -121,7 +118,7 @@ export default function NoirPreviewPage() {
                 <BrandSymbol size={40} />
                 <BrandSymbol size={64} />
                 <span className="grid size-9 place-items-center rounded-full border border-hair-16">
-                  <Monogram />
+                  <BrandSymbol size={20} />
                 </span>
               </div>
             </div>

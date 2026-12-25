@@ -69,13 +69,13 @@ export function Occasions({ text, events }: OccasionsProps) {
 
   return (
     // `isolate` keeps the glow (drawn behind the header's text) inside this section; the rings are wider than a tablet, so the section clips sideways.
-    <section id="occasions" aria-labelledby="occasions-heading" className="relative isolate section-space overflow-x-clip min-[50.625rem]:pb-[16.3125rem]">
+    <section id="occasions" aria-labelledby="occasions-heading" className="relative isolate section-space overflow-x-clip min-[50.625rem]:pb-10">
       <div className="container-site">
         {/* The template's heading box here is 714px wide at 72px (kept in em, so the heading breaks the same way at every width) and its lead 484px. */}
         <SectionHeader id="occasions-heading" tag={text.tag} title={text.title} lead={text.lead} className="[&>h2]:max-w-[9.92em]" leadClassName="max-w-[30.25rem]" />
 
-        {/* The row starts 140px under the lead (121px on a phone). The ticker has 8px of room above and below for the focus ring. */}
-        <div className="relative mt-[7.0625rem] min-[50.625rem]:mt-[8.25rem]">
+        {/* The row starts 104px under the lead (80px on a phone), so the glow has room. The ticker has 8px of room above and below for the focus ring. */}
+        <div className="relative mt-18 min-[50.625rem]:mt-24">
           {/* A point at the glow's centre; everything in the glow is placed around it. */}
           <div aria-hidden="true" className="pointer-events-none absolute top-[39px] left-[51%] -z-10 size-0 min-[50.625rem]:top-[66px]">
             <OccasionsGlow className="absolute -top-[72px] -left-[72px] size-[144px] min-[50.625rem]:-top-[300px] min-[50.625rem]:-left-[445px] min-[50.625rem]:h-[600px] min-[50.625rem]:w-[890px]">

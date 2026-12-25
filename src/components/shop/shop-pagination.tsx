@@ -25,7 +25,7 @@ function pageWindow(page: number, pageCount: number): (number | "gap")[] {
   return items;
 }
 
-const pill = "inline-flex min-h-11 items-center justify-center rounded-full border border-hair-16 bg-hair-05 text-base tracking-[-0.02em] text-fg-80 transition-colors duration-200";
+const pill = "inline-flex min-h-11 items-center justify-center rounded-full border border-hair-16 bg-hair-05 text-base tracking-[-0.01em] text-fg-80 transition-colors duration-200";
 /** Icon only below 480px, so both steps and "Page 2 of 9" fit a 250px screen. */
 const step = cn(pill, "w-11 shrink-0 gap-1.5 xs:w-auto xs:px-5");
 

@@ -130,12 +130,12 @@ export function ShopCard({ product, size = "compact", sizes = CARD_SIZES, priori
 
         <div className={cn("flex flex-1 flex-col", large ? "pt-4 @[17.5rem]/card:pt-5 @[21.875rem]/card:pt-6" : "px-1 pt-3 pb-1 @[17.5rem]/card:px-2 @[17.5rem]/card:pt-4 @[17.5rem]/card:pb-2")}>
           {/* The template's large card has no line above its title, so the category shows in the compact card only. */}
-          {large ? null : <p className="truncate text-sm leading-[1.3] tracking-[-0.02em] text-fg-60">{product.categoryName}</p>}
+          {large ? null : <p className="truncate text-sm leading-[1.3] tracking-[-0.01em] text-fg-60">{product.categoryName}</p>}
 
           {/* No height is reserved for a second line: what follows is pushed to the foot instead, so the rows of a grid still line up whether a name takes one line or two. */}
           <Heading
             className={cn(
-              "line-clamp-2 font-display font-medium tracking-[-0.03em] break-anywhere text-fg",
+              "line-clamp-2 font-display font-medium tracking-[-0.01em] break-anywhere text-fg",
               large ? cn(LARGE_CARD_NAME, "text-balance") : "mt-1 text-base leading-[1.25] @[17.5rem]/card:text-[1.0625rem]",
             )}
           >
