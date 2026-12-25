@@ -60,13 +60,15 @@ export function RegisterForm({ next, defaultEmail = "" }: { next: string | null;
   );
 
   return (
-    <form onSubmit={submit} noValidate className="grid min-w-0 gap-5">
-      <TextField form={form} name="name" label="Full name" required autoComplete="name" maxLength={80} autoFocus />
+    <form onSubmit={submit} noValidate data-wide className="grid min-w-0 gap-4">
+      <div className="grid min-w-0 gap-4 xs:grid-cols-2">
+        <TextField form={form} name="name" label="Full name" required autoComplete="name" maxLength={80} autoFocus />
+        <TextField form={form} name="phone" label="Phone number" optional type="tel" autoComplete="tel" inputMode="tel" maxLength={20} />
+      </div>
       <TextField form={form} name="email" label="Email address" type="email" required autoComplete="email" inputMode="email" maxLength={254} />
-      <ControlledField form={form} name="password" label="Password" required hint={`At least ${PASSWORD_MIN} characters. A short sentence is easy to remember and hard to guess.`}>
+      <ControlledField form={form} name="password" label="Password" required hint={`At least ${PASSWORD_MIN} characters.`}>
         {({ field, id, aria }) => <PasswordInput id={id} autoComplete="new-password" maxLength={128} {...aria} name={field.name} ref={field.ref} value={field.value ?? ""} onChange={field.onChange} onBlur={field.onBlur} />}
       </ControlledField>
-      <TextField form={form} name="phone" label="Phone number" optional type="tel" autoComplete="tel" inputMode="tel" maxLength={20} hint="For updates about your orders. You can add it later." />
       <FormRootError form={form} />
       <AuthButton type="submit" loading={pending || leaving}>
         Create account

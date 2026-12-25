@@ -19,11 +19,11 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
 
   return (
     <>
-      <AuthHeading eyebrow="New account" title="Create an account">
-        <p>Save your addresses, follow every order and keep a wishlist of the items you want.</p>
+      <AuthHeading title="Create an account">
+        <p>Save your addresses and follow every order.</p>
       </AuthHeading>
       <RegisterForm next={next} defaultEmail={email.includes("@") ? email.slice(0, 254) : ""} />
-      <p className="mt-5 text-sm leading-normal text-fg-60">
+      <p className="mt-4 text-sm leading-normal text-fg-60">
         By creating an account you agree to our{" "}
         <Link href="/terms" className={INLINE_LINK}>
           terms

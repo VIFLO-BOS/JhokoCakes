@@ -18,7 +18,7 @@ export function AuthLink({ className, ...props }: ComponentProps<typeof Link>) {
 
 /** The links under a form, set apart by a hairline. */
 export function AuthFooter({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("mt-6 grid min-w-0 border-t border-hair-10 pt-3 text-fg-60", className)}>{children}</div>;
+  return <div className={cn("mt-5 -mb-2 flex min-w-0 flex-wrap justify-between gap-x-4 border-t border-hair-10 pt-2 text-fg-60", className)}>{children}</div>;
 }
 
 const VARIANT = { gold: "btn-gold", outline: "btn-outline", ghost: "btn-ghost" } as const;

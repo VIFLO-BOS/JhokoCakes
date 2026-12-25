@@ -17,7 +17,7 @@ export function TwoFactorForm({ next }: { next: string | null }) {
   const [method, setMethod] = useState<Method>("totp");
 
   return (
-    <div className="grid min-w-0 gap-6">
+    <div className="grid min-w-0 gap-4">
       {method === "totp" ? <TotpForm next={next} /> : <BackupCodeForm next={next} />}
       <div className="border-t border-hair-10 pt-3">
         <button
@@ -74,7 +74,7 @@ function TotpForm({ next }: { next: string | null }) {
   );
 
   return (
-    <form onSubmit={submit} noValidate className="grid min-w-0 gap-5">
+    <form onSubmit={submit} noValidate className="grid min-w-0 gap-4">
       <TextField
         form={form}
         name="code"
@@ -128,7 +128,7 @@ function BackupCodeForm({ next }: { next: string | null }) {
   );
 
   return (
-    <form onSubmit={submit} noValidate className="grid min-w-0 gap-5">
+    <form onSubmit={submit} noValidate className="grid min-w-0 gap-4">
       <TextField
         form={form}
         name="code"

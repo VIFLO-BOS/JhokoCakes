@@ -283,8 +283,8 @@ function SignInPhotoPanel({ form, index }: { form: HomeForm; index: number }) {
   if (index === -1) return null;
   return (
     <Panel>
-      <PanelHeader title="Sign-in and registration pages" description="The sign-in, registration and password pages show one photo beside the form on screens 1024px wide and up. Smaller screens do not show it." />
-      <ImageField form={form} name={`sections.${index}.image`} purpose="content" label="Photo beside the form" hint="A tall photo works best: it fills the half of the screen beside the form. With no photo, that half is a plain panel." />
+      <PanelHeader title="Sign-in and registration pages" description="The sign-in, registration and password pages show one photo behind the form, on every screen size." />
+      <ImageField form={form} name={`sections.${index}.image`} purpose="content" label="Photo behind the form" hint="A wide photo works best: it fills the whole screen and is darkened so the form stays easy to read. With no photo, the page is plain black." />
     </Panel>
   );
 }

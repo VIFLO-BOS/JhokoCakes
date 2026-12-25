@@ -27,7 +27,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
     const destination = await destinationFor(user, next);
     return (
       <>
-        <AuthHeading eyebrow="All set" title="Email address confirmed" />
+        <AuthHeading title="Email address confirmed" />
         <VerifiedPanel continueHref={destination} continueLabel={isStaffRole(user.role) ? "Go to the dashboard" : destination === "/account" ? "Go to my account" : "Continue"} />
       </>
     );
@@ -39,7 +39,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
     const loginHref = `/login?next=${encodeURIComponent("/verify-email")}`;
     return (
       <>
-        <AuthHeading eyebrow="Account help" title={linkProblem ? "That link did not work" : "Confirm your email address"}>
+        <AuthHeading title={linkProblem ? "That link did not work" : "Confirm your email address"}>
           <p>{linkProblem ?? "Open the link in the email we sent when you created your account."} Sign in and we will send you a new link.</p>
         </AuthHeading>
         <PillLink href={loginHref}>Sign in</PillLink>
@@ -52,7 +52,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
 
   return (
     <>
-      <AuthHeading eyebrow={welcome ? "Account created" : "One more step"} title={linkProblem ? "That link did not work" : welcome ? `Welcome, ${firstName}` : "Confirm your email address"}>
+      <AuthHeading title={linkProblem ? "That link did not work" : welcome ? `Welcome, ${firstName}` : "Confirm your email address"}>
         {linkProblem ? (
           <p>{linkProblem} Send yourself a new one below.</p>
         ) : (

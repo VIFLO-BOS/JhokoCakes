@@ -21,7 +21,7 @@ export default async function ResetPasswordPage({ searchParams }: { searchParams
 
   return (
     <>
-      <AuthHeading eyebrow={invite ? "Welcome to the team" : "Account help"} title={invite ? "Set your password" : "Choose a new password"}>
+      <AuthHeading title={invite ? "Set your password" : "Choose a new password"}>
         {usable ? <p>{invite ? "Choose the password you will use to sign in to the Jhoko Cakes dashboard." : "Choose a new password for your account. You will then be signed out everywhere and can sign in again."}</p> : null}
       </AuthHeading>
       {usable ? <ResetPasswordForm token={token} invite={invite} /> : <ExpiredLink invite={invite} />}

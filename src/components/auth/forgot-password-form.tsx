@@ -68,7 +68,7 @@ export function ForgotPasswordForm({ loginHref }: { loginHref: string }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid min-w-0 gap-5">
+    <form onSubmit={submit} noValidate className="grid min-w-0 gap-4">
       <TextField form={form} name="email" label="Email address" type="email" required autoComplete="email" inputMode="email" maxLength={254} autoFocus />
       <FormRootError form={form} />
       <AuthButton type="submit" loading={pending}>

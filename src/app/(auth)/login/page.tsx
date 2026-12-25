@@ -25,21 +25,21 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <AuthHeading eyebrow="Welcome back" title="Sign in">
-        <p>Track your orders, keep your addresses and check out faster.</p>
+      <AuthHeading title="Sign in">
+        <p>See your orders and check out faster.</p>
       </AuthHeading>
       {notice ? (
-        <Alert tone={notice.tone} role="status" className="mb-5">
+        <Alert tone={notice.tone} role="status" className="mb-4">
           {notice.text}
         </Alert>
       ) : null}
       <LoginForm next={next} defaultEmail={email.includes("@") ? email : ""} />
       <AuthFooter>
         <p>
-          New to Jhoko Cakes? <AuthLink href={withNext("/register")}>Create an account</AuthLink>
+          New here? <AuthLink href={withNext("/register")}>Create an account</AuthLink>
         </p>
         <p>
-          Ordered without an account? <AuthLink href="/track-order">Track an order</AuthLink>
+          <AuthLink href="/track-order">Track an order</AuthLink>
         </p>
       </AuthFooter>
     </>

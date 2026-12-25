@@ -44,19 +44,17 @@ export function LoginForm({ next, defaultEmail = "" }: { next: string | null; de
   const busy = pending || leaving;
 
   return (
-    <form onSubmit={submit} noValidate className="grid min-w-0 gap-5">
+    <form onSubmit={submit} noValidate className="grid min-w-0 gap-4">
       <TextField form={form} name="email" label="Email address" type="email" required autoComplete="email" inputMode="email" maxLength={254} autoFocus={!defaultEmail} />
-      <div className="grid min-w-0 gap-1">
-        <ControlledField form={form} name="password" label="Password" required>
-          {({ field, id, aria }) => (
-            <PasswordInput id={id} autoComplete="current-password" maxLength={128} autoFocus={Boolean(defaultEmail)} {...aria} name={field.name} ref={field.ref} value={field.value ?? ""} onChange={field.onChange} onBlur={field.onBlur} />
-          )}
-        </ControlledField>
-        <AuthLink href={next ? `/forgot-password?next=${encodeURIComponent(next)}` : "/forgot-password"} className="w-fit justify-self-end">
-          Forgot your password?
-        </AuthLink>
+      <ControlledField form={form} name="password" label="Password" required>
+        {({ field, id, aria }) => (
+          <PasswordInput id={id} autoComplete="current-password" maxLength={128} autoFocus={Boolean(defaultEmail)} {...aria} name={field.name} ref={field.ref} value={field.value ?? ""} onChange={field.onChange} onBlur={field.onBlur} />
+        )}
+      </ControlledField>
+      <div className="-my-1 flex min-w-0 flex-wrap items-center justify-between gap-x-4">
+        <CheckboxField form={form} name="rememberMe" label="Keep me signed in" />
+        <AuthLink href={next ? `/forgot-password?next=${encodeURIComponent(next)}` : "/forgot-password"}>Forgot password?</AuthLink>
       </div>
-      <CheckboxField form={form} name="rememberMe" label="Keep me signed in on this device" />
       <FormRootError form={form} />
       <AuthButton type="submit" loading={busy}>
         Sign in

@@ -22,7 +22,7 @@ export default async function VerifySignInPage({ searchParams }: { searchParams:
 
   return (
     <>
-      <AuthHeading eyebrow="Two-step verification" title={pending ? "Enter your code" : "Sign in first"}>
+      <AuthHeading title={pending ? "Enter your code" : "Sign in first"}>
         {pending ? <p>Your account has a second step at sign-in. Open your authenticator app and enter the code it shows for Jhoko Cakes.</p> : null}
       </AuthHeading>
       {pending ? (

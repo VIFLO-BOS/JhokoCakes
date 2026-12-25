@@ -53,7 +53,7 @@ export function ResetPasswordForm({ token, invite }: { token: string; invite: bo
   if (expired) return <ExpiredLink invite={invite} />;
 
   return (
-    <form onSubmit={submit} noValidate className="grid min-w-0 gap-5">
+    <form onSubmit={submit} noValidate className="grid min-w-0 gap-4">
       <ControlledField form={form} name="password" label="New password" required hint={`At least ${PASSWORD_MIN} characters.`}>
         {({ field, id, aria }) => <PasswordInput id={id} autoComplete="new-password" maxLength={128} autoFocus {...aria} name={field.name} ref={field.ref} value={field.value ?? ""} onChange={field.onChange} onBlur={field.onBlur} />}
       </ControlledField>

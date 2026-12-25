@@ -13,8 +13,8 @@ export default async function ForgotPasswordPage({ searchParams }: { searchParam
 
   return (
     <>
-      <AuthHeading eyebrow="Account help" title="Forgot your password?">
-        <p>Enter the email address you registered with and we will send you a link to choose a new one.</p>
+      <AuthHeading title="Forgot your password?">
+        <p>Enter your email address and we will send you a link to choose a new one.</p>
       </AuthHeading>
       <ForgotPasswordForm loginHref={loginHref} />
       <AuthFooter>
