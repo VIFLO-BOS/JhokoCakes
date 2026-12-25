@@ -14,7 +14,7 @@ import { formatMoney } from "@/lib/money";
  * link to the category. Renders nothing when there is no category to show.
  *
  * Spacing is the template's: 240px above the tag from 810px (160px on phones), only 12px from the
- * tag to the heading (this section alone), 80px from the lead to the cards, 10px between cards.
+ * tag to the heading (this section alone), 48px from the lead to the cards, 10px between cards.
  * The heading's box is the template's 888px at 72px, kept in em so the heading breaks the same
  * way at every width.
  */
@@ -36,7 +36,7 @@ export function MenuCards({ text, categories }: MenuCardsProps) {
           leadClassName="max-w-[18rem] text-balance min-[50.625rem]:max-w-[44.375rem]"
         />
       </div>
-      <RevealGroup as="ul" delay={0.3} stagger={0.1} className="container-site-narrow relative mt-20 grid grid-cols-1 gap-3 min-[50.625rem]:grid-cols-3 min-[50.625rem]:gap-2.5">
+      <RevealGroup as="ul" delay={0.3} stagger={0.1} className="container-site-narrow relative mt-12 grid grid-cols-1 gap-3 min-[50.625rem]:grid-cols-3 min-[50.625rem]:gap-2.5">
         {categories.map((category) => (
           <RevealItem as="li" key={category.id} className="flex min-w-0">
             <MenuCard category={category} />
@@ -60,7 +60,7 @@ function MenuCard({ category }: { category: HomeCategory }) {
   return (
     <Link
       href={category.href}
-      className="card-noir glow-strong group/menu flex min-h-[33.4375rem] w-full min-w-0 flex-col items-center rounded-2xl border-hair-16 p-5 text-center transition-colors duration-200 [--glow-o:0.85] hover:border-hair-gold hover:[--glow-o:1] focus-visible:border-hair-gold focus-visible:[--glow-o:1] min-[22.5rem]:p-8"
+      className="card-noir glow-strong group/menu flex w-full min-w-0 flex-col items-center rounded-2xl border-hair-16 p-5 text-center transition-colors duration-200 [--glow-o:0.85] hover:border-hair-gold hover:[--glow-o:1] focus-visible:border-hair-gold focus-visible:[--glow-o:1] min-[22.5rem]:p-6"
     >
       <h3 className="text-card-title-lg max-w-full">
         {firstWords ? (
@@ -72,16 +72,16 @@ function MenuCard({ category }: { category: HomeCategory }) {
         <BlurText text={lastWord} unit="block" delay={words.length * 0.05} className="text-gilt" />
       </h3>
 
-      {/* With a two-line description, as in the template, this puts the tile midway between the title and the text: 82px under a 24px title, 73px under the 40px one. */}
-      <span aria-hidden="true" className="relative mt-[5.125rem] block w-[min(12.5rem,100%)] shrink-0 min-[90rem]:mt-[4.5625rem]">
+      {/* The photo tile sits 24px under the title; the card is as tall as its content. */}
+      <span aria-hidden="true" className="relative mt-6 block w-[min(8rem,100%)] shrink-0">
         {/* The light the tile throws on the card under it. */}
         <span className="absolute -inset-x-[18%] -bottom-[22%] h-[55%] bg-[radial-gradient(50%_50%_at_50%_50%,rgb(var(--glow)/0.42),transparent_100%)]" />
-        <span className="relative block aspect-square overflow-hidden rounded-[2.5rem] border border-hair-gold-strong bg-noir-sunken transition-transform duration-500 ease-(--ease-soft) motion-safe:group-hover/menu:-translate-y-1.5">
+        <span className="relative block aspect-square overflow-hidden rounded-[2rem] border border-hair-gold-strong bg-noir-sunken transition-transform duration-500 ease-(--ease-soft) motion-safe:group-hover/menu:-translate-y-1.5">
           {category.image ? (
-            <MediaImg image={category.image} fill sizes="200px" alt="" />
+            <MediaImg image={category.image} fill sizes="128px" alt="" />
           ) : (
             <span className="grid size-full place-items-center text-gold-light">
-              <CategoryGlyph glyph={category.glyph} className="size-18" />
+              <CategoryGlyph glyph={category.glyph} className="size-14" />
             </span>
           )}
           {/* Rim light along the top edge, as on the template's glass objects. */}
@@ -89,9 +89,9 @@ function MenuCard({ category }: { category: HomeCategory }) {
         </span>
       </span>
 
-      <span className="mt-auto block w-full max-w-[18.375rem] pt-8">
-        {category.description ? <BlurText text={category.description} delay={0.1} className="block text-fg-80" /> : null}
-        <span className="mt-2 block text-fg-80">
+      <span className="mt-auto block w-full max-w-[18.375rem] pt-6">
+        {category.description ? <BlurText text={category.description} delay={0.1} className="block text-sm text-balance text-fg-80" /> : null}
+        <span className="mt-1.5 block text-fg-80">
           From <span className="price-figures text-gold-light">{formatMoney(category.lowestPrice)}</span>
         </span>
       </span>

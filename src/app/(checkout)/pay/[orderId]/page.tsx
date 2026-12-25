@@ -182,7 +182,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
               {copy.label}
             </h2>
             {/* A plain figure: money in the purchase flow is never gradient text. */}
-            <p className="price-figures mt-3 text-[2rem] leading-none break-anywhere text-fg sm:text-[2.5rem]">{formatMoney(order.amountDueNow)}</p>
+            <p className="price-figures mt-3 text-[1.75rem] leading-none break-anywhere text-fg sm:text-[2rem]">{formatMoney(order.amountDueNow)}</p>
             {kind === "deposit" ? (
               <p className="mt-2 text-[0.9375rem] text-fg-80">
                 of <span className="price-figures text-fg">{formatMoney(order.total)}</span>. The balance of <span className="price-figures text-fg">{formatMoney(order.balanceDue - order.amountDueNow)}</span> is paid later.

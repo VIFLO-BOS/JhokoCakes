@@ -236,7 +236,7 @@ export function ProductConfigurator() {
             Total
             {quantity > 1 && priced ? ` · ${quantity} × ${formatMoney(priced.unitPrice)}` : null}
           </span>
-          <span className="price-figures text-2xl leading-[1.2] whitespace-nowrap text-fg">{formatMoney(total)}</span>
+          <span className="price-figures text-xl leading-[1.2] whitespace-nowrap text-fg">{formatMoney(total)}</span>
         </div>
         <BuyButton label={actionLabel} disabled={actionDisabled} busy={pending} onClick={buy.submit} className="w-full" />
         <p className={FINE}>You choose delivery or pickup, and the date, at checkout.</p>

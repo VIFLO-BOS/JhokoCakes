@@ -15,7 +15,7 @@ function Row({ label, value, strong, tone, hint }: { label: string; value: strin
         {label}
         {hint ? <span className="block text-sm font-normal text-fg-60">{hint}</span> : null}
       </dt>
-      <dd className={cn("price-figures ml-auto whitespace-nowrap", strong ? "text-2xl text-fg" : "text-fg", tone === "success" && "text-success", tone === "muted" && "font-sans font-normal text-fg-60")}>{value}</dd>
+      <dd className={cn("price-figures ml-auto whitespace-nowrap", strong ? "text-xl text-fg" : "text-fg", tone === "success" && "text-success", tone === "muted" && "font-sans font-normal text-fg-60")}>{value}</dd>
     </div>
   );
 }

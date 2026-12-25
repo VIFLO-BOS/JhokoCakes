@@ -15,7 +15,7 @@ export type { ProductCardSize };
  * across: 2 columns until 1280px, then 3. The cards in it are the compact size.
  */
 export function ProductGrid({ children, className, dense = false }: { children: React.ReactNode; className?: string; dense?: boolean }) {
-  return <div className={cn("grid grid-cols-1 gap-3 xs:grid-cols-2 xs:gap-4 xl:gap-6", dense ? "xl:grid-cols-3" : "lg:grid-cols-4", className)}>{children}</div>;
+  return <div className={cn("grid grid-cols-1 gap-3 xs:grid-cols-2 xs:gap-4", dense ? "xl:grid-cols-3" : "lg:grid-cols-4", className)}>{children}</div>;
 }
 
 const bar = "animate-pulse rounded-full bg-noir-tile";
@@ -30,8 +30,8 @@ export function ProductCardSkeleton({ size = "compact" }: { size?: ProductCardSi
   return (
     <div className="@container/card flex h-full min-w-0 flex-col" aria-hidden>
       <div className={cn("flex flex-1 flex-col rounded-2xl border border-hair-12 bg-noir-raised", large ? LARGE_CARD_PAD : "p-2")}>
-        <div className={cn("aspect-[3/2] animate-pulse bg-noir-tile", large ? "rounded-xl" : "rounded-lg")} />
-        <div className={cn("flex flex-1 flex-col", large ? "pt-5 @[17.5rem]/card:pt-6 @[21.875rem]/card:pt-8" : "px-1 pt-3 pb-1 @[17.5rem]/card:px-2 @[17.5rem]/card:pt-4 @[17.5rem]/card:pb-2")}>
+        <div className={cn("animate-pulse bg-noir-tile", large ? "aspect-[16/9] rounded-lg" : "aspect-[3/2] rounded-lg")} />
+        <div className={cn("flex flex-1 flex-col", large ? "pt-4 @[17.5rem]/card:pt-5 @[21.875rem]/card:pt-6" : "px-1 pt-3 pb-1 @[17.5rem]/card:px-2 @[17.5rem]/card:pt-4 @[17.5rem]/card:pb-2")}>
           {/* The category line: 14px type on its line height. */}
           {large ? null : <div className={cn(bar, "my-[0.13125rem] h-3.5 w-1/3")} />}
           {/* Stands in for a one-line name. Compact: 17px and 20px type on their line heights. Large: one line of the name's own type. */}
@@ -46,14 +46,14 @@ export function ProductCardSkeleton({ size = "compact" }: { size?: ProductCardSi
           )}
           {/* Large size only: two lines of the description, as most products have. */}
           {large ? (
-            <div className="mt-4 flex h-[2.8rem] flex-col justify-around @[17.5rem]/card:mt-5 @[21.875rem]/card:mt-6">
+            <div className="mt-3 flex h-[2.8rem] flex-col justify-around @[17.5rem]/card:mt-3.5 @[21.875rem]/card:mt-4">
               <div className={cn(bar, "h-3.5 w-full")} />
               <div className={cn(bar, "h-3.5 w-2/3")} />
             </div>
           ) : null}
-          <div className={cn("mt-auto", large ? "pt-4 @[17.5rem]/card:pt-5 @[21.875rem]/card:pt-6" : "pt-3 @[17.5rem]/card:pt-4")}>
+          <div className={cn("mt-auto", large ? "pt-4 @[21.875rem]/card:pt-5" : "pt-3 @[17.5rem]/card:pt-4")}>
             <div className="h-px bg-hair-10" />
-            <div className={cn("flex justify-between", large ? "mt-4 items-center gap-3 @[21.875rem]/card:mt-5" : "mt-3 items-end gap-2")}>
+            <div className={cn("flex justify-between", large ? "mt-4 items-center gap-3" : "mt-3 items-end gap-2")}>
               <div className={cn(bar, "h-5 w-24")} />
               <div className={cn(bar, "size-11")} />
             </div>

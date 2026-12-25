@@ -49,7 +49,7 @@ function badgesFor(product: Product): string[] {
 }
 
 /** The name: the home page's heading face. A phone gets the section heading's size; beside the gallery it steps 32, 38 and 48px as a panel heading does. */
-const NAME = "text-section min-w-0 text-fg min-[50.625rem]:text-[2rem] min-[67.5rem]:text-[2.375rem] min-[90rem]:text-[3rem]";
+const NAME = "text-section min-w-0 text-fg";
 
 export function ProductView({ product, today, reviews, summary, related, boughtTogether }: Props) {
   const description = product.description || product.shortDescription;

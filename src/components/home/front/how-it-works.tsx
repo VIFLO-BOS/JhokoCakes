@@ -31,22 +31,22 @@ export function HowItWorks({ text, steps, picks, openDays, stages }: HowItWorksP
       <div className="relative container-site section-space">
         {/* The heading is held to two lines on a wide screen, as every heading of the template is. */}
         <SectionHeader id="how-it-works-heading" tag={text.tag} title={text.title} lead={text.lead} className="min-[67.5rem]:[&_h2]:max-w-[44rem]" leadClassName="max-w-[32.125rem]" />
-        <RevealGroup as="ol" delay={0.3} stagger={0.1} className="mt-16 grid gap-10 min-[50.625rem]:mt-20 min-[50.625rem]:grid-cols-3 min-[50.625rem]:gap-4 min-[67.5rem]:gap-6">
+        <RevealGroup as="ol" delay={0.3} stagger={0.1} className="mt-10 grid gap-4 min-[50.625rem]:mt-12 min-[50.625rem]:grid-cols-3">
           {steps.map((step, index) => {
             const panel = drawings[index];
             return (
-              // 32px of padding as the template; 20px while three cards share a tablet's width.
-              <RevealItem as="li" key={step.title} className="flex min-w-0 flex-col card-noir bg-transparent px-4 py-6 glow-dual min-[50.625rem]:p-5 min-[67.5rem]:p-8">
+              // 16px round the drawing; the text is 8px further in.
+              <RevealItem as="li" key={step.title} className="flex min-w-0 flex-col card-noir bg-transparent p-4 pb-6 glow-dual">
                 {panel ? (
-                  <div aria-hidden="true" className={cn("@container relative h-[17.1875rem] overflow-hidden rounded-2xl border bg-noir-raised", panel.frame)}>
+                  <div aria-hidden="true" className={cn("@container relative h-[13rem] overflow-hidden rounded-lg border bg-noir-raised", panel.frame)}>
                     {panel.drawing}
                   </div>
                 ) : null}
-                {/* As in the template, the title sharpens letter by letter and the text word by word, in step with the card's rise. The title is set solid (28px on 28px). */}
-                <h3 className={cn("text-card-title leading-none text-fg", panel && "mt-[2.3125rem]")}>
+                {/* As in the template, the title sharpens letter by letter and the text word by word, in step with the card's rise. */}
+                <h3 className={cn("text-card-title px-2 text-fg", panel && "mt-5")}>
                   <BlurText text={step.title} unit="char" delay={0.2 + index * 0.1} />
                 </h3>
-                <BlurText as="p" text={step.text} delay={0.3 + index * 0.1} className="mt-5 text-fg-80" />
+                <BlurText as="p" text={step.text} delay={0.3 + index * 0.1} className="mt-2 px-2 text-fg-80" />
               </RevealItem>
             );
           })}
@@ -63,10 +63,10 @@ const STACK_TILT = ["-rotate-3", "translate-x-1 translate-y-1.5 rotate-3", "tran
 function ChooseDrawing({ picks }: Pick<HowItWorksProps, "picks">) {
   const stack = picks.slice(0, STACK_TILT.length);
   return (
-    <div className="absolute inset-0 grid place-items-center pb-7">
-      <div className="relative size-27">
+    <div className="absolute inset-0 grid place-items-center pb-6">
+      <div className="relative size-24">
         <DrawIn delay={0.2} className="absolute inset-0 grid place-items-center rounded-2xl border-2 border-dashed border-gold-shade bg-[rgb(var(--glow)/0.14)]">
-          <ShoppingBag className="size-10 text-gold-bright" strokeWidth={1.5} />
+          <ShoppingBag className="size-9 text-gold-bright" strokeWidth={1.5} />
         </DrawIn>
         {stack.length > 0 ? (
           <div className="absolute top-[78%] left-[58%] h-13 w-19">
@@ -113,12 +113,12 @@ function DateDrawing({ openDays }: Pick<HowItWorksProps, "openDays">) {
   const openCount = openDays.filter((day) => day.open).length;
   const share = openDays.length > 0 ? (openCount / openDays.length) * 100 : 0;
   return (
-    <div className="absolute inset-0 flex flex-col p-3 @[16rem]:p-5">
+    <div className="absolute inset-0 flex flex-col p-3 @[16rem]:p-4">
       <DrawIn delay={0.2}>
         <p className="text-xs text-fg-45">Opening days</p>
-        <p className="mt-1 font-display text-lg leading-[1.2] font-medium tracking-[-0.03em] text-fg @[16rem]:text-[1.375rem]">{openDaysSummary(openDays)}</p>
+        <p className="mt-1 font-display text-base leading-[1.2] font-medium tracking-[-0.02em] text-fg @[16rem]:text-lg">{openDaysSummary(openDays)}</p>
       </DrawIn>
-      <DrawIn delay={0.3} className="mt-3 w-4/5 rule-fade-start" />
+      <DrawIn delay={0.3} className="mt-2.5 w-4/5 rule-fade-start" />
       <ul className="mt-auto grid grid-cols-7 gap-1 @[16rem]:gap-1.5">
         {openDays.map((day, index) => (
           <DrawIn as="li" key={day.day} delay={0.4 + index * 0.1} className="flex min-w-0 flex-col items-center gap-1.5">
@@ -135,7 +135,7 @@ function DateDrawing({ openDays }: Pick<HowItWorksProps, "openDays">) {
       </ul>
       <DrawIn delay={1.1} className="mt-auto">
         <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-display text-[1.75rem] leading-none text-gold-light">
+          <span className="font-display text-2xl leading-none text-gold-light">
             {openCount} / {openDays.length}
           </span>
           <span className="text-xs text-fg-80">{openCount === 1 ? "day open" : "days open"}</span>
@@ -162,21 +162,21 @@ const STAGE_CHIP = {
 
 /** Step 3: the order tracker's own stages as a short list, drawn as an order that is part of the way through. */
 function StagesDrawing({ stages }: Pick<HowItWorksProps, "stages">) {
-  const shown = stages.slice(0, 5);
+  const shown = stages.slice(0, 4);
   const half = Math.ceil(shown.length / 2);
   return (
     <>
       {/* The panel's own light, from the right edge. */}
       <div className="absolute inset-0 bg-[radial-gradient(55%_62%_at_100%_42%,rgb(var(--glow)/0.26),transparent_72%)]" />
       {/* As in the template, the drawing sits in the middle of the panel with the light to its right. */}
-      <div className="absolute inset-0 grid place-items-center p-3 @[16rem]:px-8 @[16rem]:py-5">
-        <div className="flex max-w-full min-w-0 flex-col gap-4">
+      <div className="absolute inset-0 grid place-items-center p-3 @[16rem]:px-8">
+        <div className="flex max-w-full min-w-0 flex-col gap-2.5">
           <DrawIn delay={0.2}>
-            <PackageCheck className="size-9 text-gold-bright" strokeWidth={1.25} />
+            <PackageCheck className="size-7 text-gold-bright" strokeWidth={1.25} />
           </DrawIn>
           <div className="relative">
             <DrawIn delay={0.5} className="absolute top-3 bottom-3 left-[0.71875rem] w-px bg-hair-16" />
-            <ol className="relative flex flex-col gap-2.5">
+            <ol className="relative flex flex-col gap-2">
               {shown.map((stage, index) => {
                 const state = index === 0 ? "done" : index === 1 ? "current" : "next";
                 return (

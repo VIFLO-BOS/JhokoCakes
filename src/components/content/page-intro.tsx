@@ -56,7 +56,7 @@ export function PageIntro({
   intro?: string;
   children?: ReactNode;
   align?: "center" | "left";
-  /** The narrower container (1092px), for reading pages. */
+  /** The narrower container (960px), for reading pages. */
   narrow?: boolean;
   headingId?: string;
   className?: string;

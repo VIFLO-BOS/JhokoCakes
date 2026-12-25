@@ -28,7 +28,7 @@ function headingMeasure(title: string): string {
 /**
  * Slot 6 of the home page: more products (the template's "Client Results").
  * Centred header over a star field with the button under the lead, then, from 810px, a row of
- * tall cards that runs off both edges of the screen and drifts. Below 810px the template has no
+ * cards that runs off both edges of the screen and drifts. Below 810px the template has no
  * row: the first four cards are stacked in a column, and so are ours (two by two from 560px, so
  * a card keeps its phone proportions on a small tablet). Only one of the two is ever displayed,
  * so nothing is announced or focused twice.
@@ -59,7 +59,7 @@ export function MoreFromMenu({ text, cta, products }: MoreFromMenuProps) {
         />
       </div>
 
-      <RevealGroup as="ul" delay={0.3} stagger={0.1} className="container-site relative mt-20 grid grid-cols-1 gap-5 min-[35rem]:grid-cols-2 min-[50.625rem]:hidden">
+      <RevealGroup as="ul" delay={0.3} stagger={0.1} className="container-site relative mt-12 grid grid-cols-1 gap-4 min-[35rem]:grid-cols-2 min-[50.625rem]:hidden">
         {products.slice(0, PHONE_CARDS).map((product) => (
           <RevealItem as="li" key={product.id} className="flex min-w-0">
             <MoreCard product={product} sizes="(min-width: 560px) 46vw, 92vw" />
@@ -67,10 +67,10 @@ export function MoreFromMenu({ text, cta, products }: MoreFromMenuProps) {
         ))}
       </RevealGroup>
 
-      <MoreEnter className="relative mt-20 hidden min-[50.625rem]:block">
-        <Ticker label={text.title} speed={30} gap={10}>
+      <MoreEnter className="relative mt-12 hidden min-[50.625rem]:block">
+        <Ticker label={text.title} speed={30} gap={16}>
           {products.map((product) => (
-            <MoreCard key={product.id} product={product} sizes="346px" className="w-[21.625rem]" />
+            <MoreCard key={product.id} product={product} sizes="272px" className="w-[17rem]" />
           ))}
         </Ticker>
       </MoreEnter>
@@ -79,7 +79,7 @@ export function MoreFromMenu({ text, cta, products }: MoreFromMenuProps) {
 }
 
 /**
- * The tall card of the row: a photograph with the category's mark at the top left and the price
+ * The card of the row: a photograph with the category's mark at the top left and the price
  * at the top right, then the name, a two-line description and the category. The whole card is one
  * link to the product. The text comes first in the markup, so the link is read name first; the
  * photograph is moved above it for the eye.
@@ -95,27 +95,27 @@ function MoreCard({ product, sizes, className }: { product: MoreProduct; sizes: 
         className,
       )}
     >
-      <div className="order-2 flex grow flex-col bg-linear-to-b from-noir-tile to-noir-raised p-4 min-[22.5rem]:p-6">
-        <h3 className="font-sans text-[1.25rem] leading-[1.4] font-medium tracking-[-0.04em] break-anywhere text-fg">{product.name}</h3>
+      <div className="order-2 flex grow flex-col bg-linear-to-b from-noir-tile to-noir-raised p-4">
+        <h3 className="font-sans text-[1.0625rem] leading-[1.35] font-medium tracking-[-0.01em] break-anywhere text-fg">{product.name}</h3>
         {/* No `block` here: the clamp needs its own display value. */}
-        {product.shortDescription ? <span className="mt-3 line-clamp-2 text-fg-80">{product.shortDescription}</span> : null}
-        <span className="mt-auto flex items-center gap-2 pt-3">
-          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full border border-hair-16 bg-noir-tile text-fg">
-            <BrandSymbol size={18} />
+        {product.shortDescription ? <span className="mt-1.5 line-clamp-2 text-sm text-fg-60">{product.shortDescription}</span> : null}
+        <span className="mt-auto flex items-center gap-2 pt-3 text-sm">
+          <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full border border-hair-16 bg-noir-tile text-fg">
+            <BrandSymbol size={14} />
           </span>
           <span className="min-w-0 break-anywhere text-fg">{product.categoryName}</span>
         </span>
       </div>
 
-      <span className="relative order-1 block aspect-[350/445] w-full shrink-0 bg-noir-sunken min-[50.625rem]:aspect-auto min-[50.625rem]:h-[27.75rem]">
+      <span className="relative order-1 block aspect-[3/2] w-full shrink-0 bg-noir-sunken">
         {product.image ? <MediaImg image={product.image} fill sizes={sizes} alt="" /> : null}
         <span
           aria-hidden="true"
-          className="absolute top-4 left-4 grid size-9 place-items-center rounded-full border border-hair-16 bg-noir/70 text-gold-light min-[22.5rem]:top-6 min-[22.5rem]:left-6"
+          className="absolute top-3 left-3 grid size-8 place-items-center rounded-full border border-hair-16 bg-noir/70 text-gold-light"
         >
           <CategoryGlyph glyph={product.categoryGlyph} />
         </span>
-        <span className="absolute top-[1.1875rem] right-4 inline-flex min-h-[1.875rem] items-center gap-1 rounded-full bg-noir/65 px-3 text-fg-80 min-[22.5rem]:top-[1.6875rem] min-[22.5rem]:right-6">
+        <span className="absolute top-3 right-3 inline-flex min-h-8 items-center gap-1 rounded-full bg-noir/70 px-3 text-sm text-fg-80">
           {ranged ? "From " : null}
           <span className="price-figures text-fg">{formatMoney(product.minPrice)}</span>
         </span>

@@ -35,7 +35,6 @@ export function Numbers({ text, cta, cards }: NumbersProps) {
           tag={text.tag}
           title={text.title}
           lead={text.lead}
-          leadClassName="text-[1.125rem] leading-[1.2] tracking-[-0.04em] min-[22.5rem]:text-[1.25rem]"
         />
         <Reveal y={30} className="mt-20 flex w-full min-[22.5rem]:mt-[7.5rem] xs:w-auto sm:mt-16 lg:absolute lg:right-0 lg:bottom-0 lg:mt-0">
           <PillLink href={cta.href}>{cta.label}</PillLink>
@@ -51,16 +50,15 @@ export function Numbers({ text, cta, cards }: NumbersProps) {
           const word = unit ? "" : card.suffix;
           return (
             <RevealItem as="li" key={card.key} className="flex min-w-0">
-              {/* 24px at the sides and 32px above and below: measured on the template, whose label and description sit 7px further in than its side padding. */}
-              <GlowCard glow="foot" className="flex min-h-[19.8125rem] w-full min-w-0 flex-col px-6 py-8">
-                {/* Four across, the cards are narrowest between 1024px and 1150px: the label is a size smaller there so that it stays on one line and the four numerals share a baseline. */}
-                <p className="text-[1.25rem] leading-[1.4] tracking-[-0.04em] text-fg-80 lg:max-[72rem]:text-[1.125rem] lg:max-[72rem]:leading-[1.5556]">{card.label}</p>
+              {/* As tall as its content, with 20px all round. */}
+              <GlowCard glow="foot" className="flex w-full min-w-0 flex-col p-5">
+                <p className="text-base leading-[1.4] text-fg-80">{card.label}</p>
                 {/* The template sets these figures in a wide monospaced face. Ours has tabular figures that are narrower, so they are spaced out to the same pitch (about 0.69em a figure). */}
-                <p className="mt-6 text-numeral tracking-[0.08em] text-foil-numeral">
+                <p className="mt-4 text-numeral tracking-[0.08em] text-foil-numeral">
                   <CountUp value={card.value} suffix={unit} />
                   {word ? <span className="text-[0.5em]">{word}</span> : null}
                 </p>
-                <p className="mt-auto pt-6 text-fg-80">{card.description}</p>
+                <p className="mt-4 text-sm text-fg-80">{card.description}</p>
               </GlowCard>
             </RevealItem>
           );

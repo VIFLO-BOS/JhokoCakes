@@ -7,7 +7,7 @@ import { SectionHeader } from "@/components/noir/section-header";
 import { ProductCard } from "@/components/product/product-card";
 
 /**
- * Slot 2 of the home page: three large product cards under the beam of light.
+ * Slot 2 of the home page: four product cards in one row under the beam of light.
  * Renders nothing when there is nothing real to show.
  *
  * The beam is drawn here and not with the shared `Beam`: the template's is 725px wide along its
@@ -38,23 +38,19 @@ const BEAM: CSSProperties = {
   WebkitMaskComposite: "source-in",
 };
 
-/** The photograph is the card's width less its padding: 366px in a 430px card. Three across from 810px, where the template leaves its phone layout; below that the stacked card is at most 500px wide. */
-const CARD_SIZES = "(min-width: 1440px) 366px, (min-width: 810px) 30vw, (min-width: 540px) 500px, 92vw";
-
 /**
- * Below 810px the cards are stacked, as on the template's phone layout, in a centred column of at
- * most 500px: the template's stacked card is about 350px wide, and one stretched across a tablet
- * is far too large. One or two products keep the width they would have three across, centred.
+ * The columns of the shop's own grid: one, two from 480px, four from 1024px, so a card is the same
+ * size here as in the shop. Fewer than four products keep that width (276px), centred.
  */
-const STACKED = "max-w-[31.25rem]";
 const GRID = {
-  1: "min-[50.625rem]:max-w-[26.875rem] min-[50.625rem]:grid-cols-1",
-  2: "min-[50.625rem]:max-w-[54.375rem] min-[50.625rem]:grid-cols-2",
-  3: "min-[50.625rem]:max-w-none min-[50.625rem]:grid-cols-3",
+  1: "xs:max-w-[17.25rem]",
+  2: "xs:max-w-[35.5rem] xs:grid-cols-2",
+  3: "xs:grid-cols-2 lg:max-w-[53.75rem] lg:grid-cols-3",
+  4: "xs:grid-cols-2 lg:grid-cols-4",
 } as const;
 
 export function BestSellers({ text, products }: BestSellersProps) {
-  const shown = products.slice(0, 3);
+  const shown = products.slice(0, 4);
   if (shown.length === 0) return null;
 
   return (
@@ -64,14 +60,14 @@ export function BestSellers({ text, products }: BestSellersProps) {
         <StarField count={36} seed={21} twinkle glints={9} />
       </div>
 
-      {/* The tag sits 180px under the beam's top edge (80px on a phone); the cards 52px under the lead. */}
+      {/* The tag sits 180px under the beam's top edge (80px on a phone); the cards 40px under the lead. */}
       <div className="container-site relative pt-20 min-[50.625rem]:pt-[11.25rem]">
         <SectionHeader id="best-sellers-heading" tag={text.tag} title={text.title} lead={text.lead} className="lg:[&_h2]:max-w-[46rem]" />
 
-        <RevealGroup className={cn("mx-auto mt-[3.25rem] grid grid-cols-1 gap-2.5", STACKED, GRID[shown.length as 1 | 2 | 3])} delay={0.3} stagger={0.1}>
+        <RevealGroup className={cn("mx-auto mt-10 grid grid-cols-1 gap-3 xs:gap-4", GRID[shown.length as 1 | 2 | 3 | 4])} delay={0.3} stagger={0.1}>
           {shown.map((product) => (
             <RevealItem key={product.id} className="flex min-w-0">
-              <ProductCard product={product} size="large" headingLevel="h3" sizes={CARD_SIZES} className="w-full" />
+              <ProductCard product={product} headingLevel="h3" className="w-full" />
             </RevealItem>
           ))}
         </RevealGroup>

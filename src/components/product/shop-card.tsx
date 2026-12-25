@@ -17,7 +17,7 @@ import { cartTarget } from "@/components/product/card-styles";
  * It has two sizes, chosen by the caller with `size`:
  * - "compact" (the default), the card of the shop grids: a narrow mat, the photograph, the
  *   category, the name, a rule, the price and the cart control;
- * - "large", the card of the home page's best sellers row: padding, the photograph as a framed
+ * - "large", the card of the collection pages' featured row: padding, the photograph as a framed
  *   panel, a large name, the short description, then the same rule, price and cart control.
  *
  * The size is a prop and not a width rule because the two overlap: the home row gives a large card
@@ -42,12 +42,12 @@ export type ProductCardSize = "compact" | "large";
 
 /**
  * The large card's padding: 12px in the narrowest columns, 16px from 280px (the template's phone
- * card is 350px wide with 16px), then growing with the card to 32px at 430px (its desktop card).
+ * card is 350px wide with 16px), then growing a little with the card to 20px.
  */
-export const LARGE_CARD_PAD = "[--card-pad:0.75rem] p-[var(--card-pad)] @[17.5rem]/card:[--card-pad:clamp(1rem,calc(20cqw_-_3.375rem),2rem)]";
+export const LARGE_CARD_PAD = "[--card-pad:0.75rem] p-[var(--card-pad)] @[17.5rem]/card:[--card-pad:clamp(1rem,calc(20cqw_-_3.375rem),1.25rem)]";
 
-/** The large card's name: 28px from 350px wide, as the template's card title is, easing to 22px in a narrower column. */
-export const LARGE_CARD_NAME = "text-[length:clamp(1.375rem,8cqw,1.75rem)] leading-[1.1]";
+/** The large card's name: 22px from 315px wide, easing to 18px in a narrower column. */
+export const LARGE_CARD_NAME = "text-[length:clamp(1.125rem,7cqw,1.375rem)] leading-[1.2]";
 
 function badgeFor(product: ProductCardData): string | null {
   if (product.soldOut) return "Sold out";
@@ -60,7 +60,7 @@ function badgeFor(product: ProductCardData): string | null {
 
 type Props = {
   product: ProductCardData;
-  /** "compact" for grids of products (the default); "large" for a feature row such as the home page's best sellers. */
+  /** "compact" for grids of products (the default); "large" for a feature row such as a collection page's. */
   size?: ProductCardSize;
   sizes?: string;
   /** Load the image eagerly. Use for the first row above the fold only. */
@@ -89,11 +89,11 @@ export function ShopCard({ product, size = "compact", sizes = CARD_SIZES, priori
           large ? LARGE_CARD_PAD : "p-2",
         )}
       >
-        {/* The photograph, 3:2 at every size. Its ::after is an inset hairline, so a pale photograph keeps a crisp edge. */}
+        {/* The photograph, 3:2 in the compact card and 16:9 in the large one. Its ::after is an inset hairline, so a pale photograph keeps a crisp edge. */}
         <div
           className={cn(
-            "relative isolate aspect-[3/2] overflow-hidden bg-noir-sunken after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]",
-            large ? "rounded-xl" : "rounded-lg",
+            "relative isolate overflow-hidden bg-noir-sunken after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]",
+            large ? "aspect-[16/9] rounded-lg" : "aspect-[3/2] rounded-lg",
           )}
         >
           {image ? (
@@ -128,7 +128,7 @@ export function ShopCard({ product, size = "compact", sizes = CARD_SIZES, priori
           ) : null}
         </div>
 
-        <div className={cn("flex flex-1 flex-col", large ? "pt-5 @[17.5rem]/card:pt-6 @[21.875rem]/card:pt-8" : "px-1 pt-3 pb-1 @[17.5rem]/card:px-2 @[17.5rem]/card:pt-4 @[17.5rem]/card:pb-2")}>
+        <div className={cn("flex flex-1 flex-col", large ? "pt-4 @[17.5rem]/card:pt-5 @[21.875rem]/card:pt-6" : "px-1 pt-3 pb-1 @[17.5rem]/card:px-2 @[17.5rem]/card:pt-4 @[17.5rem]/card:pb-2")}>
           {/* The template's large card has no line above its title, so the category shows in the compact card only. */}
           {large ? null : <p className="truncate text-sm leading-[1.3] tracking-[-0.02em] text-fg-60">{product.categoryName}</p>}
 
@@ -136,7 +136,7 @@ export function ShopCard({ product, size = "compact", sizes = CARD_SIZES, priori
           <Heading
             className={cn(
               "line-clamp-2 font-display font-medium tracking-[-0.03em] break-anywhere text-fg",
-              large ? cn(LARGE_CARD_NAME, "text-balance") : "mt-1 text-[1.0625rem] leading-[1.2] @[17.5rem]/card:text-[1.25rem]",
+              large ? cn(LARGE_CARD_NAME, "text-balance") : "mt-1 text-base leading-[1.25] @[17.5rem]/card:text-[1.0625rem]",
             )}
           >
             {/* The link's ::after covers the card. Its focus ring is drawn there too, around the whole card, in the page's own ring colour. */}
@@ -173,22 +173,22 @@ export function ShopCard({ product, size = "compact", sizes = CARD_SIZES, priori
 
           {/* Large card only: the short description, two lines at most (three in a column under 280px, where two would cut it short). It sits 24px under the name, or lower when a neighbour's name runs to two lines, so the descriptions of a row end level. */}
           {description ? (
-            <div className="mt-auto pt-4 @[17.5rem]/card:pt-5 @[21.875rem]/card:pt-6">
-              <p className="line-clamp-3 text-base leading-[1.4] tracking-[-0.02em] text-fg-60 @[17.5rem]/card:line-clamp-2">{description}</p>
+            <div className="mt-auto pt-3 @[17.5rem]/card:pt-3.5 @[21.875rem]/card:pt-4">
+              <p className="line-clamp-3 text-[0.9375rem] leading-[1.5] tracking-[-0.01em] text-fg-60 @[17.5rem]/card:line-clamp-2">{description}</p>
             </div>
           ) : null}
 
           {/* In the large card the description above takes the spare height; without one, and in the compact card, this block does. */}
-          <div className={cn(!description && "mt-auto", large ? "pt-4 @[17.5rem]/card:pt-5 @[21.875rem]/card:pt-6" : "pt-3 @[17.5rem]/card:pt-4")}>
+          <div className={cn(!description && "mt-auto", large ? "pt-4 @[21.875rem]/card:pt-5" : "pt-3 @[17.5rem]/card:pt-4")}>
             <span aria-hidden className="rule-fade-start block" />
-            <div className={cn("flex justify-between", large ? "mt-4 items-center gap-3 @[21.875rem]/card:mt-5 @[21.875rem]/card:gap-4" : "mt-3 items-end gap-2")}>
+            <div className={cn("flex justify-between", large ? "mt-4 items-center gap-3 @[21.875rem]/card:gap-4" : "mt-3 items-end gap-2")}>
               {/* "From" sits over the figure in the compact card and beside it in the large one (over it again when a long figure needs the room). */}
               <p className={cn("flex min-w-0", large ? "flex-row flex-wrap items-baseline gap-x-2" : "flex-col")}>
-                {ranged ? <span className={cn("text-fg-60", large ? "text-base tracking-[-0.02em]" : "text-sm leading-[1.3] tracking-normal")}>From </span> : null}
+                {ranged ? <span className={cn("text-fg-60", large ? "text-sm tracking-[-0.01em]" : "text-sm leading-[1.3] tracking-normal")}>From </span> : null}
                 <span
                   className={cn(
                     "price-figures break-anywhere",
-                    large ? "text-xl leading-[1.2] @[21.875rem]/card:text-2xl @[21.875rem]/card:leading-[1.2]" : "text-lg leading-[1.2] @[17.5rem]/card:text-xl @[17.5rem]/card:leading-[1.2]",
+                    large ? "text-lg leading-[1.2] @[21.875rem]/card:text-xl @[21.875rem]/card:leading-[1.2]" : "text-base leading-[1.2] @[17.5rem]/card:text-lg @[17.5rem]/card:leading-[1.2]",
                     unavailable ? "text-fg-60" : "text-foil",
                   )}
                 >

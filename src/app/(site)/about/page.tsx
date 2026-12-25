@@ -43,7 +43,7 @@ export default async function AboutPage() {
         <Reveal onLoad delay={0.5} className="container-site-narrow pt-14 min-[50.625rem]:pt-20">
           {/* 3:2 is the shape of the shop's photographs, so a phone shows the whole picture; a wide screen trims it to a band. */}
           <div className="relative aspect-[3/2] w-full overflow-hidden rounded-2xl border border-hair-10 bg-noir-sunken min-[50.625rem]:aspect-[2/1]">
-            <MediaImg image={about.image} fill priority sizes="(min-width: 1440px) 1092px, (min-width: 810px) 92vw, 94vw" />
+            <MediaImg image={about.image} fill priority sizes="(min-width: 1080px) 960px, (min-width: 810px) 92vw, 94vw" />
           </div>
         </Reveal>
       ) : null}

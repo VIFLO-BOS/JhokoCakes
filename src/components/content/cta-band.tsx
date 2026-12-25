@@ -17,7 +17,7 @@ type CtaLink = { href: string; label: string };
 export function CtaBand({ id, heading, body, primary, secondary = [], className }: { id: string; heading: string; body: string; primary: CtaLink; secondary?: CtaLink[]; className?: string }) {
   return (
     <section aria-labelledby={id} className={cn("container-site pt-[5.35rem] min-[50.625rem]:pt-[7.5rem]", className)}>
-      <div className="closing-bg grain relative flex min-h-[26rem] flex-col items-center justify-center overflow-clip rounded-2xl border border-hair-12 px-4 py-11 text-center min-[50.625rem]:min-h-[28rem] md:px-8">
+      <div className="closing-bg grain relative flex min-h-[20rem] flex-col items-center justify-center overflow-clip rounded-2xl border border-hair-12 px-4 py-10 text-center md:px-8">
         <StarField count={16} seed={23} twinkle glints={7} />
         <div className="relative flex w-full min-w-0 flex-col items-center">
           {/* The sizes are the home page's closing heading: 24px on a phone, 32px from 640px, a full section heading from 810px. */}
@@ -25,10 +25,10 @@ export function CtaBand({ id, heading, body, primary, secondary = [], className 
             as="h2"
             id={id}
             text={heading}
-            className="max-w-[45rem] font-display text-[1.5rem] leading-[1.25] font-medium tracking-[-0.03em] text-balance break-anywhere text-fg sm:text-[2rem] min-[50.625rem]:max-w-[11em] min-[50.625rem]:text-section"
+            className="max-w-[45rem] font-display text-[1.375rem] leading-[1.25] font-medium tracking-[-0.025em] text-balance break-anywhere text-fg sm:text-[1.75rem] min-[50.625rem]:max-w-[11em] min-[50.625rem]:text-section"
           />
-          <BlurText as="p" text={body} delay={0.2} className="mt-8 max-w-[36rem] text-lead leading-[1.2] font-medium text-fg-80 min-[50.625rem]:mt-10" />
-          <Reveal className="mt-12 flex w-full justify-center min-[50.625rem]:mt-15">
+          <BlurText as="p" text={body} delay={0.2} className="mt-5 max-w-[36rem] text-lead leading-[1.45] font-medium text-fg-80" />
+          <Reveal className="mt-8 flex w-full justify-center">
             <PillLink href={primary.href} full={false} className="w-full sm:w-auto">
               {primary.label}
             </PillLink>

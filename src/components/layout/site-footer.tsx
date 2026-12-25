@@ -104,7 +104,7 @@ export async function SiteFooter() {
   const contactIcon = "size-4 shrink-0 text-gold-bright";
 
   return (
-    <footer className="relative isolate overflow-clip bg-noir pt-[3.75rem] leading-[1.4] tracking-[-0.02em] text-fg-80 md:pt-20 [&_:focus-visible]:outline-gold-bright">
+    <footer className="relative isolate overflow-clip bg-noir pt-[3.75rem] text-sm leading-[1.5] tracking-[-0.01em] text-fg-80 md:pt-20 [&_:focus-visible]:outline-gold-bright">
       {/* A warm lift rising from the foot of the page; the curtain bands only show where it lights them. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(58%_64%_at_50%_100%,rgb(233_169_60/0.17),rgb(233_169_60/0.05)_52%,transparent_80%)]" />
 
@@ -112,9 +112,7 @@ export async function SiteFooter() {
         <div className={cn("flex flex-col gap-14", wide ? "xl:flex-row xl:justify-between xl:gap-16" : "lg:flex-row lg:justify-between lg:gap-16")}>
           <Reveal y={30} delay={0.15} className="w-full max-w-[25rem]">
             <Link href="/" aria-label="Jhoko Cakes home" className="inline-flex min-h-11 items-center rounded-[4px]">
-              {/* The full name needs 258px: below 320px the lockup is "Jhoko" alone. */}
-              <Logo size="lg" tone="light" gilt cakes={false} className="2xs:hidden" />
-              <Logo size="lg" tone="light" gilt cakes className="hidden 2xs:inline-flex" />
+              <Logo size="md" tone="light" gilt cakes />
             </Link>
 
             {footer.blurb ? <p className="mt-5 max-w-[25rem] text-fg-60">{footer.blurb}</p> : null}
@@ -165,7 +163,7 @@ export async function SiteFooter() {
 
             {showNewsletter ? (
               <section aria-labelledby="footer-newsletter" className="mt-10 max-w-[25rem]">
-                <h2 id="footer-newsletter" className="font-display text-xl leading-none font-normal tracking-[-0.02em] text-fg-80 md:text-2xl">
+                <h2 id="footer-newsletter" className="font-display text-[0.9375rem] leading-none font-medium tracking-[-0.01em] text-fg">
                   {newsletterTitle}
                 </h2>
                 {newsletterBody ? <p className="mt-3 text-fg-60">{newsletterBody}</p> : null}
@@ -187,9 +185,9 @@ export async function SiteFooter() {
             >
               {columns.map((column) => (
                 <div key={column.title} className="min-w-0">
-                  <h2 className="font-display text-xl leading-none font-normal tracking-[-0.02em] text-fg-80 md:text-2xl">{column.title}</h2>
-                  {/* 44px rows; the text of the first link starts 12px under the title, as in the template. */}
-                  <ul className="mt-1.5 flex flex-col md:mt-0.5">
+                  <h2 className="font-display text-[0.9375rem] leading-none font-medium tracking-[-0.01em] text-fg">{column.title}</h2>
+                  {/* 44px rows, so each link is an easy target. */}
+                  <ul className="mt-2 flex flex-col">
                     {column.links.map((link) => (
                       <li key={link.href}>
                         {link.external ? (
@@ -197,14 +195,14 @@ export async function SiteFooter() {
                             href={link.href}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-11 min-w-11 items-center rounded-[4px] text-fg-60 transition-colors duration-200 hover:text-gold-bright md:text-xl md:tracking-[-0.04em]"
+                            className="inline-flex min-h-11 min-w-11 items-center rounded-[4px] text-fg-60 transition-colors duration-200 hover:text-gold-bright"
                           >
                             {link.label}
                           </a>
                         ) : (
                           <Link
                             href={link.href}
-                            className="inline-flex min-h-11 min-w-11 items-center rounded-[4px] text-fg-60 transition-colors duration-200 hover:text-gold-bright md:text-xl md:tracking-[-0.04em]"
+                            className="inline-flex min-h-11 min-w-11 items-center rounded-[4px] text-fg-60 transition-colors duration-200 hover:text-gold-bright"
                           >
                             {link.label}
                           </Link>

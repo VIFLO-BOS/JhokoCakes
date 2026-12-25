@@ -210,8 +210,8 @@ export default async function HomePage() {
   }));
   const strip: CategoryLink[] = categories.map(({ id, slug, name, href, glyph }) => ({ id, slug, name, href, glyph }));
 
-  // Slot 2: the first three products staff marked as best sellers, topped up with the most ordered.
-  const bestSellers: ProductCardData[] = uniqueById([...bestsellerPage.items, ...popularPage.items]).slice(0, 3);
+  // Slot 2: the first four products staff marked as best sellers, topped up with the most ordered.
+  const bestSellers: ProductCardData[] = uniqueById([...bestsellerPage.items, ...popularPage.items]).slice(0, 4);
 
   // Slot 1: the hero carousel, the photographs of twelve different products, best sellers first.
   const fan = uniqueById([...bestsellerPage.items, ...popularPage.items])
@@ -252,8 +252,8 @@ export default async function HomePage() {
   // The count of pickup points stands in when one of the four is missing.
   if (numberCards.length < 4 && pickupPoints.length >= 1) numberCards.push({ key: "pickup", value: pickupPoints.length, suffix: "", ...NUMBERS_COPY.cards.pickup });
 
-  // Slot 7: five photographs fill the bento (two wide, three narrow); with fewer, three, two or one.
-  const galleryCount = gallery.length >= 5 ? 5 : gallery.length >= 3 ? 3 : gallery.length;
+  // Slot 7: six photographs fill two even rows; five are two wide and three narrow; with fewer, three, two or one.
+  const galleryCount = gallery.length >= 5 ? Math.min(gallery.length, 6) : gallery.length >= 3 ? 3 : gallery.length;
   const galleryCards: GalleryCard[] = gallery.slice(0, galleryCount).map((item) => ({
     id: item.id,
     image: item.image,

@@ -9,7 +9,7 @@ import type { AvailabilityTone } from "@/components/product/availability";
 /** Small pieces of the product page that read the visitor's state from `ProductBuyProvider`. */
 
 /** The page's one large figure: 28px on a phone, 32px beside the gallery, 40px at full width. Gradient gold, as prices are on the cards. */
-const FIGURE = "text-foil text-[1.75rem] leading-[1.1] whitespace-nowrap min-[50.625rem]:text-[2rem] min-[90rem]:text-[2.5rem]";
+const FIGURE = "text-foil text-2xl leading-[1.1] whitespace-nowrap min-[50.625rem]:text-[1.75rem] min-[90rem]:text-[2rem]";
 
 /** The price of the configuration as it stands. A preview: the server prices the line when it is added. */
 export function BuyPrice() {

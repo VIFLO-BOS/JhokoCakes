@@ -169,7 +169,7 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                         aria-current={active ? "page" : undefined}
                         style={HALO_LINK}
                         className={cn(
-                          "relative inline-flex h-11 items-center rounded-full px-3 text-base font-normal tracking-[-0.02em] whitespace-nowrap transition-colors duration-200",
+                          "relative inline-flex h-11 items-center rounded-full px-3 text-sm font-normal tracking-[-0.01em] whitespace-nowrap transition-colors duration-200",
                           // 60% white as in the template while the links lie on the dark hero (from 1280px, at the top of the page); 80% below that, where the first two lie on the orb.
                           // Once the page scrolls they are full white: over a white photograph nothing dimmer reaches 4.5:1 through glass this light.
                           active ? "text-fg" : compact ? "text-fg hover:text-gold-bright" : "text-fg-80 hover:text-gold-bright xl:text-fg-60 xl:hover:text-gold-bright",
@@ -211,7 +211,7 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                 )}
               >
                 <ShoppingBag aria-hidden="true" className="size-5 shrink-0 lg:size-[1.125rem]" strokeWidth={1.5} />
-                <span className="label-roll hidden text-base leading-[1.2] font-medium tracking-[-0.04em] lg:inline-grid">
+                <span className="label-roll hidden text-sm leading-[1.2] font-medium tracking-[-0.01em] lg:inline-grid">
                   <span>Cart</span>
                   <span aria-hidden="true">Cart</span>
                 </span>
@@ -263,7 +263,7 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                               aria-current={active ? "page" : undefined}
                               onClick={() => setMenuOpen(false)}
                               className={cn(
-                                "flex min-h-14 items-center gap-3 rounded-xl px-2 py-2 font-display text-2xl leading-[1.1] font-medium tracking-[-0.03em] transition-colors duration-200 2xs:text-[1.75rem]",
+                                "flex min-h-12 items-center gap-3 rounded-xl px-2 py-2 font-display text-xl leading-[1.15] font-medium tracking-[-0.02em] transition-colors duration-200 2xs:text-[1.375rem]",
                                 active ? "text-fg" : "text-fg-80 hover:text-fg",
                               )}
                             >
@@ -287,7 +287,7 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                             href={item.href}
                             aria-current={pathname === item.href ? "page" : undefined}
                             onClick={() => setMenuOpen(false)}
-                            className="flex min-h-12 items-center rounded-xl px-2 py-2 text-base tracking-[-0.02em] text-fg-60 transition-colors duration-200 hover:text-gold-bright aria-[current=page]:text-fg"
+                            className="flex min-h-11 items-center rounded-xl px-2 py-2 text-[0.9375rem] tracking-[-0.01em] text-fg-60 transition-colors duration-200 hover:text-gold-bright aria-[current=page]:text-fg"
                           >
                             {item.label}
                           </Link>

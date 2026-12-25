@@ -22,9 +22,8 @@ export function FaqRows({ items, defaultOpenId, headingLevel = "h3" }: { items: 
         >
           <Accordion.Header asChild>
             <Heading className="flex">
-              {/* From 360px a one-line row is 88px tall, as in the template: 1px border, 29.8px padding and a 26.4px line.
-                  The line stays at 1.1 (the template sets it solid) so the descenders of a two-line question clear the next line; the padding gives the 2.4px back. */}
-              <Accordion.Trigger className="group flex min-h-11 w-full min-w-0 items-center justify-between gap-4 rounded-2xl p-4 text-left font-display text-[1.125rem] leading-[1.1] font-normal tracking-normal text-fg-80 2xs:p-6 2xs:text-[1.25rem] min-[22.5rem]:px-8 min-[22.5rem]:py-[29.8px] min-[22.5rem]:text-[1.5rem]">
+              {/* From 360px a one-line row is about 64px tall: 1px border, 20px padding and a 22.5px line. */}
+              <Accordion.Trigger className="group flex min-h-11 w-full min-w-0 items-center justify-between gap-4 rounded-2xl p-4 text-left font-display text-base leading-[1.25] font-normal tracking-[-0.01em] text-fg-80 2xs:p-5 2xs:text-[1.0625rem] min-[22.5rem]:px-6 min-[22.5rem]:text-lg">
                 <span className="min-w-0 break-anywhere">{item.question}</span>
                 {/* Plus that becomes a minus: the upright bar shrinks away when the row opens. */}
                 <span aria-hidden="true" className="relative grid size-3.5 shrink-0 place-items-center text-fg-80">
@@ -34,10 +33,9 @@ export function FaqRows({ items, defaultOpenId, headingLevel = "h3" }: { items: 
               </Accordion.Trigger>
             </Heading>
           </Accordion.Header>
-          {/* The pull-up from 320px leaves 16px (24px from 360px, as in the template) between question and answer. It is on the clipping box itself, so no text is cut. */}
-          {/* From 360px the question's padding is 29.8px, so 6px is taken back there. */}
-          <Accordion.Content className="faq-content 2xs:-mt-2 min-[22.5rem]:-mt-[6px]">
-            <Paragraphs text={item.answer} className="px-4 pb-4 text-base leading-[1.4] text-fg-60 2xs:px-6 2xs:pb-6 min-[22.5rem]:px-8 min-[22.5rem]:pb-8" />
+          {/* The pull-up from 320px leaves 12px between question and answer. It is on the clipping box itself, so no text is cut. */}
+          <Accordion.Content className="faq-content 2xs:-mt-2">
+            <Paragraphs text={item.answer} className="px-4 pb-4 text-[0.9375rem] leading-[1.55] text-fg-60 2xs:px-5 2xs:pb-5 min-[22.5rem]:px-6 min-[22.5rem]:pb-6" />
           </Accordion.Content>
         </Accordion.Item>
       ))}

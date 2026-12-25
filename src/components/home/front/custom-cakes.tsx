@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { CustomCakesDecor } from "@/components/home/front/custom-cakes-decor";
 import type { CustomCakesProps } from "@/components/home/front/types";
 import { BlurText, Reveal } from "@/components/motion/reveal";
@@ -12,23 +11,17 @@ const BLUR_LEAD_MAX_WORDS = 30;
  * Slot 5 of the home page: the custom-cake panel (the template's "More content, less chaos").
  * One bordered panel with the curtain streaks and, from 768px, the bright band down its right
  * edge. Left: a two-line heading (the second line dimmer), the lead, and the button low in the
- * column. Right: the three steps as cards.
- *
- * From 810px (where the template's layouts change) the panel is two columns and the cards are
- * sticky: they stack like a deck as the page scrolls. The first holds 20px from the top of the
- * screen, the second 40px, and the third slides up over both. Those are the template's own
- * offsets. The three cards share one height, so the last one covers the two it slides over.
- * Below 810px they are a plain column (from 768px the panel keeps 48px free at the right, so the
- * cards end where the band begins, as they do on a wide screen). Sticky needs every ancestor up
- * to the page to be free of `overflow: hidden`, so the section only clips sideways.
+ * column. Right: the three steps as short rows, the number beside the text, so the panel is no
+ * taller than the steps need. From 810px (where the template's layouts change) the two stand side
+ * by side; below that the steps follow the button. From 768px the panel keeps the band free.
  */
 export function CustomCakes({ title, titleDim, lead, cta, steps }: CustomCakesProps) {
-  const leadClasses = "mt-4 max-w-[24rem] text-fg-80 min-[50.625rem]:mt-10";
+  const leadClasses = "mt-4 max-w-[24rem] text-fg-80 ";
   return (
     <section id="custom-cakes" aria-labelledby="custom-cakes-heading" className="relative overflow-x-clip pt-[3.875rem] min-[50.625rem]:pt-25">
       <CustomCakesDecor />
       <Reveal delay={0.3} amount={0.2} className="container-site-narrow relative">
-        <div className="panel-bg relative rounded-2xl border border-hair-12 p-3 2xs:p-4 md:pr-12 min-[50.625rem]:grid min-[50.625rem]:grid-cols-[minmax(0,1fr)_19.875rem] min-[50.625rem]:gap-8 min-[50.625rem]:p-8 min-[50.625rem]:pr-12 min-[67.5rem]:gap-12 min-[67.5rem]:p-12">
+        <div className="panel-bg relative rounded-2xl border border-hair-12 p-3 2xs:p-4 md:pr-16 min-[50.625rem]:grid min-[50.625rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] min-[50.625rem]:gap-8 min-[50.625rem]:p-6 min-[50.625rem]:pr-[4.5rem] min-[67.5rem]:gap-10">
           {/* The light the bright band throws to its left, in two steps like the folds of a curtain. Only where the band is drawn (from 768px). */}
           <div
             aria-hidden="true"
@@ -36,7 +29,7 @@ export function CustomCakes({ title, titleDim, lead, cta, steps }: CustomCakesPr
           />
           <StarField count={16} seed={5} twinkle glints={5} />
 
-          <div className="relative flex min-w-0 flex-col py-6 min-[50.625rem]:justify-between min-[50.625rem]:py-[4.1875rem]">
+          <div className="relative flex min-w-0 flex-col py-4 min-[50.625rem]:justify-between min-[50.625rem]:p-3">
             <div>
               <h3 id="custom-cakes-heading" className="text-panel">
                 <BlurText text={title} className="block text-fg" />
@@ -49,31 +42,30 @@ export function CustomCakes({ title, titleDim, lead, cta, steps }: CustomCakesPr
               </h3>
               {lead.trim().split(/\s+/).length <= BLUR_LEAD_MAX_WORDS ? <BlurText as="p" text={lead} delay={0.1} className={leadClasses} /> : <p className={leadClasses}>{lead}</p>}
             </div>
-            <Reveal y={30} className="mt-16 flex w-full xs:w-auto min-[50.625rem]:mt-10">
+            <Reveal y={30} className="mt-8 flex w-full xs:w-auto">
               <PillLink href={cta.href}>{cta.label}</PillLink>
             </Reveal>
           </div>
 
-          {/* Equal rows: every card is as tall as the tallest. */}
-          <ol className="relative mt-9 grid min-w-0 auto-rows-fr grid-cols-1 gap-2.5 pb-[1.375rem] min-[50.625rem]:mt-0 min-[50.625rem]:pb-0">
+          {/* Side by side with the heading, every row is as tall as the tallest. */}
+          <ol className="relative mt-4 grid min-w-0 grid-cols-1 gap-2.5 min-[50.625rem]:mt-0 min-[50.625rem]:auto-rows-fr">
             {steps.map((step, index) => (
               <li
                 key={step.title}
-                // The last card has no offset: it never holds, it only slides over the two before it.
-                style={{ "--stick": index === steps.length - 1 ? "0px" : `${(index + 1) * 20}px` } as CSSProperties}
-                className="relative z-[1] rounded-[0.625rem] border border-hair-05 bg-noir-sunken bg-[radial-gradient(72%_58%_at_6%_0%,rgb(var(--glow)/0.4),rgb(var(--glow)/0.12)_45%,transparent_72%)] p-5 min-[50.625rem]:sticky min-[50.625rem]:top-(--stick)"
+                className="flex items-start gap-3.5 rounded-[0.625rem] border border-hair-05 bg-noir-sunken bg-[radial-gradient(72%_58%_at_6%_0%,rgb(var(--glow)/0.4),rgb(var(--glow)/0.12)_45%,transparent_72%)] p-4"
               >
                 <span
                   aria-hidden="true"
-                  className="grid size-6 place-items-center rounded-full bg-[linear-gradient(180deg,var(--color-gold-hi)_0%,var(--color-gold-bright)_34%,var(--color-gold)_62%,var(--color-gold-shade)_100%)] font-display text-sm leading-none font-semibold text-gold-ink"
+                  className="grid size-6 shrink-0 place-items-center rounded-full bg-[linear-gradient(180deg,var(--color-gold-hi)_0%,var(--color-gold-bright)_34%,var(--color-gold)_62%,var(--color-gold-shade)_100%)] font-display text-sm leading-none font-semibold text-gold-ink"
                 >
                   {index + 1}
                 </span>
-                <div aria-hidden="true" className="rule-fade-start mt-[1.875rem] w-[86.7%]" />
-                <h4 className="text-item-title mt-9 text-fg">
-                  <BlurText text={step.title} unit="char" />
-                </h4>
-                <BlurText as="p" text={step.text} delay={0.1} className="mt-5 text-fg-80" />
+                <div className="min-w-0">
+                  <h4 className="text-item-title text-fg">
+                    <BlurText text={step.title} unit="char" />
+                  </h4>
+                  <BlurText as="p" text={step.text} delay={0.1} className="mt-1.5 text-fg-80" />
+                </div>
               </li>
             ))}
           </ol>

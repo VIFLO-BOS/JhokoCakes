@@ -17,8 +17,8 @@ export function Reviews({ text, testimonials, rating, ratingLabels, noRating }: 
   const rated = rating.count > 0;
 
   const stats = (
-    // 24px of padding as the template; 16px while the three cards share a tablet's width.
-    <div className="flex min-h-[23.75rem] min-w-0 flex-col card-noir border-hair-16 p-4 2xs:p-6 min-[50.625rem]:p-4 min-[67.5rem]:p-6">
+    // 20px of padding; 16px on the narrowest phones and while the three cards share a tablet's width.
+    <div className="flex min-h-[18rem] min-w-0 flex-col card-noir border-hair-16 p-4 2xs:p-5 min-[50.625rem]:p-4 min-[67.5rem]:p-5">
       {rated ? (
         <>
           <StatTile icon={Star}>
@@ -39,7 +39,7 @@ export function Reviews({ text, testimonials, rating, ratingLabels, noRating }: 
         // No reviews yet: the two tiles say so. No figure is shown.
         <>
           <StatTile icon={Star}>
-            <p className="font-display text-2xl leading-[1.15] font-medium tracking-[-0.03em] text-balance min-[22.5rem]:text-[1.75rem] min-[50.625rem]:text-2xl min-[67.5rem]:text-[1.75rem] xl:text-[2rem]">
+            <p className="font-display text-xl leading-[1.2] font-medium tracking-[-0.02em] text-balance min-[67.5rem]:text-2xl">
               <BlurText text={noRating.title} unit="block" delay={TEXT_DELAY} className="text-gilt" />
             </p>
           </StatTile>
@@ -60,8 +60,8 @@ export function Reviews({ text, testimonials, rating, ratingLabels, noRating }: 
   );
 }
 
-/** The template's stat figure: 60px on a wide screen, stepping down at the template's own widths (1440, 1080, 810) to 32px on a phone. */
-const STAT_FIGURE = "font-display text-[2rem] leading-[1.2] font-medium min-[50.625rem]:text-[2.375rem] min-[67.5rem]:text-[3rem] min-[90rem]:text-[3.75rem]";
+/** The stat figure: 40px on a wide screen, stepping down at 1440, 1080 and 810px to 28px on a phone. */
+const STAT_FIGURE = "font-display text-[1.75rem] leading-[1.2] font-medium tracking-[-0.02em] min-[50.625rem]:text-[2rem] min-[67.5rem]:text-[2.25rem] min-[90rem]:text-[2.5rem]";
 
 /** The three cards fade in half a second after they come into view (see `ReviewsSwitcher`): the tile text sharpens once they show. */
 const TEXT_DELAY = 0.6;
@@ -69,10 +69,10 @@ const TEXT_DELAY = 0.6;
 /** One of the two tiles in the figures card: text at the left, a round icon at the right. */
 function StatTile({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
   return (
-    // The text is inset 36px and the disc is 48px, as the template; both are smaller on a narrow phone and while the three cards share a tablet's width.
-    <div className="flex min-h-[8.8125rem] flex-1 items-center justify-between gap-3 rounded-lg bg-noir-tile px-4 py-[1.125rem] min-[22.5rem]:gap-4 min-[22.5rem]:px-9 min-[50.625rem]:gap-3 min-[50.625rem]:px-4 min-[67.5rem]:gap-4 min-[67.5rem]:px-9">
+    // The text is inset 20px and the disc is 40px; the inset is smaller on a narrow phone and while the three cards share a tablet's width.
+    <div className="flex min-h-[6.5rem] flex-1 items-center justify-between gap-3 rounded-lg bg-noir-tile px-4 py-4 min-[22.5rem]:gap-4 min-[22.5rem]:px-5 min-[50.625rem]:gap-3 min-[50.625rem]:px-4 min-[67.5rem]:gap-4 min-[67.5rem]:px-5">
       <div className="min-w-0">{children}</div>
-      <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-noir text-fg min-[22.5rem]:size-12 min-[50.625rem]:size-10 min-[67.5rem]:size-12">
+      <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-noir text-fg">
         <Icon className="size-5" strokeWidth={1.5} />
       </span>
     </div>
@@ -82,7 +82,7 @@ function StatTile({ icon: Icon, children }: { icon: LucideIcon; children: ReactN
 /** The hairline between the two tiles: gold at the left, gone by the right. */
 function TileRule() {
   return (
-    <div aria-hidden="true" className="flex h-12 shrink-0 items-center px-1">
+    <div aria-hidden="true" className="flex h-6 shrink-0 items-center px-1">
       <div className="w-full rule-fade-start" />
     </div>
   );

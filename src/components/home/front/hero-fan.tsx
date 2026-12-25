@@ -72,7 +72,11 @@ const roundButton =
 
 export function HeroFan({ photos }: { photos: FanPhoto[] }) {
   const turn = useMotionValue(0);
-  const reduce = useReducedMotion();
+  // The server cannot know the visitor's motion setting, so it is read only once the page is running:
+  // read any earlier, the pause button is drawn one way by the server and another by the browser.
+  const prefersReduced = useReducedMotion();
+  const [ready, setReady] = useState(false);
+  const reduce = ready && prefersReduced === true;
   const wrapRef = useRef<HTMLDivElement>(null);
   const inView = useInView(wrapRef, { amount: 0.2 });
   const target = useRef(0);
@@ -87,8 +91,8 @@ export function HeroFan({ photos }: { photos: FanPhoto[] }) {
   /** Counts every move, so the timer starts its wait again after a turn by hand. */
   const [moves, setMoves] = useState(0);
 
-  const paused = userPaused ?? reduce === true;
-  const running = !paused && !hovered && !focused && !dragging && inView && pageVisible;
+  const paused = userPaused ?? reduce;
+  const running = ready && !paused && !hovered && !focused && !dragging && inView && pageVisible;
 
   // The list repeats until the ring is full enough for its ends to meet out of sight.
   const ring = photos.length >= 3 ? Array.from({ length: Math.max(1, Math.ceil(MIN_PANELS / photos.length)) }, () => photos).flat() : [];
@@ -106,6 +110,7 @@ export function HeroFan({ photos }: { photos: FanPhoto[] }) {
   useEffect(() => {
     const sync = () => setPageVisible(document.visibilityState === "visible");
     sync();
+    setReady(true);
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
