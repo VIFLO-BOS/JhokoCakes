@@ -29,20 +29,21 @@ import symbol48 from "./assets/symbol-48.png";
 const LOGO_SOURCES = [logo136, logo272, logo408, logo680]
   .map((file) => `${file.src} ${file.width}w`)
   .join(", ");
+  
 const LOGO_RATIO = logo680.width / logo680.height;
 
 type LogoSize = "nav" | "sm" | "md" | "lg";
 
 /**
- * Heights only: the width follows. `nav` is the site navigation's bar less 6px above and below, so
- * the logo grows with the bar and can never push it taller. `px` is the tallest it gets, which
- * tells the browser which file to fetch.
+ * Heights only: the width follows. `nav` is four ninths of the site navigation's bar (32px in the
+ * 72px bar) and never under 28px, where "cakes & more" stops being readable, so it can never push
+ * the bar taller. `px` is the tallest it gets, which tells the browser which file to fetch.
  */
 const SIZES: Record<LogoSize, { box: string; px: number }> = {
-  nav: { box: "h-[calc(var(--nav-pill)-0.75rem)]", px: 60 },
-  sm: { box: "h-11", px: 44 },
+  nav: { box: "h-[max(1.75rem,calc(var(--nav-pill)*0.4445))]", px: 32 },
+  sm: { box: "h-8", px: 32 },
   md: { box: "h-14", px: 56 },
-  lg: { box: "h-24", px: 96 },
+  lg: { box: "h-10", px: 40 },
 };
 
 /** The full logo. Its width is set by its height, so it keeps its shape everywhere. */

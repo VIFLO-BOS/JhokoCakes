@@ -58,6 +58,11 @@ const config: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
+        // The hero's film. Its name changes when the film does, so browsers may keep it.
+        source: "/hero/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         source: "/(admin|account|checkout|cart|pay|quote|track-order|order-confirmation)/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },

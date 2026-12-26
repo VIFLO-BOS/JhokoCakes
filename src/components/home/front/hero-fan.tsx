@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type MouseEvent, type PointerEvent } from "react";
 import { MediaImg } from "@/components/brand/media-image";
+import { setHeroPaused, useHeroPaused } from "@/components/home/front/hero-paused";
 import type { MediaImage } from "@/modules/catalog/types";
 
 /**
@@ -13,7 +14,7 @@ import type { MediaImage } from "@/modules/catalog/types";
  * until the outermost are cut by the screen edges. On a phone the same ring shows its middle three.
  *
  * The ring turns one photograph every few seconds, without end. Previous and next buttons turn it
- * by hand, a pause button stops it, and it can be dragged or swiped. It waits while the pointer is
+ * by hand, a pause button stops it (and the film behind the hero), and it can be dragged or swiped. It waits while the pointer is
  * over it, while keyboard focus is in its controls, while it is off screen or the tab is hidden,
  * and it does not turn by itself for visitors who ask for reduced motion (the buttons still work,
  * without the animation). A click on a photograph opens that product.
@@ -86,8 +87,8 @@ export function HeroFan({ photos }: { photos: FanPhoto[] }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
-  /** The visitor's own choice; until they make one, reduced motion means paused. */
-  const [userPaused, setUserPaused] = useState<boolean | null>(null);
+  /** The visitor's own choice, shared with the film behind; until they make one, reduced motion means paused. */
+  const userPaused = useHeroPaused();
   /** Counts every move, so the timer starts its wait again after a turn by hand. */
   const [moves, setMoves] = useState(0);
 
@@ -197,7 +198,7 @@ export function HeroFan({ photos }: { photos: FanPhoto[] }) {
         <button type="button" className={roundButton} aria-label="Previous photograph" onClick={() => moveTo(target.current - 1)}>
           <ArrowLeft aria-hidden />
         </button>
-        <button type="button" className={roundButton} aria-label={paused ? "Play the photographs" : "Pause the photographs"} aria-pressed={paused} onClick={() => setUserPaused(!paused)}>
+        <button type="button" className={roundButton} aria-label={paused ? "Play the moving pictures" : "Pause the moving pictures"} aria-pressed={paused} onClick={() => setHeroPaused(!paused)}>
           {paused ? <Play aria-hidden /> : <Pause aria-hidden />}
         </button>
         <button type="button" className={roundButton} aria-label="Next photograph" onClick={() => moveTo(target.current + 1)}>

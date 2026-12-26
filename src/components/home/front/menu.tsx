@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { CategoryGlyph } from "@/components/brand/logo";
 import { MediaImg } from "@/components/brand/media-image";
-import type { HomeCategory, MenuCardsProps } from "@/components/home/front/types";
+import type {
+  HomeCategory,
+  MenuCardsProps,
+} from "@/components/home/front/types";
 import { BlurText, RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { StarField } from "@/components/noir/backdrops";
 import { SectionHeader } from "@/components/noir/section-header";
@@ -21,9 +24,16 @@ import { formatMoney } from "@/lib/money";
 export function MenuCards({ text, categories }: MenuCardsProps) {
   if (categories.length === 0) return null;
   return (
-    <section id="menu" aria-labelledby="menu-heading" className="relative section-space overflow-x-clip">
+    <section
+      id="menu"
+      aria-labelledby="menu-heading"
+      className="relative section-space overflow-x-clip"
+    >
       {/* The stars sit behind the header only, across the whole screen. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[26rem] min-[50.625rem]:h-[28rem]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[26rem] min-[50.625rem]:h-[28rem]"
+      >
         <StarField count={44} seed={41} twinkle />
       </div>
       <div className="container-site relative">
@@ -36,7 +46,12 @@ export function MenuCards({ text, categories }: MenuCardsProps) {
           leadClassName="max-w-[18rem] text-balance min-[50.625rem]:max-w-[44.375rem]"
         />
       </div>
-      <RevealGroup as="ul" delay={0.3} stagger={0.1} className="container-site-narrow relative mt-12 grid grid-cols-1 gap-3 min-[50.625rem]:grid-cols-3 min-[50.625rem]:gap-2.5">
+      <RevealGroup
+        as="ul"
+        delay={0.3}
+        stagger={0.1}
+        className="container-site-narrow relative mt-12 grid grid-cols-1 gap-3 min-[50.625rem]:grid-cols-3 min-[50.625rem]:gap-2.5"
+      >
         {categories.map((category) => (
           <RevealItem as="li" key={category.id} className="flex min-w-0">
             <MenuCard category={category} />
@@ -69,11 +84,19 @@ function MenuCard({ category }: { category: HomeCategory }) {
           </>
         ) : null}
         {/* One piece, so the word carries its own gradient. */}
-        <BlurText text={lastWord} unit="block" delay={words.length * 0.05} className="text-gilt" />
+        <BlurText
+          text={lastWord}
+          unit="block"
+          delay={words.length * 0.05}
+          className="text-gilt"
+        />
       </h3>
 
       {/* The photo tile sits 24px under the title; the card is as tall as its content. */}
-      <span aria-hidden="true" className="relative mt-6 block w-[min(8rem,100%)] shrink-0">
+      <span
+        aria-hidden="true"
+        className="relative mt-6 block w-[min(8rem,100%)] shrink-0"
+      >
         {/* The light the tile throws on the card under it. */}
         <span className="absolute -inset-x-[18%] -bottom-[22%] h-[55%] bg-[radial-gradient(50%_50%_at_50%_50%,rgb(var(--glow)/0.42),transparent_100%)]" />
         <span className="relative block aspect-square overflow-hidden rounded-[2rem] border border-hair-gold-strong bg-noir-sunken transition-transform duration-500 ease-(--ease-soft) motion-safe:group-hover/menu:-translate-y-1.5">
@@ -90,9 +113,18 @@ function MenuCard({ category }: { category: HomeCategory }) {
       </span>
 
       <span className="mt-auto block w-full max-w-[18.375rem] pt-6">
-        {category.description ? <BlurText text={category.description} delay={0.1} className="block text-sm text-balance text-fg-80" /> : null}
+        {category.description ? (
+          <BlurText
+            text={category.description}
+            delay={0.1}
+            className="block text-sm text-balance text-fg-80"
+          />
+        ) : null}
         <span className="mt-1.5 block text-fg-80">
-          From <span className="price-figures text-gold-light">{formatMoney(category.lowestPrice)}</span>
+          From{" "}
+          <span className="price-figures text-gold-light">
+            {formatMoney(category.lowestPrice)}
+          </span>
         </span>
       </span>
     </Link>

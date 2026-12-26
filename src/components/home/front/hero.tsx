@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { CategoryGlyph } from "@/components/brand/logo";
 import { HeroFan } from "@/components/home/front/hero-fan";
+import { HeroFilm } from "@/components/home/front/hero-film";
 import type { HeroProps } from "@/components/home/front/types";
 import { BlurText, GlowEnter, Reveal } from "@/components/motion/reveal";
 import { StarField } from "@/components/noir/backdrops";
@@ -12,7 +13,8 @@ import { GoldDot, Lozenge } from "@/components/noir/surface";
  * Slot 1 of the home page: the hero. One centred column (badge, h1, lead, two buttons), then the
  * carousel of product photographs across the full width with its buttons, then the strip of
  * category links. Behind it, back to
- * front: the page colour, the centre glow, the curtain streaks, the orb at the top left, the stars.
+ * front: the page colour, the film of a baker at work, the centre glow, the curtain streaks, the orb
+ * at the top left (softened, so the film shows through it), the stars.
  *
  * The section slides up under the floating navigation (which takes `--nav-h` of height in the
  * layout), so the orb glows through the bar as it does in the template.
@@ -45,6 +47,21 @@ mask-image:radial-gradient(var(--lit),#000 0 42.2%,rgb(0 0 0/.94) 51.6%,rgb(0 0 
 .home-hero-orb>i:nth-child(1){--ring:rgb(0 0 0/.04) 0 51%,rgb(0 0 0/.1) 84%;background:radial-gradient(closest-side,transparent 0 55.4%,#0a0703 55.8%)}
 .home-hero-orb>i:nth-child(2){--ring:rgb(0 0 0/.02) 0 40%,rgb(0 0 0/.17) 69%;background:radial-gradient(closest-side,transparent 0 72.5%,#0a0703 72.9%)}
 .home-hero-orb>i:nth-child(3){--ring:rgb(0 0 0/.15) 0 48%,rgb(0 0 0/.23) 57%,rgb(0 0 0/.46) 73%,rgb(0 0 0/.5) 80%;background:radial-gradient(closest-side,transparent 0 84%,#0a0703 84.4%)}
+.home-hero-film{height:47.5rem}
+.home-hero-frame{position:absolute;top:0;left:0;width:100%;max-width:none;height:100%;object-fit:cover;object-position:50% 100%}
+.home-hero-scrim{background:linear-gradient(180deg,rgb(10 7 3/.45) 0,rgb(16 10 3/.76) 24%,rgb(16 10 3/.78) 68%,rgb(10 7 3/.3) 84%,#0a0703 100%)}
+.home-hero-film~div .home-hero-orb{opacity:.45}
+.home-hero-film~div .home-hero-streaks{-webkit-mask-image:linear-gradient(180deg,transparent 30rem,#000 48rem);mask-image:linear-gradient(180deg,transparent 30rem,#000 48rem)}
+@media (min-width:50.625rem){
+.home-hero-film{height:60rem}
+.home-hero-frame{left:auto;top:clamp(-5rem,11.25rem - 12.5vw,0rem);right:min(0px,22vw - 17rem);width:clamp(38rem,20rem + 23vw,43rem);height:auto;aspect-ratio:25/27;-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent 98%);mask-image:linear-gradient(180deg,#000 66%,transparent 98%)}
+.home-hero-scrim{background:linear-gradient(180deg,rgb(10 7 3/.5) 0,rgb(10 7 3/0) 9rem),radial-gradient(30rem 16rem at 50% 23rem,rgb(10 7 3/.72) 0,rgb(10 7 3/.66) 60%,rgb(10 7 3/0) 100%)}
+.home-hero-film~div .home-hero-orb{opacity:1}
+.home-hero-film~div .home-hero-streaks{-webkit-mask-image:linear-gradient(90deg,#000 45%,transparent 66%);mask-image:linear-gradient(90deg,#000 45%,transparent 66%)}
+}
+@media (min-width:125rem){
+.home-hero-frame{right:calc(50vw - 60rem);-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent 98%),linear-gradient(270deg,transparent 0,#000 12%);mask-image:linear-gradient(180deg,#000 66%,transparent 98%),linear-gradient(270deg,transparent 0,#000 12%);-webkit-mask-composite:source-in;mask-composite:intersect}
+}
 `;
 
 /** A longer badge is shown open and may wrap: on one line it would not fit a phone. */
@@ -59,6 +76,9 @@ export function Hero({ badge, heading, accent, lead, primary, secondary, fan, st
       <style href="home-hero" precedence="default">
         {HERO_CSS}
       </style>
+
+      {/* With no photographs there is no pause button, so the film then plays once and stops. */}
+      <HeroFilm repeat={fan.length >= 3} />
 
       {/* The two glows drift in from the top left as the page opens, the centre one a moment after the orb. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -109,7 +129,7 @@ export function Hero({ badge, heading, accent, lead, primary, secondary, fan, st
           ) : null}
         </h1>
 
-        <BlurText as="p" mode="load" delay={0.45} text={lead} className="mt-10 max-w-[42.125rem] text-lead text-fg-60" />
+        <BlurText as="p" mode="load" delay={0.45} text={lead} className="mt-10 max-w-[42.125rem] text-lead text-fg-80" />
 
         <Reveal onLoad delay={0.3} className="mt-10 flex w-full flex-col items-center justify-center gap-4 xs:flex-row">
           <PillLink href={primary.href}>{primary.label}</PillLink>

@@ -3,14 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, ShoppingBag, UserRound } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { MAIN_NAV } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { LogoLink } from "@/components/brand/logo";
 import { useCart } from "@/components/cart/cart-context";
 import { PillLink } from "@/components/noir/pill-button";
 import { GoldDot } from "@/components/noir/surface";
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 /**
  * Site navigation: a floating glass bar. Logo on the left, links in the middle, account and cart
@@ -35,16 +47,22 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
  */
 
 /** Gallery and About are in the menu sheet and the footer; five links fit the 900px bar. */
-const DESKTOP_LINKS = MAIN_NAV.filter((item) => item.href !== "/gallery" && item.href !== "/about");
+const DESKTOP_LINKS = MAIN_NAV.filter(
+  (item) => item.href !== "/gallery" && item.href !== "/about",
+);
 
 /** How far the page scrolls before the bar narrows. */
 const COMPACT_AFTER = 16;
 
 /** A 0.6s spring with no bounce, sampled, for the width change. Browsers without linear() fall back to the default curve. */
-const SPRING: CSSProperties = { transitionTimingFunction: "linear(0, 0.079 5%, 0.236 10%, 0.403 15%, 0.551 20%, 0.764 30%, 0.883 40%, 0.944 50%, 0.974 60%, 0.988 70%, 0.995 80%, 0.998 90%, 1)" };
+const SPRING: CSSProperties = {
+  transitionTimingFunction:
+    "linear(0, 0.079 5%, 0.236 10%, 0.403 15%, 0.551 20%, 0.764 30%, 0.883 40%, 0.944 50%, 0.974 60%, 0.988 70%, 0.995 80%, 0.998 90%, 1)",
+};
 
 /** The template's glass: 5% black at the left running to 5% white, over a 15px blur. */
-const GLASS_FILL = "in-data-[theme=noir]:bg-[image:linear-gradient(90deg,rgb(0_0_0/0.05)_0%,rgb(255_255_255/0.05)_64.6%)] in-data-[theme=noir]:backdrop-blur-[15px]";
+const GLASS_FILL =
+  "in-data-[theme=noir]:bg-[image:linear-gradient(90deg,rgb(0_0_0/0.05)_0%,rgb(255_255_255/0.05)_64.6%)] in-data-[theme=noir]:backdrop-blur-[15px]";
 
 /** The tint on the glass: dark enough for the gold logo on the gold orb, and for white labels over a pure white photograph; both still show through. */
 const GLASS_TINT = "in-data-[theme=noir]:bg-[rgb(10_7_3/0.7)]";
@@ -58,11 +76,19 @@ const GLASS_TINT = "in-data-[theme=noir]:bg-[rgb(10_7_3/0.7)]";
  * These are constants, so the server and the browser render the same inline style.
  */
 const HALO_TEXT = "0 0 2px rgb(10 7 3 / 0.4), 0 1px 12px rgb(10 7 3 / 0.3)";
-const HALO_LINK: CSSProperties = { textShadow: "0 0 2px rgb(10 7 3 / 0.5), 0 1px 12px rgb(10 7 3 / 0.4)" };
-const HALO_ICON = "drop-shadow(0 0 2px rgb(10 7 3 / 0.4)) drop-shadow(0 1px 6px rgb(10 7 3 / 0.3))";
-const BAR_STYLE = { ...SPRING, textShadow: HALO_TEXT, "--halo-icon": HALO_ICON } as CSSProperties;
+const HALO_LINK: CSSProperties = {
+  textShadow: "0 0 2px rgb(10 7 3 / 0.5), 0 1px 12px rgb(10 7 3 / 0.4)",
+};
+const HALO_ICON =
+  "drop-shadow(0 0 2px rgb(10 7 3 / 0.4)) drop-shadow(0 1px 6px rgb(10 7 3 / 0.3))";
+const BAR_STYLE = {
+  ...SPRING,
+  textShadow: HALO_TEXT,
+  "--halo-icon": HALO_ICON,
+} as CSSProperties;
 
-const GOLD_RAMP = "bg-[linear-gradient(180deg,#f6e3a1_0%,#e2bc53_34%,#d4af37_62%,#b8902c_100%)]";
+const GOLD_RAMP =
+  "bg-[linear-gradient(180deg,#f6e3a1_0%,#e2bc53_34%,#d4af37_62%,#b8902c_100%)]";
 
 function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -104,6 +130,7 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
   // The cart drawer has no trigger of its own, so nothing hands the keyboard back when it closes.
   // If it was opened from here and focus is left on nothing, return it to the cart button.
   const cartOpen = cart.isOpen;
+  
   useEffect(() => {
     if (cartOpen || !openedCartHere.current) return;
     openedCartHere.current = false;
@@ -120,21 +147,38 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
     return () => window.clearInterval(timer);
   }, [cartOpen]);
 
-  const accountHref = cart.user ? (cart.user.isStaff ? "/admin" : "/account") : "/login";
-  const accountLabel = cart.user ? (cart.user.isStaff ? "Dashboard" : "Your account") : "Sign in";
+  const accountHref = cart.user
+    ? cart.user.isStaff
+      ? "/admin"
+      : "/account"
+    : "/login";
+  const accountLabel = cart.user
+    ? cart.user.isStaff
+      ? "Dashboard"
+      : "Your account"
+    : "Sign in";
   const unread = cart.unreadNotifications;
   const count = cart.count;
   const countText = count === null ? "" : count > 99 ? "99+" : String(count);
-  const quietCircle = "relative size-11 shrink-0 place-items-center rounded-full text-fg-80 transition-colors duration-200 hover:bg-hair-10 hover:text-fg";
+  const quietCircle =
+    "relative size-11 shrink-0 place-items-center rounded-full text-fg-80 transition-colors duration-200 hover:bg-hair-10 hover:text-fg";
 
   return (
     <>
       {/* First on the page, ahead of the banner's link. */}
-      <a href="#main" className="btn btn-gold fixed top-3 left-3 z-50 -translate-y-24 px-6 focus-visible:translate-y-0">
+      <a
+        href="#main"
+        className="btn btn-gold fixed top-3 left-3 z-50 -translate-y-24 px-6 focus-visible:translate-y-0"
+      >
         Skip to content
       </a>
       {banner}
-      <header className={cn("on-dark pointer-events-none top-0 z-40 h-(--nav-h)", banner === undefined ? "fixed inset-x-0" : "sticky")}>
+      <header
+        className={cn(
+          "on-dark pointer-events-none top-0 z-40 h-(--nav-h)",
+          banner === undefined ? "fixed inset-x-0" : "sticky",
+        )}
+      >
         <div className="container-site flex justify-center pt-(--nav-top)">
           <div
             data-compact={compact ? "" : undefined}
@@ -147,8 +191,12 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
               compact && "lg:w-[56.25rem]",
             )}
           >
-            {/* Sized from the bar's own height, so it fills the bar without ever changing it. */}
-            <LogoLink size="nav" className="relative shrink-0 rounded-lg" logoClassName="[filter:var(--halo-icon)]" />
+            {/* Sized from the bar's own height, so it can never change it. */}
+            <LogoLink
+              size="nav"
+              className="relative shrink-0 rounded-lg"
+              logoClassName="[filter:var(--halo-icon)]"
+            />
 
             <nav aria-label="Main" className="relative hidden lg:block">
               <ul className="flex items-center">
@@ -165,11 +213,20 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                           "relative inline-flex h-11 items-center rounded-full px-3 text-sm font-normal tracking-[-0.01em] whitespace-nowrap transition-colors duration-200",
                           // 60% white as in the template while the links lie on the dark hero (from 1280px, at the top of the page); 80% below that, where the first two lie on the orb.
                           // Once the page scrolls they are full white: over a white photograph nothing dimmer reaches 4.5:1 through glass this light.
-                          active ? "text-fg" : compact ? "text-fg hover:text-gold-bright" : "text-fg-80 hover:text-gold-bright xl:text-fg-60 xl:hover:text-gold-bright",
+                          active
+                            ? "text-fg"
+                            : compact
+                              ? "text-fg hover:text-gold-bright"
+                              : "text-fg-80 hover:text-gold-bright xl:text-fg-60 xl:hover:text-gold-bright",
                         )}
                       >
                         {item.label}
-                        {active ? <GoldDot size={4} className="absolute bottom-1 left-1/2 -translate-x-1/2" /> : null}
+                        {active ? (
+                          <GoldDot
+                            size={4}
+                            className="absolute bottom-1 left-1/2 -translate-x-1/2"
+                          />
+                        ) : null}
                       </Link>
                     </li>
                   );
@@ -180,12 +237,25 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
             <div className="relative flex shrink-0 items-center gap-1 lg:gap-2">
               <Link
                 href={accountHref}
-                aria-label={unread > 0 ? `${accountLabel}, ${plural(unread, "unread notification")}` : accountLabel}
+                aria-label={
+                  unread > 0
+                    ? `${accountLabel}, ${plural(unread, "unread notification")}`
+                    : accountLabel
+                }
                 title={accountLabel}
                 className={cn(quietCircle, "hidden 2xs:grid")}
               >
-                <UserRound aria-hidden="true" className="size-5 [filter:var(--halo-icon)]" strokeWidth={1.5} />
-                {unread > 0 ? <span aria-hidden="true" className="absolute top-2.5 right-2.5 size-2 rounded-full bg-gold-bright ring-2 ring-noir-raised" /> : null}
+                <UserRound
+                  aria-hidden="true"
+                  className="size-5 [filter:var(--halo-icon)]"
+                  strokeWidth={1.5}
+                />
+                {unread > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-2.5 right-2.5 size-2 rounded-full bg-gold-bright ring-2 ring-noir-raised"
+                  />
+                ) : null}
               </Link>
 
               {/* The one pale control. A round button on small screens; from 1024px the bar's pill, with the count where an arrow would sit. */}
@@ -196,20 +266,29 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                   openedCartHere.current = true;
                   cart.openCart();
                 }}
-                aria-label={count === null ? "Cart" : `Cart, ${plural(count, "item")}`}
+                aria-label={
+                  count === null ? "Cart" : `Cart, ${plural(count, "item")}`
+                }
                 aria-haspopup="dialog"
                 className={cn(
                   "relative inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-paper text-gold-ink [text-shadow:none] transition-[background-color,transform] duration-200 hover:bg-[#fff] motion-safe:active:scale-[0.98]",
                   "lg:h-12 lg:w-auto lg:gap-2.5 lg:pr-3 lg:pl-6",
                 )}
               >
-                <ShoppingBag aria-hidden="true" className="size-5 shrink-0 lg:size-[1.125rem]" strokeWidth={1.5} />
+                <ShoppingBag
+                  aria-hidden="true"
+                  className="size-5 shrink-0 lg:size-[1.125rem]"
+                  strokeWidth={1.5}
+                />
                 <span className="label-roll hidden text-sm leading-[1.2] font-medium tracking-[-0.01em] lg:inline-grid">
                   <span>Cart</span>
                   <span aria-hidden="true">Cart</span>
                 </span>
                 {/* From 1024px the count always has its disc, so the pill keeps one width whatever the cart holds. */}
-                <span aria-hidden="true" className="hidden h-6 min-w-6 place-items-center rounded-full bg-gold-ink px-1.5 text-xs leading-none font-medium text-gold-hi tabular-nums lg:grid">
+                <span
+                  aria-hidden="true"
+                  className="hidden h-6 min-w-6 place-items-center rounded-full bg-gold-ink px-1.5 text-xs leading-none font-medium text-gold-hi tabular-nums lg:grid"
+                >
                   {countText}
                 </span>
                 {count ? (
@@ -227,8 +306,16 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
 
               <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
                 <SheetTrigger asChild>
-                  <button type="button" className={cn(quietCircle, "grid text-fg lg:hidden")} aria-label="Open menu">
-                    <Menu aria-hidden="true" className="size-6 [filter:var(--halo-icon)]" strokeWidth={1.5} />
+                  <button
+                    type="button"
+                    className={cn(quietCircle, "grid text-fg lg:hidden")}
+                    aria-label="Open menu"
+                  >
+                    <Menu
+                      aria-hidden="true"
+                      className="size-6 [filter:var(--halo-icon)]"
+                      strokeWidth={1.5}
+                    />
                   </button>
                 </SheetTrigger>
                 <SheetContent
@@ -240,17 +327,26 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                   )}
                 >
                   <div className="flex h-[4.5rem] shrink-0 items-center pr-16 pl-4">
-                    <LogoLink size="md" className="rounded-lg" />
+                    <LogoLink size="sm" className="rounded-lg" />
                   </div>
                   <SheetTitle className="sr-only">Menu</SheetTitle>
-                  <SheetDescription className="sr-only">Site navigation</SheetDescription>
+                  <SheetDescription className="sr-only">
+                    Site navigation
+                  </SheetDescription>
 
-                  <nav aria-label="Menu" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">
+                  <nav
+                    aria-label="Menu"
+                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6"
+                  >
                     <ul>
                       {MAIN_NAV.map((item, index) => {
                         const active = isActive(pathname, item.href);
                         return (
-                          <li key={item.href} className="animate-in duration-300 fill-mode-both fade-in slide-in-from-bottom-3" style={{ animationDelay: `${80 + index * 35}ms` }}>
+                          <li
+                            key={item.href}
+                            className="animate-in duration-300 fill-mode-both fade-in slide-in-from-bottom-3"
+                            style={{ animationDelay: `${80 + index * 35}ms` }}
+                          >
                             <Link
                               href={item.href}
                               aria-current={active ? "page" : undefined}
@@ -260,7 +356,9 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                                 active ? "text-fg" : "text-fg-80 hover:text-fg",
                               )}
                             >
-                              <span className="min-w-0 break-anywhere">{item.label}</span>
+                              <span className="min-w-0 break-anywhere">
+                                {item.label}
+                              </span>
                               {active ? <GoldDot size={6} /> : null}
                             </Link>
                           </li>
@@ -278,7 +376,9 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                         <li key={item.href}>
                           <Link
                             href={item.href}
-                            aria-current={pathname === item.href ? "page" : undefined}
+                            aria-current={
+                              pathname === item.href ? "page" : undefined
+                            }
                             onClick={() => setMenuOpen(false)}
                             className="flex min-h-11 items-center rounded-xl px-2 py-2 text-[0.9375rem] tracking-[-0.01em] text-fg-60 transition-colors duration-200 hover:text-gold-bright aria-[current=page]:text-fg"
                           >
@@ -290,7 +390,11 @@ export function SiteNav({ banner }: { banner?: ReactNode }) {
                   </nav>
 
                   <div className="shrink-0 border-t border-hair-10 px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-                    <PillLink href="/shop" full="always" onClick={() => setMenuOpen(false)}>
+                    <PillLink
+                      href="/shop"
+                      full="always"
+                      onClick={() => setMenuOpen(false)}
+                    >
                       Shop the menu
                     </PillLink>
                   </div>
